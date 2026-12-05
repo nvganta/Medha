@@ -73,6 +73,12 @@ export const sessionCardsTable = pgTable("session_cards", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// One shared workspace, so settings are a small key-value table.
+export const settingsTable = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+});
+
 export const insertBookSchema = createInsertSchema(booksTable);
 export const insertChapterSchema = createInsertSchema(chaptersTable);
 export const insertReadingSessionSchema = createInsertSchema(readingSessionsTable).omit({ id: true, startedAt: true });

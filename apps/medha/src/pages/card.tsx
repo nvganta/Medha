@@ -12,11 +12,11 @@ export default function CardPage() {
   });
   useEffect(() => { document.title = data ? `${data.chapterTitle} · ${data.bookTitle} · Medha` : "Card · Medha"; }, [data]);
 
-  if (isLoading) return <Shell><div className="skeleton mx-auto mt-10 aspect-[4/5] w-full max-w-sm" /></Shell>;
-  if (isError || !data) return <Shell><ErrorPanel message="This card could not be found." onRetry={() => refetch()} /></Shell>;
+  if (isLoading) return <Shell plain><div className="skeleton mx-auto mt-10 aspect-[4/5] w-full max-w-sm" /></Shell>;
+  if (isError || !data) return <Shell plain><ErrorPanel message="This card could not be found." onRetry={() => refetch()} /></Shell>;
 
   return (
-    <Shell>
+    <Shell plain>
       <header className="rise mt-8 text-center">
         <p className="text-xs text-primary">{data.bookTitle}{data.author ? ` · ${data.author}` : ""}</p>
         <h1 className="font-display mt-2 text-2xl leading-tight" data-testid="text-card-chapter">{data.chapterTitle}</h1>

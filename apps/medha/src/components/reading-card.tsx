@@ -95,7 +95,7 @@ export function ReadingCard({ card, note, shareText, blind }: { card: CardData; 
   return (
     <ShareFrame testid="reading-card" note={note} hideActions={blind}
       render={() => renderCard(card, { blind })}
-      cacheKey={`${card.sessionId}|${card.hasCover}|${card.takeaway}|${card.lockedIn.join("^")}|${JSON.stringify(card.progress)}|${card.pageFrom}-${card.pageTo}|${blind ? 1 : 0}`}
+      cacheKey={`${card.sessionId}|${card.hasCover}|${card.takeaway}|${card.lockedIn.join("^")}|${JSON.stringify(card.progress)}|${card.pageFrom}-${card.pageTo}|${(card.earned ?? []).join("^")}|${blind ? 1 : 0}`}
       alt={blind ? `Your progress through ${card.bookTitle} up to ${sessionLabel(card)}, with what stuck hidden.` : `Progress through ${card.bookTitle}: ${sessionLabel(card)}, ${progressStats(card.progress, card.progress.after, card.sessionCount, card.daysReading).map((s) => `${s.value} ${s.label}`).join(", ")}. ${card.takeaway} What stuck: ${card.lockedIn.join("; ") || "nothing yet"}.`}
       fileName={`medha-${card.sessionId}.png`} link={cardShareUrl(card.sessionId)}
       shareText={shareText ?? `“${card.takeaway}” — from ${card.bookTitle}`} />

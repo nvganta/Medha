@@ -6,6 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './activity';
+export * from './activityRecord';
+export * from './activityStreak';
+export * from './activityTotals';
+export * from './activityWeek';
+export * from './badge';
 export * from './book';
 export * from './bookDetail';
 export * from './bookPagesInput';
@@ -21,8 +27,13 @@ export * from './chapter';
 export * from './chapterText';
 export * from './conversationInput';
 export * from './coverInput';
+export * from './currentBook';
+export * from './currentBookSource';
 export * from './explainVariables';
 export * from './explainVariablesMode';
+export * from './getActivityParams';
+export * from './goal';
+export * from './goalUnit';
 export * from './healthStatus';
 export * from './lockedConcept';
 export * from './pageCapture';

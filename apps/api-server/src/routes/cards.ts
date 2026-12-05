@@ -6,6 +6,7 @@ import { GenerateCardParams, GetCardParams, GetCardResponse, GetSessionResponse 
 import { loadReadingSession, sessionDetail } from "../lib/reading-session";
 import { SessionError } from "../lib/elevenlabs";
 import { bookProgress } from "./books";
+import { computeActivity } from "../lib/activity";
 
 const router: IRouter = Router();
 let generating = 0;
@@ -82,7 +83,7 @@ router.get("/sessions/:id/card/image", async (req, res): Promise<void> => {
     .send(Buffer.from(card.image, "base64"));
 });
 
-export async function loadShareCard(id: number) {
+export async function loadShareCard(id: number, known?: Awaited<ReturnType<typeof computeActivity>>) {
   const row = await loadReadingSession(id);
   if (!row) return null;
   const analysis = GetSessionResponse.shape.analysis.parse(row.session.analysis);
@@ -100,6 +101,8 @@ export async function loadShareCard(id: number) {
     hasImage: row.session.cardStatus === "complete",
     missedCount: analysis.concepts_missed.length, wordCount: row.chapter.wordCount,
     durationSeconds: row.session.durationSeconds, hasCover: book?.hasCover ?? false,
+    earned: (known ?? await computeActivity()).earnedBySession.get(row.session.id) ?? [],
+    visualTitle: analysis.visual_title || null, hasSketch: row.session.cardStatus === "complete",
     sessionNumber: row.number, pageFrom: row.session.pageFrom, pageTo: row.session.pageTo,
     sessionCount: progress.steps.length, daysReading: progress.days,
     progress: {

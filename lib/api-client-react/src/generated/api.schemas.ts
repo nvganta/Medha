@@ -364,6 +364,10 @@ export interface CardProgress {
 }
 
 export interface ShareCard {
+  earned: string[];
+  /** @nullable */
+  visualTitle: string | null;
+  hasSketch: boolean;
   sessionNumber: number;
   /** @nullable */
   pageFrom: number | null;
@@ -416,6 +420,91 @@ export interface BookPagesInput {
   totalPages: number | null;
 }
 
+export type GoalUnit = typeof GoalUnit[keyof typeof GoalUnit];
+
+
+export const GoalUnit = {
+  sessions: 'sessions',
+  pages: 'pages',
+} as const;
+
+export interface Goal {
+  unit: GoalUnit;
+  /**
+     * @minimum 1
+     * @maximum 2000
+     */
+  target: number;
+}
+
+export interface ActivityRecord {
+  id: string;
+  label: string;
+  value: string;
+  /** @nullable */
+  sessionId: number | null;
+}
+
+export interface Badge {
+  id: string;
+  name: string;
+  how: string;
+  /** @nullable */
+  earnedAt: string | null;
+  /** @nullable */
+  sessionId: number | null;
+}
+
+export type CurrentBookSource = typeof CurrentBookSource[keyof typeof CurrentBookSource];
+
+
+export const CurrentBookSource = {
+  example: 'example',
+  personal: 'personal',
+} as const;
+
+export interface CurrentBook {
+  bookId: number;
+  title: string;
+  author: string;
+  hasCover: boolean;
+  progress: BookProgress;
+  nextSession: number;
+  source: CurrentBookSource;
+}
+
+export type ActivityStreak = {
+  current: number;
+  longest: number;
+  activeToday: boolean;
+};
+
+export type ActivityWeek = {
+  days: boolean[];
+  today: number;
+  sessions: number;
+  pages: number;
+  goal: Goal;
+};
+
+export type ActivityTotals = {
+  sessions: number;
+  ideas: number;
+  pages: number;
+  seconds: number;
+  booksFinished: number;
+};
+
+export interface Activity {
+  feed: ShareCard[];
+  streak: ActivityStreak;
+  week: ActivityWeek;
+  totals: ActivityTotals;
+  records: ActivityRecord[];
+  badges: Badge[];
+  current: CurrentBook | null;
+}
+
 export type ExplainVariablesMode = typeof ExplainVariablesMode[keyof typeof ExplainVariablesMode];
 
 
@@ -466,4 +555,12 @@ export interface SessionInput {
 export interface HealthStatus {
   status: string;
 }
+
+export type GetActivityParams = {
+/**
+ * @minimum -900
+ * @maximum 900
+ */
+tz?: number;
+};
 

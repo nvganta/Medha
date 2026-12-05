@@ -991,6 +991,9 @@ export const GetCardParams = zod.object({
 })
 
 export const GetCardResponse = zod.object({
+  "earned": zod.array(zod.string()),
+  "visualTitle": zod.string().nullable(),
+  "hasSketch": zod.boolean(),
   "sessionNumber": zod.int(),
   "pageFrom": zod.int().nullable(),
   "pageTo": zod.int().nullable(),
@@ -1030,6 +1033,9 @@ export const GetBookRecallParams = zod.object({
 export const GetBookRecallResponse = zod.object({
   "due": zod.boolean(),
   "card": zod.union([zod.object({
+  "earned": zod.array(zod.string()),
+  "visualTitle": zod.string().nullable(),
+  "hasSketch": zod.boolean(),
   "sessionNumber": zod.int(),
   "pageFrom": zod.int().nullable(),
   "pageTo": zod.int().nullable(),
@@ -1093,6 +1099,9 @@ export const FinishRecallParams = zod.object({
 export const FinishRecallResponse = zod.object({
   "due": zod.boolean(),
   "card": zod.union([zod.object({
+  "earned": zod.array(zod.string()),
+  "visualTitle": zod.string().nullable(),
+  "hasSketch": zod.boolean(),
   "sessionNumber": zod.int(),
   "pageFrom": zod.int().nullable(),
   "pageTo": zod.int().nullable(),
@@ -1275,6 +1284,121 @@ export const SetBookPagesResponse = zod.object({
   "chapterCount": zod.int(),
   "completedChapters": zod.int(),
   "totalSeconds": zod.int()
+})
+
+
+export const getActivityQueryTzMin = -900;
+export const getActivityQueryTzMax = 900;
+
+
+
+export const GetActivityQueryParams = zod.object({
+  "tz": zod.coerce.number().int().min(getActivityQueryTzMin).max(getActivityQueryTzMax).optional()
+})
+
+export const getActivityResponseWeekGoalTargetMax = 2000;
+
+
+
+export const GetActivityResponse = zod.object({
+  "feed": zod.array(zod.object({
+  "earned": zod.array(zod.string()),
+  "visualTitle": zod.string().nullable(),
+  "hasSketch": zod.boolean(),
+  "sessionNumber": zod.int(),
+  "pageFrom": zod.int().nullable(),
+  "pageTo": zod.int().nullable(),
+  "sessionCount": zod.int(),
+  "daysReading": zod.int(),
+  "progress": zod.object({
+  "unit": zod.enum(['pages', 'chapters']),
+  "total": zod.int().nullable(),
+  "before": zod.int(),
+  "after": zod.int(),
+  "marks": zod.array(zod.int())
+}),
+  "missedCount": zod.int(),
+  "wordCount": zod.int(),
+  "durationSeconds": zod.int(),
+  "hasCover": zod.boolean(),
+  "sessionId": zod.int(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "author": zod.string(),
+  "chapterTitle": zod.string(),
+  "date": zod.string(),
+  "takeaway": zod.string(),
+  "challengeQuestion": zod.string(),
+  "lockedIn": zod.array(zod.string()),
+  "hasImage": zod.boolean()
+})),
+  "streak": zod.object({
+  "current": zod.int(),
+  "longest": zod.int(),
+  "activeToday": zod.boolean()
+}),
+  "week": zod.object({
+  "days": zod.array(zod.boolean()),
+  "today": zod.int(),
+  "sessions": zod.int(),
+  "pages": zod.int(),
+  "goal": zod.object({
+  "unit": zod.enum(['sessions', 'pages']),
+  "target": zod.int().min(1).max(getActivityResponseWeekGoalTargetMax)
+})
+}),
+  "totals": zod.object({
+  "sessions": zod.int(),
+  "ideas": zod.int(),
+  "pages": zod.int(),
+  "seconds": zod.int(),
+  "booksFinished": zod.int()
+}),
+  "records": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "value": zod.string(),
+  "sessionId": zod.int().nullable()
+})),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "how": zod.string(),
+  "earnedAt": zod.string().nullable(),
+  "sessionId": zod.int().nullable()
+})),
+  "current": zod.union([zod.object({
+  "bookId": zod.int(),
+  "title": zod.string(),
+  "author": zod.string(),
+  "hasCover": zod.boolean(),
+  "progress": zod.object({
+  "unit": zod.enum(['pages', 'chapters']),
+  "total": zod.int().nullable(),
+  "reached": zod.int()
+}),
+  "nextSession": zod.int(),
+  "source": zod.enum(['example', 'personal'])
+}),zod.null()])
+})
+
+
+export const setGoalBodyTargetMax = 2000;
+
+
+
+export const SetGoalBody = zod.object({
+  "unit": zod.enum(['sessions', 'pages']),
+  "target": zod.int().min(1).max(setGoalBodyTargetMax)
+})
+
+export const setGoalResponseTargetMax = 2000;
+
+
+
+export const SetGoalResponse = zod.object({
+  "unit": zod.enum(['sessions', 'pages']),
+  "target": zod.int().min(1).max(setGoalResponseTargetMax)
 })
 
 

@@ -9,6 +9,7 @@ import {
 import { ArrowLeft, BookOpen, Check, ChevronDown, RotateCcw } from "lucide-react";
 import { ReadingCard } from "@/components/reading-card";
 import { Sketch } from "@/components/sketch";
+import { EarnedChips, ACTIVITY_KEY } from "@/components/activity";
 import { usePrimerRequest, PrimerBody, PrimerDrawer } from "@/components/primer";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { VoiceRoom, readPending, writePending, clearPending, type Pending } from "@/components/voice-room";
@@ -77,6 +78,8 @@ export default function SessionPage() {
     qc.setQueryData(getGetSessionQueryKey(id), d);
     qc.invalidateQueries({ queryKey: getGetBookQueryKey(d.session.bookId) });
     qc.invalidateQueries({ queryKey: getListBooksQueryKey() });
+    qc.invalidateQueries({ queryKey: ACTIVITY_KEY });
+    qc.invalidateQueries({ queryKey: getGetCardQueryKey(id) });
   }, [qc, id]);
 
   const runAnalyze = useCallback(async () => {
@@ -266,6 +269,18 @@ function Notice({ title, text, children, pending, tone }: { title: string; text:
   );
 }
 
+/** What this session earned: a first badge, a new record. Shown once the reflection is in. */
+function Earned({ id }: { id: number }) {
+  const card = useGetCard(id, { query: { queryKey: getGetCardQueryKey(id), retry: 1 } });
+  if (!card.data?.earned.length) return null;
+  return (
+    <section data-testid="section-earned">
+      <h2 className="font-display text-xl">You earned</h2>
+      <EarnedChips earned={card.data.earned} className="mt-3" />
+    </section>
+  );
+}
+
 function SessionCard({ id }: { id: number }) {
   const card = useGetCard(id, { query: { queryKey: getGetCardQueryKey(id), retry: 1 } });
   if (card.isError) return <p className="text-sm text-muted-foreground" data-testid="status-card-error">Your reading map could not be drawn. <button onClick={() => card.refetch()} className="underline underline-offset-4">Try again</button></p>;
@@ -278,6 +293,8 @@ function Results({ analysis, transcript, id, data }: { analysis: SessionAnalysis
   const anchors = useMemo(() => new Set(analysis.concepts_locked_in.map((c) => slug(c.name))), [analysis]);
   return (
     <div className="mt-10 space-y-12" data-testid="section-results">
+      <Earned id={id} />
+
       <Sketch data={data} caption={analysis.visual_caption}
         title={analysis.visual_title || (data.session.source === "pages" ? [sessionName(data.session), pageRange(data.session)].filter(Boolean).join(", ") : data.session.chapterTitle)} />
 

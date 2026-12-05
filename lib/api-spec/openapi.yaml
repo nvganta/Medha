@@ -424,6 +424,34 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Book" }
+  /activity:
+    get:
+      operationId: getActivity
+      parameters:
+        - in: query
+          name: tz
+          required: false
+          schema: { type: integer, minimum: -900, maximum: 900 }
+      responses:
+        "200":
+          description: The reader's feed of explained sessions, streak, weekly goal, records and badges
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Activity" }
+  /goal:
+    post:
+      operationId: setGoal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Goal" }
+      responses:
+        "200":
+          description: The weekly goal now in force
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Goal" }
   /healthz:
     get:
       operationId: healthCheck
@@ -643,8 +671,13 @@ components:
         explanationError: { type: ["string", "null"] }
     ShareCard:
       type: object
-      required: [sessionId, bookId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage, missedCount, wordCount, durationSeconds, hasCover, sessionNumber, pageFrom, pageTo, sessionCount, daysReading, progress]
+      required: [sessionId, bookId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage, missedCount, wordCount, durationSeconds, hasCover, sessionNumber, pageFrom, pageTo, sessionCount, daysReading, progress, earned, visualTitle, hasSketch]
       properties:
+        earned:
+          type: array
+          items: { type: string }
+        visualTitle: { type: ["string", "null"] }
+        hasSketch: { type: boolean }
         sessionNumber: { type: integer }
         pageFrom: { type: ["integer", "null"] }
         pageTo: { type: ["integer", "null"] }
@@ -709,6 +742,84 @@ components:
       required: [totalPages]
       properties:
         totalPages: { type: ["integer", "null"], minimum: 1, maximum: 20000 }
+    Goal:
+      type: object
+      required: [unit, target]
+      properties:
+        unit: { type: string, enum: [sessions, pages] }
+        target: { type: integer, minimum: 1, maximum: 2000 }
+    ActivityRecord:
+      type: object
+      required: [id, label, value, sessionId]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        value: { type: string }
+        sessionId: { type: ["integer", "null"] }
+    Badge:
+      type: object
+      required: [id, name, how, earnedAt, sessionId]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        how: { type: string }
+        earnedAt: { type: ["string", "null"] }
+        sessionId: { type: ["integer", "null"] }
+    CurrentBook:
+      type: object
+      required: [bookId, title, author, hasCover, progress, nextSession, source]
+      properties:
+        bookId: { type: integer }
+        title: { type: string }
+        author: { type: string }
+        hasCover: { type: boolean }
+        progress: { $ref: "#/components/schemas/BookProgress" }
+        nextSession: { type: integer }
+        source: { type: string, enum: [example, personal] }
+    Activity:
+      type: object
+      required: [feed, streak, week, totals, records, badges, current]
+      properties:
+        feed:
+          type: array
+          items: { $ref: "#/components/schemas/ShareCard" }
+        streak:
+          type: object
+          required: [current, longest, activeToday]
+          properties:
+            current: { type: integer }
+            longest: { type: integer }
+            activeToday: { type: boolean }
+        week:
+          type: object
+          required: [days, today, sessions, pages, goal]
+          properties:
+            days:
+              type: array
+              items: { type: boolean }
+            today: { type: integer }
+            sessions: { type: integer }
+            pages: { type: integer }
+            goal: { $ref: "#/components/schemas/Goal" }
+        totals:
+          type: object
+          required: [sessions, ideas, pages, seconds, booksFinished]
+          properties:
+            sessions: { type: integer }
+            ideas: { type: integer }
+            pages: { type: integer }
+            seconds: { type: integer }
+            booksFinished: { type: integer }
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/ActivityRecord" }
+        badges:
+          type: array
+          items: { $ref: "#/components/schemas/Badge" }
+        current:
+          oneOf:
+            - $ref: "#/components/schemas/CurrentBook"
+            - type: "null"
     ExplainVariables:
       type: object
       required: [opening_line, mode, book_title, chapter_title, chapter_text, missed_concepts]

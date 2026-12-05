@@ -6,46 +6,67 @@ import { Shell, ErrorPanel } from "@/components/shell";
 import { BookCover } from "@/components/book-cover";
 import { RouteTrace } from "@/components/route-map";
 import { CaptureList } from "@/components/capture/draft-list";
-import { formatDuration } from "@/lib/format";
+import { useActivity, StreakLine, WeekStrip, GoalRing, Records, BadgeGrid, FeedCard } from "@/components/activity";
 
 export default function Shelf() {
   const books = useListBooks();
   const captures = useListCaptures();
-  useEffect(() => { document.title = "Your shelf · Medha"; }, []);
+  const activity = useActivity();
+  useEffect(() => { document.title = "Medha"; }, []);
 
   const all = books.data ?? [];
   const mine = all.filter((b) => b.source === "personal" || b.readingCount > 0);
   const untouched = all.filter((b) => b.source === "example" && b.readingCount === 0);
-  const totals = all.reduce((t, b) => ({ readings: t.readings + b.readingCount, locked: t.locked + b.lockedCount, seconds: t.seconds + b.totalSeconds }), { readings: 0, locked: 0, seconds: 0 });
   const drafts = (captures.data ?? []).filter((c) => c.status === "draft" || (c.status === "confirmed" && (c.readingStatus === "prepared" || c.readingStatus === "reading")))
     .sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
+  const feed = activity.data?.feed ?? [];
+  const started = (activity.data?.totals.sessions ?? 0) > 0;
 
   return (
     <Shell>
-      <section className="pt-8">
-        <h1 className="font-display text-[2.6rem] sm:text-5xl">Read it. Say it back. Keep it.</h1>
-        <p className="mt-4 max-w-md font-serif text-[17px] leading-relaxed text-muted-foreground">
-          Medha sets the scene before you read, listens while you explain it afterwards, and maps what stayed with you.
-        </p>
-        <Link href="/capture" data-testid="button-start-capture"
-          className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-primary px-7 text-lg font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.98] sm:w-auto">
-          <Camera className="h-5 w-5" /> Start a reading
-        </Link>
-      </section>
-
-      {books.data && totals.readings > 0 && (
-        <dl className="mt-10 grid grid-cols-3 border-y border-foreground/15 py-4" data-testid="stats-totals">
-          <Total value={String(totals.readings)} label={totals.readings === 1 ? "session" : "sessions"} />
-          <Total value={String(totals.locked)} label="ideas that stuck" />
-          <Total value={totals.seconds >= 60 ? formatDuration(totals.seconds) : "—"} label="time reading" />
-        </dl>
+      {activity.data && !started && (
+        <section className="pt-8">
+          <h1 className="font-display text-[2.6rem] sm:text-5xl">Read it. Say it back. Keep it.</h1>
+          <p className="mt-4 max-w-md font-serif text-[17px] leading-relaxed text-muted-foreground">
+            Medha sets the scene before you read, listens while you explain it afterwards, and tracks how far you are through the book.
+          </p>
+        </section>
       )}
 
-      {captures.isError && <ErrorPanel message="Your readings in progress could not be loaded." onRetry={() => captures.refetch()} />}
+      {/* On a phone the week sits at the top; on wide screens it lives in the left rail. */}
+      {activity.data && started && (
+        <section className="mt-6 space-y-5 rounded-lg border border-foreground/15 bg-card p-4 lg:hidden" data-testid="mobile-week">
+          <StreakLine streak={activity.data.streak} />
+          <WeekStrip week={activity.data.week} />
+          <GoalRing week={activity.data.week} />
+        </section>
+      )}
+
+      <Link href="/capture" data-testid="button-start-capture"
+        className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-primary px-7 text-lg font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.98]">
+        <Camera className="h-5 w-5" /> Start a session
+      </Link>
+
+      {captures.isError && <ErrorPanel message="Your sessions in progress could not be loaded." onRetry={() => captures.refetch()} />}
       {drafts.length > 0 && (
         <section className="mt-10">
           <h2 className="font-display text-2xl">Pick up where you left off</h2>
           <CaptureList captures={drafts} testid="list-drafts" />
+        </section>
+      )}
+
+      {activity.isError && <ErrorPanel message="Your sessions could not be loaded." onRetry={() => activity.refetch()} />}
+      {feed.length > 0 && (
+        <section className="mt-10" data-testid="feed">
+          <h2 className="font-display text-2xl">Your sessions</h2>
+          <div className="mt-4 space-y-5">{feed.map((card) => <FeedCard key={card.sessionId} card={card} />)}</div>
+        </section>
+      )}
+
+      {activity.data && started && (
+        <section className="mt-10 space-y-8 lg:hidden">
+          <Records records={activity.data.records} />
+          <BadgeGrid badges={activity.data.badges} />
         </section>
       )}
 
@@ -57,7 +78,7 @@ export default function Shelf() {
           <h2 className="font-display text-2xl">Your books</h2>
           {mine.length === 0 ? (
             <p className="mt-3 max-w-sm text-[15px] text-muted-foreground" data-testid="status-no-personal-books">
-              Nothing here yet. Start a reading with any book you have to hand, or open one of the books below.
+              Nothing here yet. Start a session with any book you have to hand, or open one of the books below.
             </p>
           ) : (
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3">{mine.map((b) => <BookTile key={b.id} b={b} />)}</ul>
@@ -73,15 +94,6 @@ export default function Shelf() {
         </section>
       )}
     </Shell>
-  );
-}
-
-function Total({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <dd className="font-display text-3xl tabular-nums">{value}</dd>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-    </div>
   );
 }
 

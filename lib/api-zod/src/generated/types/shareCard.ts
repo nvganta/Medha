@@ -8,6 +8,10 @@
 import type { CardProgress } from './cardProgress';
 
 export interface ShareCard {
+  earned: string[];
+  /** @nullable */
+  visualTitle: string | null;
+  hasSketch: boolean;
   sessionNumber: number;
   /** @nullable */
   pageFrom: number | null;

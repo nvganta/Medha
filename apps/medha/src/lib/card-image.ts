@@ -7,7 +7,7 @@ export type CardData = {
   sessionId: number; bookId: number; bookTitle: string; chapterTitle: string;
   takeaway: string; date: string; lockedIn: string[]; hasCover: boolean;
   sessionNumber: number; pageFrom: number | null; pageTo: number | null;
-  sessionCount: number; daysReading: number;
+  sessionCount: number; daysReading: number; earned?: string[];
   progress: Progress & { before: number; after: number; marks: number[] };
 };
 export type BookCardData = {
@@ -228,6 +228,15 @@ export async function renderCard(card: CardData, options: { blind?: boolean } = 
   drawBookRoute(ctx, card.bookId, MAP_H, !!cover, { ...card.progress },
     { badge: String(card.sessionNumber), lines: ["This session", pages] },
     { start: "Start", finish: finishLabel(card.progress) });
+  // What this session earned, stamped on the map.
+  const stamp = !options.blind && card.earned?.length ? (card.earned.find((e) => e.startsWith("Record: ")) ?? card.earned[0]).replace(/^Record: /, "New record: ") : null;
+  if (stamp) {
+    ctx.font = `700 26px ${SANS}`; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    const text = clip(ctx, stamp, W - PAD * 2 - 40);
+    const width = ctx.measureText(text).width + 44;
+    ctx.fillStyle = ROUTE; ctx.beginPath(); ctx.roundRect(PAD, 34, width, 52, 26); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.fillText(text, PAD + 22, 70);
+  }
   ctx.restore();
 
   ctx.fillStyle = PAPER; ctx.fillRect(0, MAP_H, W, H - MAP_H);

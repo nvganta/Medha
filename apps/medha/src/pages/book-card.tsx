@@ -14,14 +14,14 @@ export default function BookCardPage() {
   });
   useEffect(() => { document.title = data ? `${data.book.title} · Medha` : "Book · Medha"; }, [data]);
 
-  if (isLoading) return <Shell><div className="skeleton mx-auto mt-10 aspect-[4/5] w-full max-w-sm" /></Shell>;
-  if (isError || !data) return <Shell><ErrorPanel message="This book could not be found." onRetry={() => refetch()} /></Shell>;
+  if (isLoading) return <Shell plain><div className="skeleton mx-auto mt-10 aspect-[4/5] w-full max-w-sm" /></Shell>;
+  if (isError || !data) return <Shell plain><ErrorPanel message="This book could not be found." onRetry={() => refetch()} /></Shell>;
 
   const { book } = data;
   const card = bookCardData(data);
   const done = bookStops(data).filter((stop) => stop.done);
   return (
-    <Shell>
+    <Shell plain>
       <header className="mt-8 text-center">
         <h1 className="font-display text-3xl" data-testid="text-book-card-title">{book.title}</h1>
         {book.author && <p className="mt-1.5 text-[15px] text-muted-foreground">{book.author}</p>}
