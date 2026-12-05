@@ -1,0 +1,163 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /books:
+    get:
+      operationId: listBooks
+      responses:
+        "200":
+          description: Bookshelf with reading progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Book" }
+  /books/{id}:
+    get:
+      operationId: getBook
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Book with chapters and past sessions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BookDetail" }
+  /chapters/{id}:
+    get:
+      operationId: getChapter
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Full chapter text
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChapterText" }
+  /sessions:
+    post:
+      operationId: startReading
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SessionInput" }
+      responses:
+        "201":
+          description: Started or resumed reading session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReadingSession" }
+  /sessions/{id}/finish:
+    post:
+      operationId: finishReading
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reading time saved; ready for Phase 2
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReadingSession" }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    Book:
+      type: object
+      required: [id, title, author, description, category, gutenbergId, chapterCount, completedChapters, totalSeconds]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        author: { type: string }
+        description: { type: string }
+        category: { type: string }
+        gutenbergId: { type: integer }
+        chapterCount: { type: integer }
+        completedChapters: { type: integer }
+        totalSeconds: { type: integer }
+    Chapter:
+      type: object
+      required: [id, bookId, number, title, wordCount, completed]
+      properties:
+        id: { type: integer }
+        bookId: { type: integer }
+        number: { type: integer }
+        title: { type: string }
+        wordCount: { type: integer }
+        completed: { type: boolean }
+    ChapterText:
+      allOf:
+        - $ref: "#/components/schemas/Chapter"
+        - type: object
+          required: [text, bookTitle, author]
+          properties:
+            text: { type: string }
+            bookTitle: { type: string }
+            author: { type: string }
+    ReadingSession:
+      type: object
+      required: [id, bookId, chapterId, chapterTitle, startedAt, endedAt, durationSeconds, status]
+      properties:
+        id: { type: integer }
+        bookId: { type: integer }
+        chapterId: { type: integer }
+        chapterTitle: { type: string }
+        startedAt: { type: string }
+        endedAt: { type: ["string", "null"] }
+        durationSeconds: { type: integer }
+        status: { type: string, enum: [reading, read] }
+    BookDetail:
+      type: object
+      required: [book, chapters, sessions]
+      properties:
+        book: { $ref: "#/components/schemas/Book" }
+        chapters:
+          type: array
+          items: { $ref: "#/components/schemas/Chapter" }
+        sessions:
+          type: array
+          items: { $ref: "#/components/schemas/ReadingSession" }
+    SessionInput:
+      type: object
+      required: [chapterId]
+      properties:
+        chapterId: { type: integer }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Medha"
+description = "Strava for reading. A personal bookshelf and chapter reader that records reading sessions, starting with three public-domain classics."
+version = "1.0.0"
+id = "artifacts/medha"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20841
+
+[services.development]
+run = "pnpm --filter @workspace/medha run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/medha", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/medha/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20841"
+BASE_PATH = "/"
