@@ -461,6 +461,8 @@ export const beginUploadedReadingResponsePrimerOneReadingLensMax = 600;
 
 export const beginUploadedReadingResponsePrimerOneSpokenScriptMax = 2400;
 
+export const beginUploadedReadingResponsePrimerOneSketchPromptMax = 1600;
+
 
 
 
@@ -474,7 +476,8 @@ export const BeginUploadedReadingResponse = zod.object({
   "meaning": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneTermsItemMeaningMax)
 })).max(beginUploadedReadingResponsePrimerOneTermsMax),
   "reading_lens": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneReadingLensMax),
-  "spoken_script": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneSpokenScriptMax)
+  "spoken_script": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneSpokenScriptMax),
+  "sketch_prompt": zod.string().max(beginUploadedReadingResponsePrimerOneSketchPromptMax).optional()
 }),zod.null()]),
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
@@ -535,6 +538,8 @@ export const preparePrimerResponsePrimerOneReadingLensMax = 600;
 
 export const preparePrimerResponsePrimerOneSpokenScriptMax = 2400;
 
+export const preparePrimerResponsePrimerOneSketchPromptMax = 1600;
+
 
 
 
@@ -548,7 +553,8 @@ export const PreparePrimerResponse = zod.object({
   "meaning": zod.string().min(1).max(preparePrimerResponsePrimerOneTermsItemMeaningMax)
 })).max(preparePrimerResponsePrimerOneTermsMax),
   "reading_lens": zod.string().min(1).max(preparePrimerResponsePrimerOneReadingLensMax),
-  "spoken_script": zod.string().min(1).max(preparePrimerResponsePrimerOneSpokenScriptMax)
+  "spoken_script": zod.string().min(1).max(preparePrimerResponsePrimerOneSpokenScriptMax),
+  "sketch_prompt": zod.string().max(preparePrimerResponsePrimerOneSketchPromptMax).optional()
 }),zod.null()]),
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
@@ -643,6 +649,8 @@ export const getSessionResponsePrimerOneReadingLensMax = 600;
 
 export const getSessionResponsePrimerOneSpokenScriptMax = 2400;
 
+export const getSessionResponsePrimerOneSketchPromptMax = 1600;
+
 
 
 
@@ -656,7 +664,8 @@ export const GetSessionResponse = zod.object({
   "meaning": zod.string().min(1).max(getSessionResponsePrimerOneTermsItemMeaningMax)
 })).max(getSessionResponsePrimerOneTermsMax),
   "reading_lens": zod.string().min(1).max(getSessionResponsePrimerOneReadingLensMax),
-  "spoken_script": zod.string().min(1).max(getSessionResponsePrimerOneSpokenScriptMax)
+  "spoken_script": zod.string().min(1).max(getSessionResponsePrimerOneSpokenScriptMax),
+  "sketch_prompt": zod.string().max(getSessionResponsePrimerOneSketchPromptMax).optional()
 }),zod.null()]),
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
@@ -750,6 +759,8 @@ export const attachConversationResponsePrimerOneReadingLensMax = 600;
 
 export const attachConversationResponsePrimerOneSpokenScriptMax = 2400;
 
+export const attachConversationResponsePrimerOneSketchPromptMax = 1600;
+
 
 
 
@@ -763,7 +774,8 @@ export const AttachConversationResponse = zod.object({
   "meaning": zod.string().min(1).max(attachConversationResponsePrimerOneTermsItemMeaningMax)
 })).max(attachConversationResponsePrimerOneTermsMax),
   "reading_lens": zod.string().min(1).max(attachConversationResponsePrimerOneReadingLensMax),
-  "spoken_script": zod.string().min(1).max(attachConversationResponsePrimerOneSpokenScriptMax)
+  "spoken_script": zod.string().min(1).max(attachConversationResponsePrimerOneSpokenScriptMax),
+  "sketch_prompt": zod.string().max(attachConversationResponsePrimerOneSketchPromptMax).optional()
 }),zod.null()]),
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
@@ -824,6 +836,8 @@ export const analyzeSessionResponsePrimerOneReadingLensMax = 600;
 
 export const analyzeSessionResponsePrimerOneSpokenScriptMax = 2400;
 
+export const analyzeSessionResponsePrimerOneSketchPromptMax = 1600;
+
 
 
 
@@ -837,7 +851,8 @@ export const AnalyzeSessionResponse = zod.object({
   "meaning": zod.string().min(1).max(analyzeSessionResponsePrimerOneTermsItemMeaningMax)
 })).max(analyzeSessionResponsePrimerOneTermsMax),
   "reading_lens": zod.string().min(1).max(analyzeSessionResponsePrimerOneReadingLensMax),
-  "spoken_script": zod.string().min(1).max(analyzeSessionResponsePrimerOneSpokenScriptMax)
+  "spoken_script": zod.string().min(1).max(analyzeSessionResponsePrimerOneSpokenScriptMax),
+  "sketch_prompt": zod.string().max(analyzeSessionResponsePrimerOneSketchPromptMax).optional()
 }),zod.null()]),
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
@@ -898,6 +913,8 @@ export const generateCardResponsePrimerOneReadingLensMax = 600;
 
 export const generateCardResponsePrimerOneSpokenScriptMax = 2400;
 
+export const generateCardResponsePrimerOneSketchPromptMax = 1600;
+
 
 
 
@@ -911,7 +928,8 @@ export const GenerateCardResponse = zod.object({
   "meaning": zod.string().min(1).max(generateCardResponsePrimerOneTermsItemMeaningMax)
 })).max(generateCardResponsePrimerOneTermsMax),
   "reading_lens": zod.string().min(1).max(generateCardResponsePrimerOneReadingLensMax),
-  "spoken_script": zod.string().min(1).max(generateCardResponsePrimerOneSpokenScriptMax)
+  "spoken_script": zod.string().min(1).max(generateCardResponsePrimerOneSpokenScriptMax),
+  "sketch_prompt": zod.string().max(generateCardResponsePrimerOneSketchPromptMax).optional()
 }),zod.null()]),
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),

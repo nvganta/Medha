@@ -293,7 +293,7 @@ paths:
           schema: { type: integer, minimum: 1 }
       responses:
         "200":
-          description: Session with its illustrated card prepared, or the reason it is not ready
+          description: Session with its hand-drawn context sketch prepared, or the reason it is not ready
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SessionDetail" }
@@ -615,6 +615,7 @@ components:
               meaning: { type: string, minLength: 1, maxLength: 400 }
         reading_lens: { type: string, minLength: 1, maxLength: 600 }
         spoken_script: { type: string, minLength: 1, maxLength: 2400 }
+        sketch_prompt: { type: string, maxLength: 1600 }
     SessionDetail:
       type: object
       required: [session, bookTitle, conversationId, transcript, analysis, explanationError, primer, primerStatus, primerError, cardStatus, cardError]

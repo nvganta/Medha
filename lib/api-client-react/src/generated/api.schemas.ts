@@ -302,6 +302,8 @@ export interface ReadingPrimer {
      * @maxLength 2400
      */
   spoken_script: string;
+  /** @maxLength 1600 */
+  sketch_prompt?: string;
 }
 
 export type SessionDetailCardStatus = typeof SessionDetailCardStatus[keyof typeof SessionDetailCardStatus];

@@ -28,7 +28,7 @@ export default function SessionPage() {
   const qc = useQueryClient();
   const { data, isLoading, isError, refetch } = useGetSession(id, {
     query: { enabled: Number.isFinite(id), queryKey: getGetSessionQueryKey(id), refetchOnWindowFocus: false,
-      refetchInterval: (q) => (q.state.data?.primerStatus === "processing" ? 2000 : false) },
+      refetchInterval: (q) => (q.state.data?.primerStatus === "processing" ? 2000 : q.state.data?.cardStatus === "processing" ? 4000 : false) },
   });
   const attach = useAttachConversation();
   const analyze = useAnalyzeSession();

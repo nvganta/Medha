@@ -154,7 +154,7 @@ export default function Reader() {
 function BeforeYouRead({ sessionId }: { sessionId: number }) {
   const { data } = useGetSession(sessionId, {
     query: { queryKey: getGetSessionQueryKey(sessionId), refetchOnWindowFocus: false,
-      refetchInterval: (q) => (q.state.data?.primerStatus === "processing" ? 2000 : false) },
+      refetchInterval: (q) => (q.state.data?.primerStatus === "processing" ? 2000 : q.state.data?.cardStatus === "processing" ? 4000 : false) },
   });
   const primer = usePrimerRequest(data, sessionId);
   const [open, setOpen] = useState(true);
