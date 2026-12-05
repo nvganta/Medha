@@ -166,6 +166,48 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ReadingSession" }
+  /sessions/{id}/begin:
+    post:
+      operationId: beginUploadedReading
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Explicitly started reading the uploaded pages
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionDetail" }
+  /sessions/{id}/primer:
+    post:
+      operationId: preparePrimer
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Saved pre-reading context, or its current generation state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionDetail" }
+  /sessions/{id}/primer/audio:
+    post:
+      operationId: narratePrimer
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Optional narration of the saved context
+          content:
+            audio/mpeg:
+              schema: { type: string, format: binary }
   /sessions/{id}/finish:
     post:
       operationId: finishReading
@@ -277,7 +319,7 @@ components:
         warning: { type: ["string", "null"] }
     PageCapture:
       type: object
-      required: [id, bookId, bookTitle, title, pages, status, extractionStatus, error, sessionId, createdAt, updatedAt]
+      required: [id, bookId, bookTitle, title, pages, status, extractionStatus, error, sessionId, readingStatus, createdAt, updatedAt]
       properties:
         id: { type: string }
         bookId: { type: integer }
@@ -290,6 +332,7 @@ components:
         extractionStatus: { type: string, enum: [idle, processing, failed] }
         error: { type: ["string", "null"] }
         sessionId: { type: ["integer", "null"] }
+        readingStatus: { type: ["string", "null"], enum: [prepared, reading, read, null] }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     PageTextUpdate:
@@ -367,7 +410,7 @@ components:
         startedAt: { type: string }
         endedAt: { type: ["string", "null"] }
         durationSeconds: { type: integer }
-        status: { type: string, enum: [reading, read] }
+        status: { type: string, enum: [prepared, reading, read] }
         explanationStatus: { type: string, enum: [idle, in_progress, processing, complete, failed] }
         source: { type: string, enum: [reader, pages] }
         captureId: { type: ["string", "null"] }
@@ -398,10 +441,32 @@ components:
       properties:
         role: { type: string, enum: [user, agent] }
         message: { type: string }
+    ReadingPrimer:
+      type: object
+      required: [background, terms, reading_lens, spoken_script]
+      properties:
+        background: { type: string, minLength: 1, maxLength: 1600 }
+        terms:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            required: [term, meaning]
+            properties:
+              term: { type: string, minLength: 1, maxLength: 100 }
+              meaning: { type: string, minLength: 1, maxLength: 400 }
+        reading_lens: { type: string, minLength: 1, maxLength: 600 }
+        spoken_script: { type: string, minLength: 1, maxLength: 1800 }
     SessionDetail:
       type: object
-      required: [session, bookTitle, conversationId, transcript, analysis, explanationError]
+      required: [session, bookTitle, conversationId, transcript, analysis, explanationError, primer, primerStatus, primerError]
       properties:
+        primer:
+          oneOf:
+            - $ref: "#/components/schemas/ReadingPrimer"
+            - type: "null"
+        primerStatus: { type: string, enum: [idle, processing, complete, failed] }
+        primerError: { type: ["string", "null"] }
         session: { $ref: "#/components/schemas/ReadingSession" }
         bookTitle: { type: string }
         conversationId: { type: ["string", "null"] }

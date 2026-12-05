@@ -5,11 +5,17 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ReadingPrimer } from './readingPrimer';
 import type { ReadingSession } from './readingSession';
 import type { SessionAnalysis } from './sessionAnalysis';
+import type { SessionDetailPrimerStatus } from './sessionDetailPrimerStatus';
 import type { TranscriptTurn } from './transcriptTurn';
 
 export interface SessionDetail {
+  primer: ReadingPrimer | null;
+  primerStatus: SessionDetailPrimerStatus;
+  /** @nullable */
+  primerError: string | null;
   session: ReadingSession;
   bookTitle: string;
   /** @nullable */

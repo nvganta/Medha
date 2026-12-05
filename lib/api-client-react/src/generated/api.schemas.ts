@@ -47,6 +47,18 @@ export const PageCaptureExtractionStatus = {
   failed: 'failed',
 } as const;
 
+/**
+ * @nullable
+ */
+export type PageCaptureReadingStatus = typeof PageCaptureReadingStatus[keyof typeof PageCaptureReadingStatus] | null;
+
+
+export const PageCaptureReadingStatus = {
+  prepared: 'prepared',
+  reading: 'reading',
+  read: 'read',
+} as const;
+
 export interface PageCapture {
   id: string;
   bookId: number;
@@ -59,6 +71,8 @@ export interface PageCapture {
   error: string | null;
   /** @nullable */
   sessionId: number | null;
+  /** @nullable */
+  readingStatus: PageCaptureReadingStatus;
   createdAt: string;
   updatedAt: string;
 }
@@ -133,6 +147,7 @@ export type ReadingSessionStatus = typeof ReadingSessionStatus[keyof typeof Read
 
 
 export const ReadingSessionStatus = {
+  prepared: 'prepared',
   reading: 'reading',
   read: 'read',
 } as const;
@@ -199,7 +214,54 @@ export interface TranscriptTurn {
   message: string;
 }
 
+export type ReadingPrimerTermsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  term: string;
+  /**
+     * @minLength 1
+     * @maxLength 400
+     */
+  meaning: string;
+};
+
+export interface ReadingPrimer {
+  /**
+     * @minLength 1
+     * @maxLength 1600
+     */
+  background: string;
+  /** @maxItems 4 */
+  terms: ReadingPrimerTermsItem[];
+  /**
+     * @minLength 1
+     * @maxLength 600
+     */
+  reading_lens: string;
+  /**
+     * @minLength 1
+     * @maxLength 1800
+     */
+  spoken_script: string;
+}
+
+export type SessionDetailPrimerStatus = typeof SessionDetailPrimerStatus[keyof typeof SessionDetailPrimerStatus];
+
+
+export const SessionDetailPrimerStatus = {
+  idle: 'idle',
+  processing: 'processing',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
 export interface SessionDetail {
+  primer: ReadingPrimer | null;
+  primerStatus: SessionDetailPrimerStatus;
+  /** @nullable */
+  primerError: string | null;
   session: ReadingSession;
   bookTitle: string;
   /** @nullable */

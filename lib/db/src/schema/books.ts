@@ -45,6 +45,10 @@ export const readingSessionsTable = pgTable("reading_sessions", {
   transcript: jsonb("transcript").notNull().default([]),
   analysis: jsonb("analysis"),
   processingAt: timestamp("analysis_processing_at", { withTimezone: true }),
+  primer: jsonb("primer"),
+  primerStatus: text("primer_status").notNull().default("idle"),
+  primerError: text("primer_error"),
+  primerProcessingAt: timestamp("primer_processing_at", { withTimezone: true }),
 }, (table) => [
   uniqueIndex("one_active_reading_per_chapter").on(table.activeChapterId),
   uniqueIndex("one_session_per_conversation").on(table.conversationId),

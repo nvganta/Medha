@@ -5,7 +5,7 @@ import {
   useUpdateCapture, useExtractCapturePages, useConfirmCapture, updateCapture,
   getGetCaptureQueryKey, getListCapturesQueryKey, getGetBookQueryKey, type PageCapture,
 } from "@workspace/api-client-react";
-import { AlertTriangle, Camera, ImagePlus, Mic, RotateCcw, Save, ScanText } from "lucide-react";
+import { AlertTriangle, BookOpen, Camera, ImagePlus, RotateCcw, Save, ScanText } from "lucide-react";
 import { CaptureDisclosure } from "@/components/capture/disclosure";
 import { PhotoTray } from "@/components/capture/photo-tray";
 import { PageEditor, type EditablePage } from "@/components/capture/page-editor";
@@ -157,7 +157,7 @@ export function DraftEditor({ capture }: { capture: PageCapture }) {
       clearRecovery(id);
       store(c);
       qc.invalidateQueries({ queryKey: getGetBookQueryKey(c.bookId) });
-      if (c.sessionId) navigate(`/sessions/${c.sessionId}?start=1`);
+      if (c.sessionId) navigate(`/sessions/${c.sessionId}`);
     } catch {
       setNotice({ tone: "error", text: "Could not confirm. Nothing was lost; try again." });
     } finally { confirming.current = false; setPhase("idle"); }
@@ -240,7 +240,7 @@ export function DraftEditor({ capture }: { capture: PageCapture }) {
         {pages.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-dashed border-border px-5 py-10 text-center" data-testid="status-no-pages">
             <ScanText className="mx-auto h-5 w-5 text-muted-foreground" />
-            <p className="mt-3 text-sm text-muted-foreground">No pages yet. Photograph the pages you just read, flat and well lit.</p>
+            <p className="mt-3 text-sm text-muted-foreground">No pages yet. Photograph the pages you are about to read, flat and well lit.</p>
           </div>
         ) : (
           <>
@@ -264,7 +264,7 @@ export function DraftEditor({ capture }: { capture: PageCapture }) {
           </button>
           <button onClick={() => void runConfirm()} disabled={!canConfirm} data-testid="button-confirm"
             className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition hover:brightness-105 active:scale-95 disabled:opacity-40">
-            <Mic className="h-4 w-4" /> {phase === "confirming" ? "Confirming..." : "Confirm and explain"}
+            <BookOpen className="h-4 w-4" /> {phase === "confirming" ? "Confirming..." : "Get context"}
           </button>
         </div>
       </div>

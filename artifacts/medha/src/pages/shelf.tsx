@@ -14,7 +14,7 @@ export default function Shelf() {
 
   const personal = books.data?.filter((b) => b.source === "personal") ?? [];
   const examples = books.data?.filter((b) => b.source === "example") ?? [];
-  const drafts = (captures.data ?? []).filter((c) => c.status === "draft")
+  const drafts = (captures.data ?? []).filter((c) => c.status === "draft" || (c.status === "confirmed" && (c.readingStatus === "prepared" || c.readingStatus === "reading")))
     .sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
 
   return (
@@ -25,7 +25,7 @@ export default function Shelf() {
           Read any page.<br /><em className="font-light text-muted-foreground">Then say what it meant.</em>
         </h1>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-          Photograph the pages you just read from your own book. Medha turns them into text, listens while you explain them aloud, and keeps what you truly understood.
+          Photograph the pages you are about to read in your own book. Medha gives you background to read and listen to first. Then read the pages in the book itself, come back, and explain them aloud. Medha keeps what you truly understood.
         </p>
         <Link href="/capture" data-testid="button-start-capture"
           className="mt-7 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground transition hover:brightness-105 active:scale-[0.98]">
@@ -37,12 +37,12 @@ export default function Shelf() {
         </Link>
       </section>
 
-      {captures.isError && <ErrorPanel message="Your saved drafts could not be loaded." onRetry={() => captures.refetch()} />}
+      {captures.isError && <ErrorPanel message="Your readings in progress could not be loaded." onRetry={() => captures.refetch()} />}
       {captures.isLoading && <div className="space-y-2"><div className="skeleton h-16" /><div className="skeleton h-16" /></div>}
       {drafts.length > 0 && (
         <section className="mt-4 rise" style={{ animationDelay: "120ms" }}>
-          <h2 className="font-display text-xl">Unfinished drafts</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Pick up where you left off. Saved text stays here until you confirm it.</p>
+          <h2 className="font-display text-xl">In progress</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Drafts, context waiting to be read, and pages you are reading now. Pick up where you left off.</p>
           <CaptureList captures={drafts} testid="list-drafts" />
         </section>
       )}

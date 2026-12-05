@@ -54,6 +54,9 @@ export default function CaptureNew() {
       <header className="rise mt-10">
         <p className="text-[11px] uppercase tracking-[0.25em] text-primary">Step one</p>
         <h1 className="font-display mt-2 text-3xl leading-tight">Which book are these pages from?</h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground" data-testid="text-sequence">
+          Photograph the pages you are about to read. Medha gives you some background first, then you read them in the book itself. Come back when you have finished and explain what you understood.
+        </p>
       </header>
 
       {books.isLoading && <div className="mt-8 space-y-2"><div className="skeleton h-14" /><div className="skeleton h-14" /></div>}

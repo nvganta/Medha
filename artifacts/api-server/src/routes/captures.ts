@@ -23,11 +23,12 @@ async function expireInterruptedWork() {
 }
 
 async function captureDetail(id: string) {
-  const [row] = await db.select({ capture: capturesTable, book: booksTable })
+  const [row] = await db.select({ capture: capturesTable, book: booksTable, readingStatus: readingSessionsTable.status })
     .from(capturesTable).innerJoin(booksTable, eq(booksTable.id, capturesTable.bookId))
+    .leftJoin(readingSessionsTable, eq(readingSessionsTable.id, capturesTable.sessionId))
     .where(eq(capturesTable.id, id));
   if (!row) throw new SessionError(404, "This page draft could not be found.");
-  return GetCaptureResponse.parse({ ...row.capture, bookTitle: row.book.title });
+  return GetCaptureResponse.parse({ ...row.capture, bookTitle: row.book.title, readingStatus: row.readingStatus });
 }
 
 function captureId(params: unknown) {
@@ -55,11 +56,12 @@ function claimVisionSlot(ip: string) {
 
 router.get("/captures", async (_req, res) => {
   await expireInterruptedWork();
-  const rows = await db.select({ capture: capturesTable, bookTitle: booksTable.title })
+  const rows = await db.select({ capture: capturesTable, bookTitle: booksTable.title, readingStatus: readingSessionsTable.status })
     .from(capturesTable).innerJoin(booksTable, eq(booksTable.id, capturesTable.bookId))
+    .leftJoin(readingSessionsTable, eq(readingSessionsTable.id, capturesTable.sessionId))
     .orderBy(desc(capturesTable.updatedAt));
   res.setHeader("Cache-Control", "no-store");
-  res.json(ListCapturesResponse.parse(rows.map((row) => ({ ...row.capture, bookTitle: row.bookTitle }))));
+  res.json(ListCapturesResponse.parse(rows.map((row) => ({ ...row.capture, bookTitle: row.bookTitle, readingStatus: row.readingStatus }))));
 });
 
 router.post("/captures", async (req, res) => {
@@ -171,8 +173,8 @@ router.post("/captures/:id/confirm", async (req, res) => {
     }).returning();
     const now = new Date();
     const [session] = await tx.insert(readingSessionsTable).values({
-      bookId: capture.bookId, chapterId: chapter!.id, startedAt: now, endedAt: now,
-      status: "read", source: "pages", captureId: id, durationSeconds: 0,
+      bookId: capture.bookId, chapterId: chapter!.id, startedAt: now,
+      status: "prepared", source: "pages", captureId: id, durationSeconds: 0,
     }).returning();
     await tx.update(capturesTable).set({
       pages, title, status: "confirmed", sessionId: session!.id, updatedAt: now,

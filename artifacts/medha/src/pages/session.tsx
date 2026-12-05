@@ -4,9 +4,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ConversationProvider } from "@elevenlabs/react";
 import {
   useGetSession, getGetSessionQueryKey, useAttachConversation, useAnalyzeSession,
-  getGetBookQueryKey, getListBooksQueryKey, type SessionDetail, type SessionAnalysis, type TranscriptTurn,
+  getGetBookQueryKey, getListBooksQueryKey, getListCapturesQueryKey, useBeginUploadedReading, useFinishReading, type SessionDetail, type SessionAnalysis, type TranscriptTurn,
 } from "@workspace/api-client-react";
-import { ArrowLeft, ChevronDown, RotateCcw } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronDown, RotateCcw } from "lucide-react";
+import { usePrimerRequest, PrimerBody, PrimerDrawer } from "@/components/primer";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { VoiceRoom, readPending, writePending, clearPending, type Pending } from "@/components/voice-room";
 import { formatDuration, formatSessionDate } from "@/lib/format";
@@ -24,13 +25,42 @@ export default function SessionPage() {
   const [, navigate] = useLocation();
   const qc = useQueryClient();
   const { data, isLoading, isError, refetch } = useGetSession(id, {
-    query: { enabled: Number.isFinite(id), queryKey: getGetSessionQueryKey(id), refetchOnWindowFocus: false },
+    query: { enabled: Number.isFinite(id), queryKey: getGetSessionQueryKey(id), refetchOnWindowFocus: false,
+      refetchInterval: (q) => (q.state.data?.primerStatus === "processing" ? 2000 : false) },
   });
   const attach = useAttachConversation();
   const analyze = useAnalyzeSession();
   const attachRef = useRef(attach.mutateAsync); attachRef.current = attach.mutateAsync;
   const analyzeRef = useRef(analyze.mutateAsync); analyzeRef.current = analyze.mutateAsync;
 
+  const primerReq = usePrimerRequest(data, id);
+  const begin = useBeginUploadedReading();
+  const finish = useFinishReading();
+  const [stageError, setStageError] = useState<string | null>(null);
+  const touchLists = (bookId: number) => {
+    qc.invalidateQueries({ queryKey: getGetBookQueryKey(bookId) });
+    qc.invalidateQueries({ queryKey: getListBooksQueryKey() });
+    qc.invalidateQueries({ queryKey: getListCapturesQueryKey() });
+  };
+  const beginReading = () => {
+    setStageError(null);
+    begin.mutate({ id }, {
+      onSuccess: (d) => { qc.setQueryData(getGetSessionQueryKey(id), d); touchLists(d.session.bookId); window.scrollTo({ top: 0, behavior: "smooth" }); },
+      onError: () => setStageError("Could not mark this as started. Try again."),
+    });
+  };
+  const finishReading = () => {
+    setStageError(null);
+    finish.mutate({ id }, {
+      onSuccess: (sess) => {
+        qc.setQueryData<SessionDetail>(getGetSessionQueryKey(id), (old) => old ? { ...old, session: sess } : old);
+        qc.invalidateQueries({ queryKey: getGetSessionQueryKey(id) });
+        touchLists(sess.bookId);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      },
+      onError: () => setStageError("Could not save that you finished. Try again."),
+    });
+  };
   const [work, setWork] = useState<Work>({ kind: "none" });
   const [autoStart, setAutoStart] = useState(() => new URLSearchParams(search).get("start") === "1");
   const busy = useRef(false);
@@ -122,8 +152,44 @@ export default function SessionPage() {
   const { session, analysis } = data;
   const hasCid = !!data.conversationId;
 
+  const isPages = session.source === "pages";
+  const primerProps = { onRetry: primerReq.retry, pending: primerReq.pending, requestError: primerReq.error };
+  const stageErr = stageError && <p className="mt-3 text-center text-sm text-destructive" data-testid="status-stage-error">{stageError}</p>;
+
   let body;
-  if (session.status === "reading") {
+  let stageKey = "";
+  if (isPages && session.status === "prepared") {
+    stageKey = "prepared";
+    body = (
+      <div className="mt-10" data-testid="section-prepared">
+        <p className="rise mb-6 text-sm text-muted-foreground">Before you open the book, here is what helps these pages land.</p>
+        <PrimerBody data={data} {...primerProps} />
+        <div className="rise mt-12 rounded-2xl border border-border bg-card/60 px-6 py-6">
+          <p className="font-display text-xl">Ready for the book?</p>
+          <p className="mt-1 text-sm text-muted-foreground">Read the pages in your physical copy. This context stays here whenever you want it.</p>
+          <button onClick={beginReading} disabled={!data.primer || begin.isPending} data-testid="button-begin-reading"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:brightness-105 active:scale-95 disabled:opacity-40">
+            <BookOpen className="h-4 w-4" /> {begin.isPending ? "Starting..." : "Start reading"}
+          </button>
+          {stageErr}
+        </div>
+      </div>
+    );
+  } else if (isPages && session.status === "reading") {
+    stageKey = "reading";
+    body = (
+      <>
+        <Notice title="Now, the book." text="Read the pages in your own copy, at your own pace. You can close this and come back any time; Medha keeps your place.">
+          <button onClick={finishReading} disabled={finish.isPending} data-testid="button-finish-reading"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:brightness-105 active:scale-95 disabled:opacity-50">
+            <Check className="h-4 w-4" /> {finish.isPending ? "Saving..." : "I've finished reading"}
+          </button>
+          {stageErr}
+        </Notice>
+        <PrimerDrawer data={data} {...primerProps} />
+      </>
+    );
+  } else if (session.status === "reading") {
     body = (
       <Notice title="Still reading." text="Finish the chapter first, then explain it back.">
         <Link href={`/read/${session.chapterId}`} data-testid="link-resume-reading" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:brightness-105 active:scale-95">Return to the chapter</Link>
@@ -159,7 +225,7 @@ export default function SessionPage() {
     body = (
       <ConversationProvider>
         <VoiceRoom key={id} sessionId={id} chapterTitle={session.chapterTitle}
-          autoStart={autoStart}
+          autoStart={autoStart && !isPages}
           onAutoStartConsumed={() => { setAutoStart(false); navigate(`/sessions/${id}`, { replace: true }); }}
           onFinished={(p) => void finalize(p)} />
       </ConversationProvider>
@@ -180,7 +246,8 @@ export default function SessionPage() {
           ) : <>read for <span className="text-foreground">{formatDuration(session.durationSeconds)}</span></>}
         </p>
       </header>
-      <div key={analysis ? "r" : work.kind + (hasCid ? "c" : "")} className="fade-in">{body}</div>
+      <div key={stageKey || (analysis ? "r" : work.kind + (hasCid ? "c" : ""))} className="fade-in">{body}</div>
+      {isPages && session.status === "read" && <PrimerDrawer data={data} {...primerProps} />}
     </Shell>
   );
 }

@@ -1038,6 +1038,210 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getStartReadingMutationOptions(options), queryClient);
     }
 
+export const getBeginUploadedReadingUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/begin`
+}
+
+export const beginUploadedReading = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<SessionDetail> => {
+
+  return customFetch<SessionDetail>(getBeginUploadedReadingUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getBeginUploadedReadingMutationKey = () => ['beginUploadedReading'] as const;
+
+export const getBeginUploadedReadingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof beginUploadedReading>>, TError,BeginUploadedReadingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof beginUploadedReading>>, TError,BeginUploadedReadingMutationVariables, TContext> => {
+
+const mutationKey = getBeginUploadedReadingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof beginUploadedReading>>, BeginUploadedReadingMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  beginUploadedReading(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BeginUploadedReadingMutationResult = NonNullable<Awaited<ReturnType<typeof beginUploadedReading>>>
+
+    export type BeginUploadedReadingMutationError = ErrorType<unknown>
+    export type BeginUploadedReadingMutationVariables = {id: number}
+
+    export const useBeginUploadedReading = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof beginUploadedReading>>, TError,BeginUploadedReadingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof beginUploadedReading>>,
+        TError,
+        BeginUploadedReadingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBeginUploadedReadingMutationOptions(options), queryClient);
+    }
+
+export const getPreparePrimerUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/primer`
+}
+
+export const preparePrimer = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<SessionDetail> => {
+
+  return customFetch<SessionDetail>(getPreparePrimerUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPreparePrimerMutationKey = () => ['preparePrimer'] as const;
+
+export const getPreparePrimerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof preparePrimer>>, TError,PreparePrimerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof preparePrimer>>, TError,PreparePrimerMutationVariables, TContext> => {
+
+const mutationKey = getPreparePrimerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof preparePrimer>>, PreparePrimerMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  preparePrimer(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreparePrimerMutationResult = NonNullable<Awaited<ReturnType<typeof preparePrimer>>>
+
+    export type PreparePrimerMutationError = ErrorType<unknown>
+    export type PreparePrimerMutationVariables = {id: number}
+
+    export const usePreparePrimer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof preparePrimer>>, TError,PreparePrimerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof preparePrimer>>,
+        TError,
+        PreparePrimerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreparePrimerMutationOptions(options), queryClient);
+    }
+
+export const getNarratePrimerUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/primer/audio`
+}
+
+export const narratePrimer = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getNarratePrimerUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getNarratePrimerMutationKey = () => ['narratePrimer'] as const;
+
+export const getNarratePrimerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof narratePrimer>>, TError,NarratePrimerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof narratePrimer>>, TError,NarratePrimerMutationVariables, TContext> => {
+
+const mutationKey = getNarratePrimerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof narratePrimer>>, NarratePrimerMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  narratePrimer(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NarratePrimerMutationResult = NonNullable<Awaited<ReturnType<typeof narratePrimer>>>
+
+    export type NarratePrimerMutationError = ErrorType<unknown>
+    export type NarratePrimerMutationVariables = {id: number}
+
+    export const useNarratePrimer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof narratePrimer>>, TError,NarratePrimerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof narratePrimer>>,
+        TError,
+        NarratePrimerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNarratePrimerMutationOptions(options), queryClient);
+    }
+
 export const getFinishReadingUrl = (id: number,) => {
 
 

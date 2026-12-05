@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "wouter";
 import { useGetBook, getGetBookQueryKey, useListCaptures } from "@workspace/api-client-react";
-import { ArrowLeft, Camera, Check, Clock, Mic, Sparkle } from "lucide-react";
+import { ArrowLeft, BookOpen, Camera, Check, Clock, Mic, Sparkle } from "lucide-react";
 import { CaptureList } from "@/components/capture/draft-list";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { BookCover } from "@/components/book-cover";
@@ -114,7 +114,7 @@ export default function BookPage() {
         {sorted.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-dashed border-border px-5 py-8 text-center" data-testid="status-no-sessions">
             <Clock className="mx-auto h-5 w-5 text-muted-foreground" />
-            <p className="mt-3 text-sm text-muted-foreground">No sessions yet. {isPersonal ? "Confirm a set of pages to begin explaining them." : "Your first one starts the moment you open a chapter."}</p>
+            <p className="mt-3 text-sm text-muted-foreground">No sessions yet. {isPersonal ? "Bring the pages you are about to read to get context first." : "Your first one starts the moment you open a chapter."}</p>
           </div>
         ) : (
           <ul className="mt-4 space-y-2">
@@ -124,7 +124,13 @@ export default function BookPage() {
                   <p className="truncate text-sm">{s.chapterTitle}</p>
                   <p className="font-mono text-[11px] text-muted-foreground">{formatSessionDate(s.startedAt)}</p>
                 </div>
-                {s.status === "reading" ? (
+                {s.source === "pages" && s.status !== "read" ? (
+                  <Link href={`/sessions/${s.id}`} className="flex items-center gap-2 text-xs text-primary" data-testid={`link-session-${s.id}`}>
+                    {s.status === "reading"
+                      ? <><span className="breathe h-1.5 w-1.5 rounded-full bg-primary" /> Continue reading</>
+                      : <><BookOpen className="h-3 w-3" /> Get context</>}
+                  </Link>
+                ) : s.status === "reading" ? (
                   <Link href={`/read/${s.chapterId}`} className="flex items-center gap-2 text-xs text-primary" data-testid={`link-resume-${s.id}`}>
                     <span className="breathe h-1.5 w-1.5 rounded-full bg-primary" /> In progress
                   </Link>
@@ -134,7 +140,7 @@ export default function BookPage() {
                     <span className="flex items-center gap-1.5 text-xs text-primary transition group-hover:translate-x-[-2px]">
                       {s.explanationStatus === "complete"
                         ? <><Sparkle className="h-3 w-3" /> Results</>
-                        : <><Mic className="h-3 w-3" /> {s.explanationStatus === "idle" ? "Explain" : s.explanationStatus === "failed" ? "Resume" : "Saved talk"}</>}
+                        : <><Mic className="h-3 w-3" /> {s.explanationStatus === "idle" ? (s.source === "pages" ? "Explain what you read" : "Explain") : s.explanationStatus === "failed" ? "Resume" : "Saved talk"}</>}
                     </span>
                     <span className="font-mono text-[11px] text-foreground/70">{s.source === "pages" ? "Uploaded pages" : formatDuration(s.durationSeconds)}</span>
                   </Link>

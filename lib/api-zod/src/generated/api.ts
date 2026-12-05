@@ -69,6 +69,7 @@ export const ListCapturesResponseItem = zod.object({
   "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
   "error": zod.string().nullable(),
   "sessionId": zod.int().nullable(),
+  "readingStatus": zod.union([zod.literal('prepared'),zod.literal('reading'),zod.literal('read'),zod.literal(null)]).nullable(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -103,6 +104,7 @@ export const CreateCaptureResponse = zod.object({
   "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
   "error": zod.string().nullable(),
   "sessionId": zod.int().nullable(),
+  "readingStatus": zod.union([zod.literal('prepared'),zod.literal('reading'),zod.literal('read'),zod.literal(null)]).nullable(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -133,6 +135,7 @@ export const GetCaptureResponse = zod.object({
   "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
   "error": zod.string().nullable(),
   "sessionId": zod.int().nullable(),
+  "readingStatus": zod.union([zod.literal('prepared'),zod.literal('reading'),zod.literal('read'),zod.literal(null)]).nullable(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -179,6 +182,7 @@ export const UpdateCaptureResponse = zod.object({
   "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
   "error": zod.string().nullable(),
   "sessionId": zod.int().nullable(),
+  "readingStatus": zod.union([zod.literal('prepared'),zod.literal('reading'),zod.literal('read'),zod.literal(null)]).nullable(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -225,6 +229,7 @@ export const ExtractCapturePagesResponse = zod.object({
   "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
   "error": zod.string().nullable(),
   "sessionId": zod.int().nullable(),
+  "readingStatus": zod.union([zod.literal('prepared'),zod.literal('reading'),zod.literal('read'),zod.literal(null)]).nullable(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -271,6 +276,7 @@ export const ConfirmCaptureResponse = zod.object({
   "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
   "error": zod.string().nullable(),
   "sessionId": zod.int().nullable(),
+  "readingStatus": zod.union([zod.literal('prepared'),zod.literal('reading'),zod.literal('read'),zod.literal(null)]).nullable(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -309,7 +315,7 @@ export const GetBookResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read']),
+  "status": zod.enum(['prepared', 'reading', 'read']),
   "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
   "source": zod.enum(['reader', 'pages']),
   "captureId": zod.string().nullable()
@@ -347,11 +353,155 @@ export const StartReadingResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read']),
+  "status": zod.enum(['prepared', 'reading', 'read']),
   "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
   "source": zod.enum(['reader', 'pages']),
   "captureId": zod.string().nullable()
 })
+
+
+
+
+
+export const BeginUploadedReadingParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const beginUploadedReadingResponsePrimerOneBackgroundMax = 1600;
+
+export const beginUploadedReadingResponsePrimerOneTermsItemTermMax = 100;
+
+export const beginUploadedReadingResponsePrimerOneTermsItemMeaningMax = 400;
+
+export const beginUploadedReadingResponsePrimerOneTermsMax = 4;
+
+export const beginUploadedReadingResponsePrimerOneReadingLensMax = 600;
+
+export const beginUploadedReadingResponsePrimerOneSpokenScriptMax = 1800;
+
+
+
+
+export const BeginUploadedReadingResponse = zod.object({
+  "primer": zod.union([zod.object({
+  "background": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneBackgroundMax),
+  "terms": zod.array(zod.object({
+  "term": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneTermsItemTermMax),
+  "meaning": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneTermsItemMeaningMax)
+})).max(beginUploadedReadingResponsePrimerOneTermsMax),
+  "reading_lens": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneReadingLensMax),
+  "spoken_script": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneSpokenScriptMax)
+}),zod.null()]),
+  "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "primerError": zod.string().nullable(),
+  "session": zod.object({
+  "id": zod.int(),
+  "bookId": zod.int(),
+  "chapterId": zod.int(),
+  "chapterTitle": zod.string(),
+  "startedAt": zod.string(),
+  "endedAt": zod.string().nullable(),
+  "durationSeconds": zod.int(),
+  "status": zod.enum(['prepared', 'reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
+}),
+  "bookTitle": zod.string(),
+  "conversationId": zod.string().nullable(),
+  "transcript": zod.array(zod.object({
+  "role": zod.enum(['user', 'agent']),
+  "message": zod.string()
+})),
+  "analysis": zod.union([zod.object({
+  "concepts_locked_in": zod.array(zod.object({
+  "name": zod.string().min(1),
+  "related_concepts": zod.array(zod.string())
+})),
+  "concepts_missed": zod.array(zod.string()),
+  "takeaway": zod.string(),
+  "challenge_question": zod.string(),
+  "illustration_prompt": zod.string()
+}),zod.null()]),
+  "explanationError": zod.string().nullable()
+})
+
+
+
+
+
+export const PreparePrimerParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const preparePrimerResponsePrimerOneBackgroundMax = 1600;
+
+export const preparePrimerResponsePrimerOneTermsItemTermMax = 100;
+
+export const preparePrimerResponsePrimerOneTermsItemMeaningMax = 400;
+
+export const preparePrimerResponsePrimerOneTermsMax = 4;
+
+export const preparePrimerResponsePrimerOneReadingLensMax = 600;
+
+export const preparePrimerResponsePrimerOneSpokenScriptMax = 1800;
+
+
+
+
+export const PreparePrimerResponse = zod.object({
+  "primer": zod.union([zod.object({
+  "background": zod.string().min(1).max(preparePrimerResponsePrimerOneBackgroundMax),
+  "terms": zod.array(zod.object({
+  "term": zod.string().min(1).max(preparePrimerResponsePrimerOneTermsItemTermMax),
+  "meaning": zod.string().min(1).max(preparePrimerResponsePrimerOneTermsItemMeaningMax)
+})).max(preparePrimerResponsePrimerOneTermsMax),
+  "reading_lens": zod.string().min(1).max(preparePrimerResponsePrimerOneReadingLensMax),
+  "spoken_script": zod.string().min(1).max(preparePrimerResponsePrimerOneSpokenScriptMax)
+}),zod.null()]),
+  "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "primerError": zod.string().nullable(),
+  "session": zod.object({
+  "id": zod.int(),
+  "bookId": zod.int(),
+  "chapterId": zod.int(),
+  "chapterTitle": zod.string(),
+  "startedAt": zod.string(),
+  "endedAt": zod.string().nullable(),
+  "durationSeconds": zod.int(),
+  "status": zod.enum(['prepared', 'reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
+}),
+  "bookTitle": zod.string(),
+  "conversationId": zod.string().nullable(),
+  "transcript": zod.array(zod.object({
+  "role": zod.enum(['user', 'agent']),
+  "message": zod.string()
+})),
+  "analysis": zod.union([zod.object({
+  "concepts_locked_in": zod.array(zod.object({
+  "name": zod.string().min(1),
+  "related_concepts": zod.array(zod.string())
+})),
+  "concepts_missed": zod.array(zod.string()),
+  "takeaway": zod.string(),
+  "challenge_question": zod.string(),
+  "illustration_prompt": zod.string()
+}),zod.null()]),
+  "explanationError": zod.string().nullable()
+})
+
+
+
+
+
+export const NarratePrimerParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const NarratePrimerResponse = zod.unknown()
 
 
 export const FinishReadingParams = zod.object({
@@ -366,7 +516,7 @@ export const FinishReadingResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read']),
+  "status": zod.enum(['prepared', 'reading', 'read']),
   "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
   "source": zod.enum(['reader', 'pages']),
   "captureId": zod.string().nullable()
@@ -380,10 +530,33 @@ export const GetSessionParams = zod.object({
   "id": zod.coerce.number().int().min(1)
 })
 
+export const getSessionResponsePrimerOneBackgroundMax = 1600;
+
+export const getSessionResponsePrimerOneTermsItemTermMax = 100;
+
+export const getSessionResponsePrimerOneTermsItemMeaningMax = 400;
+
+export const getSessionResponsePrimerOneTermsMax = 4;
+
+export const getSessionResponsePrimerOneReadingLensMax = 600;
+
+export const getSessionResponsePrimerOneSpokenScriptMax = 1800;
+
 
 
 
 export const GetSessionResponse = zod.object({
+  "primer": zod.union([zod.object({
+  "background": zod.string().min(1).max(getSessionResponsePrimerOneBackgroundMax),
+  "terms": zod.array(zod.object({
+  "term": zod.string().min(1).max(getSessionResponsePrimerOneTermsItemTermMax),
+  "meaning": zod.string().min(1).max(getSessionResponsePrimerOneTermsItemMeaningMax)
+})).max(getSessionResponsePrimerOneTermsMax),
+  "reading_lens": zod.string().min(1).max(getSessionResponsePrimerOneReadingLensMax),
+  "spoken_script": zod.string().min(1).max(getSessionResponsePrimerOneSpokenScriptMax)
+}),zod.null()]),
+  "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "primerError": zod.string().nullable(),
   "session": zod.object({
   "id": zod.int(),
   "bookId": zod.int(),
@@ -392,7 +565,7 @@ export const GetSessionResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read']),
+  "status": zod.enum(['prepared', 'reading', 'read']),
   "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
   "source": zod.enum(['reader', 'pages']),
   "captureId": zod.string().nullable()
@@ -456,10 +629,33 @@ export const AttachConversationBody = zod.object({
   "attemptId": zod.string().min(1).max(attachConversationBodyAttemptIdMax)
 })
 
+export const attachConversationResponsePrimerOneBackgroundMax = 1600;
+
+export const attachConversationResponsePrimerOneTermsItemTermMax = 100;
+
+export const attachConversationResponsePrimerOneTermsItemMeaningMax = 400;
+
+export const attachConversationResponsePrimerOneTermsMax = 4;
+
+export const attachConversationResponsePrimerOneReadingLensMax = 600;
+
+export const attachConversationResponsePrimerOneSpokenScriptMax = 1800;
+
 
 
 
 export const AttachConversationResponse = zod.object({
+  "primer": zod.union([zod.object({
+  "background": zod.string().min(1).max(attachConversationResponsePrimerOneBackgroundMax),
+  "terms": zod.array(zod.object({
+  "term": zod.string().min(1).max(attachConversationResponsePrimerOneTermsItemTermMax),
+  "meaning": zod.string().min(1).max(attachConversationResponsePrimerOneTermsItemMeaningMax)
+})).max(attachConversationResponsePrimerOneTermsMax),
+  "reading_lens": zod.string().min(1).max(attachConversationResponsePrimerOneReadingLensMax),
+  "spoken_script": zod.string().min(1).max(attachConversationResponsePrimerOneSpokenScriptMax)
+}),zod.null()]),
+  "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "primerError": zod.string().nullable(),
   "session": zod.object({
   "id": zod.int(),
   "bookId": zod.int(),
@@ -468,7 +664,7 @@ export const AttachConversationResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read']),
+  "status": zod.enum(['prepared', 'reading', 'read']),
   "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
   "source": zod.enum(['reader', 'pages']),
   "captureId": zod.string().nullable()
@@ -500,10 +696,33 @@ export const AnalyzeSessionParams = zod.object({
   "id": zod.coerce.number().int().min(1)
 })
 
+export const analyzeSessionResponsePrimerOneBackgroundMax = 1600;
+
+export const analyzeSessionResponsePrimerOneTermsItemTermMax = 100;
+
+export const analyzeSessionResponsePrimerOneTermsItemMeaningMax = 400;
+
+export const analyzeSessionResponsePrimerOneTermsMax = 4;
+
+export const analyzeSessionResponsePrimerOneReadingLensMax = 600;
+
+export const analyzeSessionResponsePrimerOneSpokenScriptMax = 1800;
+
 
 
 
 export const AnalyzeSessionResponse = zod.object({
+  "primer": zod.union([zod.object({
+  "background": zod.string().min(1).max(analyzeSessionResponsePrimerOneBackgroundMax),
+  "terms": zod.array(zod.object({
+  "term": zod.string().min(1).max(analyzeSessionResponsePrimerOneTermsItemTermMax),
+  "meaning": zod.string().min(1).max(analyzeSessionResponsePrimerOneTermsItemMeaningMax)
+})).max(analyzeSessionResponsePrimerOneTermsMax),
+  "reading_lens": zod.string().min(1).max(analyzeSessionResponsePrimerOneReadingLensMax),
+  "spoken_script": zod.string().min(1).max(analyzeSessionResponsePrimerOneSpokenScriptMax)
+}),zod.null()]),
+  "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "primerError": zod.string().nullable(),
   "session": zod.object({
   "id": zod.int(),
   "bookId": zod.int(),
@@ -512,7 +731,7 @@ export const AnalyzeSessionResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read']),
+  "status": zod.enum(['prepared', 'reading', 'read']),
   "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
   "source": zod.enum(['reader', 'pages']),
   "captureId": zod.string().nullable()

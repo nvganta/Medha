@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { seedBooks } from "./lib/seed-books";
+import { repairLegacyUploadStatus } from "./lib/repair-upload-status";
 
 const rawPort = process.env["PORT"];
 
@@ -17,6 +18,7 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 await seedBooks();
+await repairLegacyUploadStatus();
 
 app.listen(port, (err) => {
   if (err) {

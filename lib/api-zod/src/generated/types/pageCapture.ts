@@ -7,6 +7,7 @@
  */
 import type { CapturedPage } from './capturedPage';
 import type { PageCaptureExtractionStatus } from './pageCaptureExtractionStatus';
+import type { PageCaptureReadingStatus } from './pageCaptureReadingStatus';
 import type { PageCaptureStatus } from './pageCaptureStatus';
 
 export interface PageCapture {
@@ -21,6 +22,8 @@ export interface PageCapture {
   error: string | null;
   /** @nullable */
   sessionId: number | null;
+  /** @nullable */
+  readingStatus: PageCaptureReadingStatus;
   createdAt: Date;
   updatedAt: Date;
 }

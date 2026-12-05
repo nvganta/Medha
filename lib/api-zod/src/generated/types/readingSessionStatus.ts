@@ -10,6 +10,7 @@ export type ReadingSessionStatus = typeof ReadingSessionStatus[keyof typeof Read
 
 
 export const ReadingSessionStatus = {
+  prepared: 'prepared',
   reading: 'reading',
   read: 'read',
 } as const;

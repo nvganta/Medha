@@ -107,9 +107,12 @@ router.post("/sessions", async (req, res): Promise<void> => {
 router.post("/sessions/:id/finish", async (req, res): Promise<void> => {
   const parsed = FinishReadingParams.safeParse(req.params);
   if (!parsed.success) { res.status(400).json({ error: "Invalid session ID" }); return; }
+  const existing = await sessionResult(parsed.data.id);
+  if (!existing) { res.status(404).json({ error: "Session not found" }); return; }
+  if (existing.status === "prepared") { res.status(409).json({ error: "Start reading after reviewing your context, then return here when finished." }); return; }
   await db.update(readingSessionsTable).set({
     endedAt: sql`now()`, status: "read", activeChapterId: null,
-    durationSeconds: sql`GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (now() - ${readingSessionsTable.startedAt}))))::integer`,
+    durationSeconds: sql`CASE WHEN ${readingSessionsTable.source} = 'pages' THEN 0 ELSE GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (now() - ${readingSessionsTable.startedAt}))))::integer END`,
   }).where(and(eq(readingSessionsTable.id, parsed.data.id), eq(readingSessionsTable.status, "reading")));
   const session = await sessionResult(parsed.data.id);
   if (!session) { res.status(404).json({ error: "Session not found" }); return; }

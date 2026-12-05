@@ -4,7 +4,7 @@
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server through its managed workflow (`PORT` is injected)
 - `pnpm --filter @workspace/medha run dev` — run the Medha frontend through its managed workflow
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
@@ -44,7 +44,9 @@
 - Readers can order, remove, and correct extracted pages before confirmation. Pass exactly their confirmed text into voice and analysis, never infer missing pages or use a generic book summary.
 - Uploaded readings have no measured reading duration; do not label them “read for 0s” or imply a reading timer was running.
 - Bundle the original public-domain corpus so reading never depends on Gutenberg being available at runtime.
-- “Done reading” saves reading time and opens the ElevenLabs explain-back conversation.
+- Upload confirmation creates a prepared reading, not a finished one. Saved text context comes first, with optional ElevenLabs narration. Start reading and finish reading are explicit actions. The user then presses Start to enable the microphone.
+- The built-in ebook reader still saves reading time on “Done reading.” Uploaded physical-book readings have no measured duration.
+- Pre-reading context is grounded in confirmed pages and contains prerequisite background, neutral term definitions and a reading lens, not a summary or spoilers. Reuse saved context on reload. Narration is transient, requested only on Listen, and never stored in the database.
 - Voice conversations use the ElevenLabs React SDK and short-lived signed URLs. Full account credentials remain server-side.
 - Save the provider transcript before invoking analysis. Analysis is idempotent, guarded by a database lease, and recoverable after failure.
 - Only credit concepts supported by verbatim user evidence; internal evidence quotes are validated and omitted from the saved five-field analysis.
