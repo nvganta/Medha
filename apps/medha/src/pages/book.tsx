@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { Link, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { useGetBook, getGetBookQueryKey, useListCaptures, useGetBookRecall, getGetBookRecallQueryKey, useFinishRecall, useSetBookCover, getListBooksQueryKey } from "@workspace/api-client-react";
+import { useGetBook, getGetBookQueryKey, useListCaptures, useGetBookRecall, getGetBookRecallQueryKey, useFinishRecall, useSetBookCover, useRateBook, getListBooksQueryKey } from "@workspace/api-client-react";
 import { useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Camera, Clock, ImagePlus, Mic, Sparkle } from "lucide-react";
-import { RouteMap, type Stop } from "@/components/route-map";
+import { ArrowLeft, BookOpen, Camera, Clock, ImagePlus, Mic, Share2, Sparkle } from "lucide-react";
+import { RouteMap } from "@/components/route-map";
+import { Stars } from "@/components/stars";
+import { bookStops } from "@/lib/book-stops";
 import { ACCEPT_ATTR, PhotoError, preparePhoto } from "@/lib/photos";
 import { CaptureList } from "@/components/capture/draft-list";
 import { Shell, ErrorPanel } from "@/components/shell";
@@ -22,6 +24,15 @@ export default function BookPage() {
   const recall = useGetBookRecall(id, { query: { enabled: Number.isFinite(id), queryKey: getGetBookRecallQueryKey(id) } });
   const skipRecall = useFinishRecall();
   const setCover = useSetBookCover();
+  const rate = useRateBook();
+  const [rateError, setRateError] = useState(false);
+  const setRating = (rating: number | null) => {
+    setRateError(false);
+    rate.mutate({ id, data: { rating } }, {
+      onSuccess: () => { qc.invalidateQueries({ queryKey: getGetBookQueryKey(id) }); qc.invalidateQueries({ queryKey: getListBooksQueryKey() }); },
+      onError: () => setRateError(true),
+    });
+  };
   const coverInput = useRef<HTMLInputElement>(null);
   const [coverNote, setCoverNote] = useState<string | null>(null);
   const [coverVersion, setCoverVersion] = useState(0);
@@ -61,17 +72,7 @@ export default function BookPage() {
   const bookCaptures = (captures.data ?? []).filter((c) => c.bookId === book.id)
     .sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
   const sorted = [...sessions].sort((a, b) => +new Date(b.startedAt) - +new Date(a.startedAt));
-  const lockedByChapter = new Map<number, number>();
-  for (const s of sessions) lockedByChapter.set(s.chapterId, Math.max(lockedByChapter.get(s.chapterId) ?? 0, s.lockedCount));
-  const stops: Stop[] = isPersonal
-    ? [...sessions].sort((a, b) => +new Date(a.startedAt) - +new Date(b.startedAt)).map((s) => ({
-        key: `s${s.id}`, label: s.chapterTitle, done: s.status === "read", href: `/sessions/${s.id}`,
-        note: s.explanationStatus === "complete" ? `${s.lockedCount} locked in${s.missedCount ? `, ${s.missedCount} to get` : ""}` : s.status === "read" ? "Read, not explained yet" : "Not read yet",
-      }))
-    : chapters.map((c) => ({
-        key: c.id, label: c.title, done: c.completed, href: `/read/${c.id}`,
-        note: c.completed ? (lockedByChapter.get(c.id) ? `${lockedByChapter.get(c.id)} locked in` : "Read") : `${readingMinutes(c.wordCount)} min`,
-      }));
+  const stops = bookStops(data);
 
   return (
     <Shell right={back}>
@@ -89,9 +90,16 @@ export default function BookPage() {
         <div className="min-w-0 pt-1">
           <h1 className="font-display text-3xl" data-testid="text-book-title">{book.title}</h1>
           <p className="mt-1.5 text-[15px] text-muted-foreground">{book.author || "Author not noted"}</p>
+          <div className="mt-2">
+            <Stars value={rate.isPending ? rate.variables?.data.rating ?? null : book.rating} onRate={setRating} busy={rate.isPending} />
+            <p className="text-xs text-muted-foreground" role="status" data-testid="status-rating">
+              {rateError ? "Your rating could not be saved. Tap a star to try again." : book.rating ? "Your rating, shown on your shared card" : "Tap to rate this book"}
+            </p>
+          </div>
           <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
             <div><dd className="font-display text-2xl tabular-nums" data-testid="text-completed">{isPersonal ? book.readingCount : <>{book.completedChapters}<span className="text-muted-foreground">/{book.chapterCount}</span></>}</dd><dt className="text-xs text-muted-foreground">{isPersonal ? "readings" : "chapters"}</dt></div>
             <div><dd className="font-display text-2xl tabular-nums">{book.lockedCount}</dd><dt className="text-xs text-muted-foreground">locked in</dt></div>
+            {book.daysReading > 0 && <div><dd className="font-display text-2xl tabular-nums" data-testid="text-days">{book.daysReading}</dd><dt className="text-xs text-muted-foreground">{book.daysReading === 1 ? "day" : "days"}</dt></div>}
             {book.totalSeconds >= 60 && <div><dd className="font-display text-2xl tabular-nums" data-testid="text-total-time">{formatDuration(book.totalSeconds)}</dd><dt className="text-xs text-muted-foreground">reading</dt></div>}
           </dl>
         </div>
@@ -158,7 +166,11 @@ export default function BookPage() {
         <section className="mt-12">
           <h2 className="font-display text-2xl">Your route through it</h2>
           <p className="mt-1 text-sm text-muted-foreground">{isPersonal ? "Each stop is one reading. The line runs as far as you have read and explained." : "Each stop is a chapter. The line runs as far as you have read."}</p>
-          <RouteMap seed={book.id} stops={stops} className="mt-4" />
+          <Link href={`/books/${book.id}/card`} data-testid="button-share-route"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:brightness-110 active:scale-95">
+            <Share2 className="h-4 w-4" /> Share your route
+          </Link>
+          <RouteMap seed={book.id} stops={stops} className="mt-6" />
         </section>
       )}
 

@@ -17,6 +17,7 @@ export const booksTable = pgTable("books", {
   source: text("source").notNull().default("example"),
   cover: text("cover"), // base64 photo of the reader's own copy
   coverMime: text("cover_mime"),
+  rating: integer("rating"), // the reader's own 1-5 rating, shown publicly
 });
 
 export const chaptersTable = pgTable("chapters", {

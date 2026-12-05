@@ -386,6 +386,25 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Book" }
+  /books/{id}/rating:
+    post:
+      operationId: rateBook
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RatingInput" }
+      responses:
+        "200":
+          description: Book with the reader's rating saved or cleared
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Book" }
   /healthz:
     get:
       operationId: healthCheck
@@ -471,8 +490,10 @@ components:
           items: { $ref: "#/components/schemas/PagePhotoInput" }
     Book:
       type: object
-      required: [id, title, author, description, category, gutenbergId, source, chapterCount, completedChapters, totalSeconds, readingCount, lockedCount, hasCover]
+      required: [id, title, author, description, category, gutenbergId, source, chapterCount, completedChapters, totalSeconds, readingCount, lockedCount, hasCover, rating, daysReading]
       properties:
+        rating: { type: ["integer", "null"], minimum: 1, maximum: 5 }
+        daysReading: { type: integer }
         readingCount: { type: integer }
         lockedCount: { type: integer }
         hasCover: { type: boolean }
@@ -622,6 +643,11 @@ components:
       required: [dataUrl]
       properties:
         dataUrl: { type: string, maxLength: 2800000 }
+    RatingInput:
+      type: object
+      required: [rating]
+      properties:
+        rating: { type: ["integer", "null"], minimum: 1, maximum: 5 }
     ExplainVariables:
       type: object
       required: [opening_line, mode, book_title, chapter_title, chapter_text, missed_concepts]

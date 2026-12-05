@@ -5,7 +5,7 @@ import {
   ListBooksResponse, GetBookParams, GetBookResponse,
   GetChapterParams, GetChapterResponse, StartReadingBody,
   StartReadingResponse, FinishReadingParams, FinishReadingResponse,
-  CreatePersonalBookBody, CreatePersonalBookResponse, SetBookCoverParams, SetBookCoverBody,
+  CreatePersonalBookBody, CreatePersonalBookResponse, SetBookCoverParams, SetBookCoverBody, RateBookParams, RateBookBody,
 } from "@workspace/api-zod";
 import { validatePagePhoto } from "../lib/extract-pages";
 import { SessionError } from "../lib/elevenlabs";
@@ -20,12 +20,21 @@ function counts(analysis: unknown) {
   return { lockedCount: a?.concepts_locked_in?.length ?? 0, missedCount: a?.concepts_missed?.length ?? 0 };
 }
 
+// Calendar span from the first reading begun to the last one finished, counting both ends.
+function daysReading(read: Array<{ startedAt: Date; endedAt: Date | null }>) {
+  if (!read.length) return 0;
+  const first = Math.min(...read.map((s) => s.startedAt.getTime()));
+  const last = Math.max(...read.map((s) => (s.endedAt ?? s.startedAt).getTime()));
+  return Math.max(1, Math.ceil((last - first) / 86_400_000));
+}
+
 async function bookshelf() {
   const [books, chapters, sessions] = await Promise.all([
     db.select({ ...bookColumns, hasCover: sql<boolean>`${booksTable.cover} is not null` }).from(booksTable).orderBy(booksTable.id),
     db.select({ id: chaptersTable.id, bookId: chaptersTable.bookId }).from(chaptersTable),
     db.select({ bookId: readingSessionsTable.bookId, chapterId: readingSessionsTable.chapterId,
-      durationSeconds: readingSessionsTable.durationSeconds, analysis: readingSessionsTable.analysis })
+      durationSeconds: readingSessionsTable.durationSeconds, analysis: readingSessionsTable.analysis,
+      startedAt: readingSessionsTable.startedAt, endedAt: readingSessionsTable.endedAt })
       .from(readingSessionsTable).where(eq(readingSessionsTable.status, "read")),
   ]);
   return books.map((book) => ({
@@ -34,6 +43,7 @@ async function bookshelf() {
     completedChapters: new Set(sessions.filter((s) => s.bookId === book.id).map((s) => s.chapterId)).size,
     totalSeconds: sessions.filter((s) => s.bookId === book.id).reduce((total, s) => total + s.durationSeconds, 0),
     readingCount: sessions.filter((s) => s.bookId === book.id).length,
+    daysReading: daysReading(sessions.filter((s) => s.bookId === book.id)),
     lockedCount: sessions.filter((s) => s.bookId === book.id).reduce((total, s) => total + counts(s.analysis).lockedCount, 0),
   }));
 }
@@ -67,7 +77,7 @@ router.post("/books", async (req, res): Promise<void> => {
     category: "Your book", source: "personal", gutenbergId: null,
   }).returning();
   res.status(201).json(CreatePersonalBookResponse.parse({
-    ...book, chapterCount: 0, completedChapters: 0, totalSeconds: 0, readingCount: 0, lockedCount: 0, hasCover: false,
+    ...book, chapterCount: 0, completedChapters: 0, totalSeconds: 0, readingCount: 0, lockedCount: 0, hasCover: false, daysReading: 0,
   }));
 });
 
@@ -102,6 +112,16 @@ router.post("/books/:id/cover", async (req, res): Promise<void> => {
   }
   const [, mime, data] = /^data:(image\/[a-z]+);base64,(.+)$/.exec(body.data.dataUrl)!;
   const [saved] = await db.update(booksTable).set({ cover: data, coverMime: mime })
+    .where(eq(booksTable.id, params.data.id)).returning({ id: booksTable.id });
+  if (!saved) { res.status(404).json({ error: "Book not found" }); return; }
+  res.json((await bookshelf()).find((b) => b.id === saved.id));
+});
+
+router.post("/books/:id/rating", async (req, res): Promise<void> => {
+  const params = RateBookParams.safeParse(req.params);
+  const body = RateBookBody.safeParse(req.body);
+  if (!params.success || !body.success) { res.status(400).json({ error: "Choose a rating from one to five." }); return; }
+  const [saved] = await db.update(booksTable).set({ rating: body.data.rating })
     .where(eq(booksTable.id, params.data.id)).returning({ id: booksTable.id });
   if (!saved) { res.status(404).json({ error: "Book not found" }); return; }
   res.json((await bookshelf()).find((b) => b.id === saved.id));
@@ -155,5 +175,10 @@ router.post("/sessions/:id/finish", async (req, res): Promise<void> => {
   if (!session) { res.status(404).json({ error: "Session not found" }); return; }
   res.json(FinishReadingResponse.parse(session));
 });
+
+/** What a shared book link previews as. */
+export async function bookPreview(id: number) {
+  return (await bookshelf()).find((b) => b.id === id) ?? null;
+}
 
 export default router;

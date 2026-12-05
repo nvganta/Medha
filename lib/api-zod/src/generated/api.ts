@@ -19,7 +19,13 @@ export const CreatePersonalBookBody = zod.object({
   "author": zod.string().max(createPersonalBookBodyAuthorMax)
 })
 
+export const createPersonalBookResponseRatingMax = 5;
+
+
+
 export const CreatePersonalBookResponse = zod.object({
+  "rating": zod.int().min(1).max(createPersonalBookResponseRatingMax).nullable(),
+  "daysReading": zod.int(),
   "readingCount": zod.int(),
   "lockedCount": zod.int(),
   "hasCover": zod.boolean(),
@@ -36,7 +42,13 @@ export const CreatePersonalBookResponse = zod.object({
 })
 
 
+export const listBooksResponseRatingMax = 5;
+
+
+
 export const ListBooksResponseItem = zod.object({
+  "rating": zod.int().min(1).max(listBooksResponseRatingMax).nullable(),
+  "daysReading": zod.int(),
   "readingCount": zod.int(),
   "lockedCount": zod.int(),
   "hasCover": zod.boolean(),
@@ -292,8 +304,14 @@ export const GetBookParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const getBookResponseBookRatingMax = 5;
+
+
+
 export const GetBookResponse = zod.object({
   "book": zod.object({
+  "rating": zod.int().min(1).max(getBookResponseBookRatingMax).nullable(),
+  "daysReading": zod.int(),
   "readingCount": zod.int(),
   "lockedCount": zod.int(),
   "hasCover": zod.boolean(),
@@ -1005,7 +1023,51 @@ export const SetBookCoverBody = zod.object({
   "dataUrl": zod.string().max(setBookCoverBodyDataUrlMax)
 })
 
+export const setBookCoverResponseRatingMax = 5;
+
+
+
 export const SetBookCoverResponse = zod.object({
+  "rating": zod.int().min(1).max(setBookCoverResponseRatingMax).nullable(),
+  "daysReading": zod.int(),
+  "readingCount": zod.int(),
+  "lockedCount": zod.int(),
+  "hasCover": zod.boolean(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "author": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "gutenbergId": zod.int().nullable(),
+  "source": zod.enum(['example', 'personal']),
+  "chapterCount": zod.int(),
+  "completedChapters": zod.int(),
+  "totalSeconds": zod.int()
+})
+
+
+
+
+
+export const RateBookParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const rateBookBodyRatingMax = 5;
+
+
+
+export const RateBookBody = zod.object({
+  "rating": zod.int().min(1).max(rateBookBodyRatingMax).nullable()
+})
+
+export const rateBookResponseRatingMax = 5;
+
+
+
+export const RateBookResponse = zod.object({
+  "rating": zod.int().min(1).max(rateBookResponseRatingMax).nullable(),
+  "daysReading": zod.int(),
   "readingCount": zod.int(),
   "lockedCount": zod.int(),
   "hasCover": zod.boolean(),

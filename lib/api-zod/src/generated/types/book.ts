@@ -8,6 +8,13 @@
 import type { BookSource } from './bookSource';
 
 export interface Book {
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating: number | null;
+  daysReading: number;
   readingCount: number;
   lockedCount: number;
   hasCover: boolean;

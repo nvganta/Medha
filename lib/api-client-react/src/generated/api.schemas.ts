@@ -115,6 +115,13 @@ export const BookSource = {
 } as const;
 
 export interface Book {
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating: number | null;
+  daysReading: number;
   readingCount: number;
   lockedCount: number;
   hasCover: boolean;
@@ -315,6 +322,15 @@ export interface RecallStatus {
 export interface CoverInput {
   /** @maxLength 2800000 */
   dataUrl: string;
+}
+
+export interface RatingInput {
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating: number | null;
 }
 
 export type ExplainVariablesMode = typeof ExplainVariablesMode[keyof typeof ExplainVariablesMode];

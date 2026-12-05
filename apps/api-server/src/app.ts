@@ -6,6 +6,7 @@ import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { loadShareCard } from "./routes/cards";
+import { bookPreview } from "./routes/books";
 
 const app: Express = express();
 
@@ -66,6 +67,26 @@ if (existsSync(path.join(webDir, "index.html"))) {
       const title = escape(`${card.chapterTitle} · ${card.bookTitle} — Medha`);
       const description = escape(card.takeaway);
       const image = card.hasCover ? `<meta property="og:image" content="${origin}/api/books/${card.bookId}/cover" />` : "";
+      res.type("html").send(indexHtml
+        .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+        .replace(/<meta (name|property)="(description|og:title|og:description|twitter:title|twitter:description)"[^>]*>\s*/g, "")
+        .replace("</head>", `<meta property="og:title" content="${title}" /><meta property="og:description" content="${description}" /><meta name="description" content="${description}" /><meta name="twitter:title" content="${title}" /><meta name="twitter:description" content="${description}" />${image}</head>`));
+    } catch { next(); }
+  });
+  app.get("/books/:id/card", async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      const book = Number.isSafeInteger(id) && id > 0 ? await bookPreview(id) : null;
+      if (!book) { next(); return; }
+      const origin = `${req.protocol}://${req.get("host")}`;
+      const title = escape(`${book.title}${book.author ? ` by ${book.author}` : ""} — Medha`);
+      const bits = [
+        book.rating ? `Rated ${book.rating} out of 5` : "",
+        book.daysReading ? `${book.daysReading} ${book.daysReading === 1 ? "day" : "days"} of reading` : "",
+        book.lockedCount ? `${book.lockedCount} ideas locked in` : "",
+      ].filter(Boolean);
+      const description = escape(bits.join(". ") || "A reading route on Medha.");
+      const image = book.hasCover ? `<meta property="og:image" content="${origin}/api/books/${book.id}/cover" />` : "";
       res.type("html").send(indexHtml
         .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
         .replace(/<meta (name|property)="(description|og:title|og:description|twitter:title|twitter:description)"[^>]*>\s*/g, "")

@@ -28,6 +28,7 @@ export * from './pagePhotoInput';
 export * from './pagePhotosInput';
 export * from './pageTextUpdate';
 export * from './personalBookInput';
+export * from './ratingInput';
 export * from './readingPrimer';
 export * from './readingPrimerTermsItem';
 export * from './readingSession';

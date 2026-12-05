@@ -1,23 +1,33 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, Download, Link2, Share2 } from "lucide-react";
-import { renderCard, cardShareUrl, type CardData } from "@/lib/card-image";
+import { renderCard, renderBookCard, cardShareUrl, type CardData, type BookCardData } from "@/lib/card-image";
 
-type Props = { card: CardData; note?: React.ReactNode; shareText?: string; /** Hide the answers: used as the recall cue. */ blind?: boolean };
+type FrameProps = {
+  /** Draws the card. Runs again whenever `cacheKey` changes. */
+  render: () => Promise<Blob>;
+  cacheKey: string;
+  alt: string;
+  fileName: string;
+  link: string;
+  shareText: string;
+  note?: React.ReactNode;
+  hideActions?: boolean;
+  testid: string;
+};
 
-/** The reading arc for one session, with share, save and copy-link actions. */
-export function ReadingCard({ card, note, shareText, blind }: Props) {
+/** A drawn card with share, save and copy-link actions. What is shown is exactly what is shared. */
+function ShareFrame({ render, cacheKey, alt, fileName, link, shareText, note, hideActions, testid }: FrameProps) {
   const [blob, setBlob] = useState<Blob | null>(null);
   const [failed, setFailed] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
-  const key = `${card.sessionId}|${card.hasCover}|${card.takeaway}|${card.lockedIn.join("^")}|${card.missedCount}|${blind ? 1 : 0}`;
 
   useEffect(() => {
     let live = true;
     setFailed(false);
-    renderCard(card, { blind }).then((b) => { if (live) setBlob(b); }).catch(() => { if (live) setFailed(true); });
+    render().then((b) => { if (live) setBlob(b); }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [cacheKey]);
 
   const url = useMemo(() => (blob ? URL.createObjectURL(blob) : null), [blob]);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
@@ -27,16 +37,14 @@ export function ReadingCard({ card, note, shareText, blind }: Props) {
     return () => clearTimeout(t);
   }, [flash]);
 
-  const file = useMemo(() => blob && new File([blob], `medha-${card.sessionId}.png`, { type: "image/png" }), [blob, card.sessionId]);
-  const link = cardShareUrl(card.sessionId);
+  const file = useMemo(() => blob && new File([blob], fileName, { type: "image/png" }), [blob, fileName]);
   const canShareFile = !!file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
   const canShare = canShareFile || typeof navigator.share === "function";
 
   const share = async () => {
-    const text = shareText ?? `“${card.takeaway}” — from ${card.bookTitle}`;
     try {
-      if (canShareFile && file) await navigator.share({ files: [file], title: "My Medha card", text: `${text}\n${link}` });
-      else await navigator.share({ title: "My Medha card", text, url: link });
+      if (canShareFile && file) await navigator.share({ files: [file], title: "From Medha", text: `${shareText}\n${link}` });
+      else await navigator.share({ title: "From Medha", text: shareText, url: link });
     } catch (error) {
       if ((error as Error).name !== "AbortError") setFlash("Sharing did not open. Save the image or copy the link instead.");
     }
@@ -44,7 +52,7 @@ export function ReadingCard({ card, note, shareText, blind }: Props) {
   const save = () => {
     if (!url) return;
     const a = document.createElement("a");
-    a.href = url; a.download = `medha-${card.sessionId}.png`; a.click();
+    a.href = url; a.download = fileName; a.click();
     setFlash("Card saved.");
   };
   const copy = async () => {
@@ -54,15 +62,15 @@ export function ReadingCard({ card, note, shareText, blind }: Props) {
 
   const action = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm transition active:scale-95 disabled:opacity-40";
   return (
-    <div data-testid="reading-card">
+    <div data-testid={testid}>
       <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-lg border border-foreground/15 bg-card shadow-[0_18px_40px_-22px_rgba(23,35,29,.55)]">
         {url
-          ? <img src={url} alt={blind ? `Reading map for ${card.chapterTitle} with ${card.lockedIn.length} stops, labels hidden.` : `Reading map for ${card.bookTitle}, ${card.chapterTitle}. Locked in: ${card.lockedIn.join("; ") || "nothing yet"}. ${card.takeaway}`} className="fade-in h-full w-full object-cover" data-testid="img-card" />
+          ? <img src={url} alt={alt} className="fade-in h-full w-full object-cover" data-testid="img-card" />
           : <div className="skeleton h-full w-full" style={{ borderRadius: 0 }} />}
       </div>
       {failed && <p className="mt-3 text-center text-sm text-destructive">The card could not be drawn in this browser.</p>}
       {note}
-      {!blind && <div className="mt-5 flex flex-wrap justify-center gap-2">
+      {!hideActions && <div className="mt-5 flex flex-wrap justify-center gap-2">
         {canShare && (
           <button onClick={() => void share()} disabled={!blob} data-testid="button-share-card" className={`${action} bg-primary font-medium text-primary-foreground hover:brightness-105`}>
             <Share2 className="h-4 w-4" /> Share
@@ -79,5 +87,31 @@ export function ReadingCard({ card, note, shareText, blind }: Props) {
         {flash && <><Check className="mr-1 inline h-3 w-3 text-primary" />{flash}</>}
       </p>
     </div>
+  );
+}
+
+/** The reading arc for one session. `blind` hides the answers: used as the recall cue. */
+export function ReadingCard({ card, note, shareText, blind }: { card: CardData; note?: React.ReactNode; shareText?: string; blind?: boolean }) {
+  return (
+    <ShareFrame testid="reading-card" note={note} hideActions={blind}
+      render={() => renderCard(card, { blind })}
+      cacheKey={`${card.sessionId}|${card.hasCover}|${card.takeaway}|${card.lockedIn.join("^")}|${card.missedCount}|${blind ? 1 : 0}`}
+      alt={blind ? `Reading map for ${card.chapterTitle} with ${card.lockedIn.length} stops, labels hidden.` : `Reading map for ${card.bookTitle}, ${card.chapterTitle}. Locked in: ${card.lockedIn.join("; ") || "nothing yet"}. ${card.takeaway}`}
+      fileName={`medha-${card.sessionId}.png`} link={cardShareUrl(card.sessionId)}
+      shareText={shareText ?? `“${card.takeaway}” — from ${card.bookTitle}`} />
+  );
+}
+
+/** The whole book as one card: cover, route so far, days taken and rating. */
+export function BookCard({ book }: { book: BookCardData }) {
+  const done = book.stops.filter((s) => s.done).length;
+  return (
+    <ShareFrame testid="book-card"
+      render={() => renderBookCard(book)}
+      cacheKey={`${book.bookId}|${book.hasCover}|${book.rating}|${book.daysReading}|${book.lockedCount}|${book.stops.map((s) => (s.done ? 1 : 0)).join("")}|${book.title}`}
+      alt={`Reading route for ${book.title}${book.author ? ` by ${book.author}` : ""}: ${done} of ${book.stops.length} ${book.unit} read over ${book.daysReading} ${book.daysReading === 1 ? "day" : "days"}${book.rating ? `, rated ${book.rating} out of 5` : ""}.`}
+      fileName={`medha-book-${book.bookId}.png`}
+      link={`${window.location.origin}${import.meta.env.BASE_URL}books/${book.bookId}/card`}
+      shareText={`My route through ${book.title}${book.rating ? `, ${book.rating}/5` : ""}`} />
   );
 }
