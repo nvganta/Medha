@@ -13,4 +13,6 @@ export interface SessionAnalysis {
   takeaway: string;
   challenge_question: string;
   illustration_prompt: string;
+  visual_title?: string;
+  visual_caption?: string;
 }

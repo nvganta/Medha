@@ -133,6 +133,7 @@ router.post("/sessions/:id/analysis", async (req, res): Promise<void> => {
     const analysis = await analyzeReading(row.chapter.text, transcript);
     await db.update(readingSessionsTable).set({
       analysis, explanationStatus: "complete", explanationError: null, processingAt: null,
+      cardStatus: "idle", cardError: null, cardProcessingAt: null,
     }).where(eq(readingSessionsTable.id, row.session.id));
   } catch (error) {
     req.log.warn({ sessionId: row.session.id, errorType: error instanceof Error ? error.name : "unknown" }, "Session analysis did not complete");

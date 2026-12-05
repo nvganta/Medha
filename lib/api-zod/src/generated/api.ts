@@ -513,7 +513,9 @@ export const BeginUploadedReadingResponse = zod.object({
   "concepts_missed": zod.array(zod.string()),
   "takeaway": zod.string(),
   "challenge_question": zod.string(),
-  "illustration_prompt": zod.string()
+  "illustration_prompt": zod.string(),
+  "visual_title": zod.string().optional(),
+  "visual_caption": zod.string().optional()
 }),zod.null()]),
   "explanationError": zod.string().nullable()
 })
@@ -590,7 +592,9 @@ export const PreparePrimerResponse = zod.object({
   "concepts_missed": zod.array(zod.string()),
   "takeaway": zod.string(),
   "challenge_question": zod.string(),
-  "illustration_prompt": zod.string()
+  "illustration_prompt": zod.string(),
+  "visual_title": zod.string().optional(),
+  "visual_caption": zod.string().optional()
 }),zod.null()]),
   "explanationError": zod.string().nullable()
 })
@@ -701,7 +705,9 @@ export const GetSessionResponse = zod.object({
   "concepts_missed": zod.array(zod.string()),
   "takeaway": zod.string(),
   "challenge_question": zod.string(),
-  "illustration_prompt": zod.string()
+  "illustration_prompt": zod.string(),
+  "visual_title": zod.string().optional(),
+  "visual_caption": zod.string().optional()
 }),zod.null()]),
   "explanationError": zod.string().nullable()
 })
@@ -811,7 +817,9 @@ export const AttachConversationResponse = zod.object({
   "concepts_missed": zod.array(zod.string()),
   "takeaway": zod.string(),
   "challenge_question": zod.string(),
-  "illustration_prompt": zod.string()
+  "illustration_prompt": zod.string(),
+  "visual_title": zod.string().optional(),
+  "visual_caption": zod.string().optional()
 }),zod.null()]),
   "explanationError": zod.string().nullable()
 })
@@ -888,7 +896,9 @@ export const AnalyzeSessionResponse = zod.object({
   "concepts_missed": zod.array(zod.string()),
   "takeaway": zod.string(),
   "challenge_question": zod.string(),
-  "illustration_prompt": zod.string()
+  "illustration_prompt": zod.string(),
+  "visual_title": zod.string().optional(),
+  "visual_caption": zod.string().optional()
 }),zod.null()]),
   "explanationError": zod.string().nullable()
 })
@@ -965,7 +975,9 @@ export const GenerateCardResponse = zod.object({
   "concepts_missed": zod.array(zod.string()),
   "takeaway": zod.string(),
   "challenge_question": zod.string(),
-  "illustration_prompt": zod.string()
+  "illustration_prompt": zod.string(),
+  "visual_title": zod.string().optional(),
+  "visual_caption": zod.string().optional()
 }),zod.null()]),
   "explanationError": zod.string().nullable()
 })

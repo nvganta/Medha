@@ -293,7 +293,7 @@ paths:
           schema: { type: integer, minimum: 1 }
       responses:
         "200":
-          description: Session with its hand-drawn context sketch prepared, or the reason it is not ready
+          description: Session with its hand-drawn sketch of what was read prepared, or the reason it is not ready
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SessionDetail" }
@@ -593,6 +593,8 @@ components:
         takeaway: { type: string }
         challenge_question: { type: string }
         illustration_prompt: { type: string }
+        visual_title: { type: string }
+        visual_caption: { type: string }
     TranscriptTurn:
       type: object
       required: [role, message]

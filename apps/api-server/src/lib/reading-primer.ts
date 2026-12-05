@@ -46,27 +46,19 @@ reading_lens: one thing to watch for, as a single concrete sentence. Not a quest
 spoken_script: 130-190 words, written to be HEARD as a voice note. Warm, plain spoken English, short sentences,
 second person. Tell it as a small story in this order: the setting, who is involved, what to watch for. Say names
 the way a person would say them aloud. No lists, headings, quotations from the pages, or stage directions.
-End by sending them off to read.
-sketch_prompt: instructions for an illustrator who will draw ONE hand-drawn explainer sketch to go with your voice
-note. Describe three small scenes, left to right, that a reader can take in at a glance: (1) the setting, (2) who
-is involved, (3) the thing to watch for. Make each scene concrete and specific to THIS reading: real objects,
-places, clothing and period from the book, people of the right age for it (adults unless the book is about
-children), an idea shown as a simple visual metaphor when the reading is abstract. Then list up to four short
-labels to be hand-lettered on the sketch, each one to three words, in double quotes, taken from your terms or the
-names in the pages. Do not show conclusions or how events turn out. Do not ask for a likeness of any real living
-person; describe people by role and dress. 60-110 words.`;
+End by sending them off to read.`;
 
 const text = (maxLength: number) => ({ type: "string", minLength: 1, maxLength });
 const primerJsonSchema = {
   type: "object", additionalProperties: false,
-  required: ["background", "terms", "reading_lens", "spoken_script", "sketch_prompt"],
+  required: ["background", "terms", "reading_lens", "spoken_script"],
   properties: {
     background: text(1600),
     terms: { type: "array", maxItems: 4, items: {
       type: "object", additionalProperties: false, required: ["term", "meaning"],
       properties: { term: text(100), meaning: text(400) },
     } },
-    reading_lens: text(600), spoken_script: text(2400), sketch_prompt: text(1600),
+    reading_lens: text(600), spoken_script: text(2400),
   },
 };
 

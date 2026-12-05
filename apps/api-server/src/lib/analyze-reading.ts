@@ -6,7 +6,7 @@ import { z } from "zod/v4";
 // Strict output contract keeps all five required fields and never introduces scores.
 const analysisJsonSchema = {
   type: "object", additionalProperties: false,
-  required: ["concepts_locked_in", "concepts_missed", "takeaway", "challenge_question", "illustration_prompt"],
+  required: ["concepts_locked_in", "concepts_missed", "takeaway", "challenge_question", "illustration_prompt", "visual_title", "visual_caption"],
   properties: {
     concepts_locked_in: {
       type: "array", items: {
@@ -22,6 +22,8 @@ const analysisJsonSchema = {
     takeaway: { type: "string" },
     challenge_question: { type: "string" },
     illustration_prompt: { type: "string" },
+    visual_title: { type: "string" },
+    visual_caption: { type: "string" },
   },
 };
 
@@ -45,7 +47,17 @@ concepts_locked_in: ONLY ideas supported by the user_evidence, never by a coach'
 concepts_missed: important ideas from the chapter that were not demonstrated or were misunderstood; use concise descriptive strings. This is not an exhaustive list of minor details. Empty is allowed.
 takeaway: select the user's own central sentence from user_evidence and lightly clean up its grammar. Never add ideas that appear only in a coach's reply, even if the coach says the user understood them. Preserve the user's uncertainty. Do not replace it with a book summary.
 challenge_question: one thoughtful question a friend could answer about the ideas discussed, not a personal or identifying question.
-illustration_prompt: one concrete visual metaphor for the main idea as the USER explained it. Base it on their explanation, not generic imagery from the book. Describe an image without words or lettering. Do not generate an image.
+illustration_prompt: instructions for an illustrator who will draw ONE hand-drawn explainer sketch that sums up what
+these pages covered, for a reader who has now finished them. Describe three small scenes, left to right, that follow
+the pages in order: how it starts, the main thing that happens or is argued, and where it lands. Make each scene
+concrete and specific to THIS text: its real objects, places, clothing and period, people of the right age (adults
+unless the text is about children), an idea shown as a simple visual metaphor when the text is abstract. Then list up
+to four short labels to be hand-lettered on the sketch, each one to three words, in double quotes, using names and
+terms from the text. Base it on chapter_text, not on the reader's explanation. Do not ask for a likeness of any real
+living person; describe people by role and dress. 60-110 words.
+visual_title: a title for that sketch, three to seven words, naming what these pages were about in plain words, like
+a good chapter heading. It must be about the content: never the words "summary", "sketch", "picture" or "session".
+visual_caption: one or two plain sentences saying what these pages covered, from chapter_text.
 Never produce a percentage, grade, or score. If the user offered very little explanation, return few or no locked-in concepts rather than inventing understanding.`,
       },
       { role: "user", content: JSON.stringify({

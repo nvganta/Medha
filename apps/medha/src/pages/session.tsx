@@ -8,6 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import { ArrowLeft, BookOpen, Check, ChevronDown, RotateCcw } from "lucide-react";
 import { ReadingCard } from "@/components/reading-card";
+import { Sketch } from "@/components/sketch";
 import { usePrimerRequest, PrimerBody, PrimerDrawer } from "@/components/primer";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { VoiceRoom, readPending, writePending, clearPending, type Pending } from "@/components/voice-room";
@@ -198,7 +199,7 @@ export default function SessionPage() {
       </Notice>
     );
   } else if (analysis) {
-    body = <Results analysis={analysis} transcript={data.transcript} id={id} />;
+    body = <Results analysis={analysis} transcript={data.transcript} id={id} data={data} />;
   } else if (work.kind === "saving" || work.kind === "processing") {
     body = (
       <Notice title={work.kind === "saving" ? "Saving your words." : "Listening back."} text={work.kind === "saving" ? "Holding on to the conversation." : "Gathering what you locked in and what slipped past. This can take a minute."} pending />
@@ -272,13 +273,17 @@ function SessionCard({ id }: { id: number }) {
   return <ReadingCard card={card.data} />;
 }
 
-function Results({ analysis, transcript, id }: { analysis: SessionAnalysis; transcript: TranscriptTurn[]; id: number }) {
+function Results({ analysis, transcript, id, data }: { analysis: SessionAnalysis; transcript: TranscriptTurn[]; id: number; data: SessionDetail }) {
   const [open, setOpen] = useState(false);
   const anchors = useMemo(() => new Set(analysis.concepts_locked_in.map((c) => slug(c.name))), [analysis]);
   return (
     <div className="mt-10 space-y-12" data-testid="section-results">
+      <Sketch data={data} caption={analysis.visual_caption}
+        title={analysis.visual_title || (data.session.source === "pages" ? [sessionName(data.session), pageRange(data.session)].filter(Boolean).join(", ") : data.session.chapterTitle)} />
+
       <section>
-        <SessionCard id={id} />
+        <h2 className="font-display text-xl">How far you are</h2>
+        <div className="mt-4"><SessionCard id={id} /></div>
       </section>
 
       <section>

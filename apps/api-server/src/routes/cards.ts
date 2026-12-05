@@ -12,7 +12,7 @@ let generating = 0;
 let daily = { until: 0, calls: 0 };
 
 // One house style keeps every sketch recognisably Medha: a whiteboard-explainer drawing,
-// the kind a teacher makes while talking. What it shows comes from the reading's own context.
+// the kind a teacher makes while talking. What it shows is what the pages covered.
 export function sketchImagePrompt(sketchPrompt: string) {
   return `${sketchPrompt.trim()}
 
@@ -31,12 +31,12 @@ router.post("/sessions/:id/card", async (req, res): Promise<void> => {
   const id = params.data.id;
   const row = await loadReadingSession(id);
   if (!row) throw new SessionError(404, "Reading session not found.");
-  const primer = GetSessionResponse.shape.primer.parse(row.session.primer);
-  if (!primer?.sketch_prompt) throw new SessionError(409, "This reading has no sketch to draw.");
+  const analysis = GetSessionResponse.shape.analysis.parse(row.session.analysis);
+  if (!analysis) throw new SessionError(409, "Explain what you read first. The sketch is drawn once your reflection is ready.");
   if (row.session.cardStatus === "complete") { res.json(sessionDetail(row)); return; }
   if (generating >= 2) throw new SessionError(429, "Medha is drawing other sketches. Please retry shortly.");
   if (daily.until < Date.now()) daily = { until: Date.now() + 86_400_000, calls: 0 };
-  if (daily.calls >= 40) throw new SessionError(429, "Today's sketch limit has been reached. Your voice note and written context are ready.");
+  if (daily.calls >= 40) throw new SessionError(429, "Today's sketch limit has been reached. Your reflection is saved.");
   // A durable lease prevents paying for the same drawing twice.
   const lease = new Date();
   const [claimed] = await db.update(readingSessionsTable).set({
@@ -51,7 +51,7 @@ router.post("/sessions/:id/card", async (req, res): Promise<void> => {
   if (!claimed) { res.json(sessionDetail((await loadReadingSession(id))!)); return; }
   generating++; daily.calls++;
   try {
-    const image = await generateImage(sketchImagePrompt(primer.sketch_prompt), "1536x1024");
+    const image = await generateImage(sketchImagePrompt(analysis.illustration_prompt), "1536x1024");
     if (image.bytes.length < 1000 || image.bytes.length > 8_000_000) throw new Error("Unusable image");
     await db.transaction(async (tx) => {
       const value = { image: image.bytes.toString("base64"), mime: image.mime };
@@ -67,7 +67,7 @@ router.post("/sessions/:id/card", async (req, res): Promise<void> => {
     }, "Context sketch failed");
     await db.update(readingSessionsTable).set({
       cardStatus: "failed", cardProcessingAt: null,
-      cardError: "The sketch could not be drawn. Your voice note and written context are ready; try the sketch again.",
+      cardError: "The sketch could not be drawn. Your reflection is saved; try the sketch again.",
     }).where(and(eq(readingSessionsTable.id, id), eq(readingSessionsTable.cardProcessingAt, lease)));
   } finally { generating--; }
   res.json(sessionDetail((await loadReadingSession(id))!));
