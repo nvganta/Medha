@@ -247,6 +247,16 @@ export interface ReadingPrimer {
   spoken_script: string;
 }
 
+export type SessionDetailCardStatus = typeof SessionDetailCardStatus[keyof typeof SessionDetailCardStatus];
+
+
+export const SessionDetailCardStatus = {
+  idle: 'idle',
+  processing: 'processing',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
 export type SessionDetailPrimerStatus = typeof SessionDetailPrimerStatus[keyof typeof SessionDetailPrimerStatus];
 
 
@@ -258,6 +268,9 @@ export const SessionDetailPrimerStatus = {
 } as const;
 
 export interface SessionDetail {
+  cardStatus: SessionDetailCardStatus;
+  /** @nullable */
+  cardError: string | null;
   primer: ReadingPrimer | null;
   primerStatus: SessionDetailPrimerStatus;
   /** @nullable */
@@ -270,6 +283,18 @@ export interface SessionDetail {
   analysis: SessionAnalysis | null;
   /** @nullable */
   explanationError: string | null;
+}
+
+export interface ShareCard {
+  sessionId: number;
+  bookTitle: string;
+  author: string;
+  chapterTitle: string;
+  date: string;
+  takeaway: string;
+  challengeQuestion: string;
+  lockedIn: string[];
+  hasImage: boolean;
 }
 
 export type ExplainVariablesMode = typeof ExplainVariablesMode[keyof typeof ExplainVariablesMode];

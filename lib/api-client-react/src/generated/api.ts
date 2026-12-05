@@ -38,6 +38,7 @@ import type {
   ReadingSession,
   SessionDetail,
   SessionInput,
+  ShareCard,
   VoiceConnection
 } from './api.schemas';
 
@@ -1623,6 +1624,169 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getAnalyzeSessionMutationOptions(options), queryClient);
     }
+
+export const getGenerateCardUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/card`
+}
+
+export const generateCard = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<SessionDetail> => {
+
+  return customFetch<SessionDetail>(getGenerateCardUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getGenerateCardMutationKey = () => ['generateCard'] as const;
+
+export const getGenerateCardMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateCard>>, TError,GenerateCardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateCard>>, TError,GenerateCardMutationVariables, TContext> => {
+
+const mutationKey = getGenerateCardMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateCard>>, GenerateCardMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  generateCard(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateCardMutationResult = NonNullable<Awaited<ReturnType<typeof generateCard>>>
+
+    export type GenerateCardMutationError = ErrorType<unknown>
+    export type GenerateCardMutationVariables = {id: number}
+
+    export const useGenerateCard = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateCard>>, TError,GenerateCardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof generateCard>>,
+        TError,
+        GenerateCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGenerateCardMutationOptions(options), queryClient);
+    }
+
+export const getGetCardUrl = (id: number,) => {
+
+
+
+
+  return `/api/cards/${id}`
+}
+
+export const getCard = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<ShareCard> => {
+
+  return customFetch<ShareCard>(getGetCardUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCardQueryKey = (id: number,) => {
+    return [
+    `/api/cards/${id}`
+    ] as const;
+    }
+
+
+export const getGetCardQueryOptions = <TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCardQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCard>>> = ({ signal }) => getCard(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCardQueryResult = NonNullable<Awaited<ReturnType<typeof getCard>>>
+export type GetCardQueryError = ErrorType<unknown>
+
+
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCard>>,
+          TError,
+          Awaited<ReturnType<typeof getCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCard>>,
+          TError,
+          Awaited<ReturnType<typeof getCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCardQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 

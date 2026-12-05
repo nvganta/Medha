@@ -50,7 +50,11 @@ Thumbs.db
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
 
-# Replit
+# Local
 .cache/
 .local/
-/generated-artifacts/
+/.test-build/
+
+.env
+.env.*
+!.env.example

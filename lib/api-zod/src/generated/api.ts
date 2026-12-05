@@ -383,6 +383,8 @@ export const beginUploadedReadingResponsePrimerOneSpokenScriptMax = 1800;
 
 
 export const BeginUploadedReadingResponse = zod.object({
+  "cardStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "cardError": zod.string().nullable(),
   "primer": zod.union([zod.object({
   "background": zod.string().min(1).max(beginUploadedReadingResponsePrimerOneBackgroundMax),
   "terms": zod.array(zod.object({
@@ -450,6 +452,8 @@ export const preparePrimerResponsePrimerOneSpokenScriptMax = 1800;
 
 
 export const PreparePrimerResponse = zod.object({
+  "cardStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "cardError": zod.string().nullable(),
   "primer": zod.union([zod.object({
   "background": zod.string().min(1).max(preparePrimerResponsePrimerOneBackgroundMax),
   "terms": zod.array(zod.object({
@@ -546,6 +550,8 @@ export const getSessionResponsePrimerOneSpokenScriptMax = 1800;
 
 
 export const GetSessionResponse = zod.object({
+  "cardStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "cardError": zod.string().nullable(),
   "primer": zod.union([zod.object({
   "background": zod.string().min(1).max(getSessionResponsePrimerOneBackgroundMax),
   "terms": zod.array(zod.object({
@@ -645,6 +651,8 @@ export const attachConversationResponsePrimerOneSpokenScriptMax = 1800;
 
 
 export const AttachConversationResponse = zod.object({
+  "cardStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "cardError": zod.string().nullable(),
   "primer": zod.union([zod.object({
   "background": zod.string().min(1).max(attachConversationResponsePrimerOneBackgroundMax),
   "terms": zod.array(zod.object({
@@ -712,6 +720,8 @@ export const analyzeSessionResponsePrimerOneSpokenScriptMax = 1800;
 
 
 export const AnalyzeSessionResponse = zod.object({
+  "cardStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "cardError": zod.string().nullable(),
   "primer": zod.union([zod.object({
   "background": zod.string().min(1).max(analyzeSessionResponsePrimerOneBackgroundMax),
   "terms": zod.array(zod.object({
@@ -753,6 +763,95 @@ export const AnalyzeSessionResponse = zod.object({
   "illustration_prompt": zod.string()
 }),zod.null()]),
   "explanationError": zod.string().nullable()
+})
+
+
+
+
+
+export const GenerateCardParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const generateCardResponsePrimerOneBackgroundMax = 1600;
+
+export const generateCardResponsePrimerOneTermsItemTermMax = 100;
+
+export const generateCardResponsePrimerOneTermsItemMeaningMax = 400;
+
+export const generateCardResponsePrimerOneTermsMax = 4;
+
+export const generateCardResponsePrimerOneReadingLensMax = 600;
+
+export const generateCardResponsePrimerOneSpokenScriptMax = 1800;
+
+
+
+
+export const GenerateCardResponse = zod.object({
+  "cardStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "cardError": zod.string().nullable(),
+  "primer": zod.union([zod.object({
+  "background": zod.string().min(1).max(generateCardResponsePrimerOneBackgroundMax),
+  "terms": zod.array(zod.object({
+  "term": zod.string().min(1).max(generateCardResponsePrimerOneTermsItemTermMax),
+  "meaning": zod.string().min(1).max(generateCardResponsePrimerOneTermsItemMeaningMax)
+})).max(generateCardResponsePrimerOneTermsMax),
+  "reading_lens": zod.string().min(1).max(generateCardResponsePrimerOneReadingLensMax),
+  "spoken_script": zod.string().min(1).max(generateCardResponsePrimerOneSpokenScriptMax)
+}),zod.null()]),
+  "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
+  "primerError": zod.string().nullable(),
+  "session": zod.object({
+  "id": zod.int(),
+  "bookId": zod.int(),
+  "chapterId": zod.int(),
+  "chapterTitle": zod.string(),
+  "startedAt": zod.string(),
+  "endedAt": zod.string().nullable(),
+  "durationSeconds": zod.int(),
+  "status": zod.enum(['prepared', 'reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
+}),
+  "bookTitle": zod.string(),
+  "conversationId": zod.string().nullable(),
+  "transcript": zod.array(zod.object({
+  "role": zod.enum(['user', 'agent']),
+  "message": zod.string()
+})),
+  "analysis": zod.union([zod.object({
+  "concepts_locked_in": zod.array(zod.object({
+  "name": zod.string().min(1),
+  "related_concepts": zod.array(zod.string())
+})),
+  "concepts_missed": zod.array(zod.string()),
+  "takeaway": zod.string(),
+  "challenge_question": zod.string(),
+  "illustration_prompt": zod.string()
+}),zod.null()]),
+  "explanationError": zod.string().nullable()
+})
+
+
+
+
+
+export const GetCardParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetCardResponse = zod.object({
+  "sessionId": zod.int(),
+  "bookTitle": zod.string(),
+  "author": zod.string(),
+  "chapterTitle": zod.string(),
+  "date": zod.string(),
+  "takeaway": zod.string(),
+  "challengeQuestion": zod.string(),
+  "lockedIn": zod.array(zod.string()),
+  "hasImage": zod.boolean()
 })
 
 

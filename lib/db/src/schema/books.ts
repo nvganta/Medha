@@ -49,10 +49,21 @@ export const readingSessionsTable = pgTable("reading_sessions", {
   primerStatus: text("primer_status").notNull().default("idle"),
   primerError: text("primer_error"),
   primerProcessingAt: timestamp("primer_processing_at", { withTimezone: true }),
+  cardStatus: text("card_status").notNull().default("idle"),
+  cardError: text("card_error"),
+  cardProcessingAt: timestamp("card_processing_at", { withTimezone: true }),
 }, (table) => [
   uniqueIndex("one_active_reading_per_chapter").on(table.activeChapterId),
   uniqueIndex("one_session_per_conversation").on(table.conversationId),
 ]);
+
+// Kept apart from reading_sessions so ordinary session reads never load image bytes.
+export const sessionCardsTable = pgTable("session_cards", {
+  sessionId: integer("session_id").primaryKey().references(() => readingSessionsTable.id),
+  image: text("image").notNull(), // base64
+  mime: text("mime").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const insertBookSchema = createInsertSchema(booksTable);
 export const insertChapterSchema = createInsertSchema(chaptersTable);

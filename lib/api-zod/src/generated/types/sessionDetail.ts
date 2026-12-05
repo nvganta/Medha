@@ -8,10 +8,14 @@
 import type { ReadingPrimer } from './readingPrimer';
 import type { ReadingSession } from './readingSession';
 import type { SessionAnalysis } from './sessionAnalysis';
+import type { SessionDetailCardStatus } from './sessionDetailCardStatus';
 import type { SessionDetailPrimerStatus } from './sessionDetailPrimerStatus';
 import type { TranscriptTurn } from './transcriptTurn';
 
 export interface SessionDetail {
+  cardStatus: SessionDetailCardStatus;
+  /** @nullable */
+  cardError: string | null;
   primer: ReadingPrimer | null;
   primerStatus: SessionDetailPrimerStatus;
   /** @nullable */

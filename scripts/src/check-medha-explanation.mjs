@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 
 const id = Number(process.argv[2]);
 assert(Number.isSafeInteger(id) && id > 0, "Pass a disposable finished reading session ID.");
-const base = "http://localhost:80/api";
+const base = "http://localhost:8080/api";
 async function api(path, data) {
   const response = await fetch(`${base}${path}`, {
     method: "POST", headers: { "Content-Type": "application/json" },

@@ -283,6 +283,34 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SessionDetail" }
+  /sessions/{id}/card:
+    post:
+      operationId: generateCard
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Session with its illustrated card prepared, or the reason it is not ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionDetail" }
+  /cards/{id}:
+    get:
+      operationId: getCard
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Shareable card for one finished reading, without the transcript
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareCard" }
   /healthz:
     get:
       operationId: healthCheck
@@ -459,8 +487,10 @@ components:
         spoken_script: { type: string, minLength: 1, maxLength: 1800 }
     SessionDetail:
       type: object
-      required: [session, bookTitle, conversationId, transcript, analysis, explanationError, primer, primerStatus, primerError]
+      required: [session, bookTitle, conversationId, transcript, analysis, explanationError, primer, primerStatus, primerError, cardStatus, cardError]
       properties:
+        cardStatus: { type: string, enum: [idle, processing, complete, failed] }
+        cardError: { type: ["string", "null"] }
         primer:
           oneOf:
             - $ref: "#/components/schemas/ReadingPrimer"
@@ -478,6 +508,21 @@ components:
             - $ref: "#/components/schemas/SessionAnalysis"
             - type: "null"
         explanationError: { type: ["string", "null"] }
+    ShareCard:
+      type: object
+      required: [sessionId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage]
+      properties:
+        sessionId: { type: integer }
+        bookTitle: { type: string }
+        author: { type: string }
+        chapterTitle: { type: string }
+        date: { type: string }
+        takeaway: { type: string }
+        challengeQuestion: { type: string }
+        lockedIn:
+          type: array
+          items: { type: string }
+        hasImage: { type: boolean }
     ExplainVariables:
       type: object
       required: [opening_line, mode, book_title, chapter_title, chapter_text, missed_concepts]
