@@ -8,7 +8,8 @@ export const MAX_PER_EXTRACT = 6;
 export const MAX_PAGES_TOTAL = 12;
 export const MAX_TOTAL_CHARS = 50_000;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
-export const ACCEPT_ATTR = ACCEPTED.join(",");
+const HEIF_TYPES = ["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"];
+export const ACCEPT_ATTR = [...ACCEPTED, ...HEIF_TYPES, ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"].join(",");
 
 export type PreparedPhoto = { id: string; name: string; dataUrl: string };
 
@@ -20,7 +21,7 @@ function newId(): string {
     (Number(c) ^ (Math.random() * 16) >> (Number(c) / 4)).toString(16));
 }
 
-async function decode(file: File): Promise<{ src: CanvasImageSource; w: number; h: number; close: () => void }> {
+async function decodeNative(file: File): Promise<{ src: CanvasImageSource; w: number; h: number; close: () => void }> {
   if (typeof createImageBitmap === "function") {
     try {
       const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -36,17 +37,40 @@ async function decode(file: File): Promise<{ src: CanvasImageSource; w: number; 
     return { src: img, w: img.naturalWidth, h: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
   } catch {
     URL.revokeObjectURL(url);
-    throw new PhotoError(`"${file.name}" could not be opened. Try saving it as JPEG, PNG or WebP.`);
+    throw new PhotoError(`"${file.name}" could not be opened. Try another photo or export it as JPEG.`);
+  }
+}
+
+async function decode(file: File, heif: boolean) {
+  // Safari can open HEIC natively. Other browsers get the lazily loaded,
+  // worker-backed decoder; ordinary JPEG/PNG uploads never load that bundle.
+  try {
+    return await decodeNative(file);
+  } catch (error) {
+    if (!heif) throw error;
+  }
+  try {
+    const { heicTo } = await import("heic-to/csp");
+    const bitmap = await heicTo({ blob: file, type: "bitmap" });
+    return { src: bitmap, w: bitmap.width, h: bitmap.height, close: () => bitmap.close() };
+  } catch {
+    throw new PhotoError(`"${file.name}" could not be converted from HEIC/HEIF. Try another photo, or export this one as JPEG.`);
   }
 }
 
 /** Downsizes (max edge 2000), applies EXIF orientation, and encodes JPEG under the size cap. Memory only. */
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   const lower = file.name.toLowerCase();
-  if (!ACCEPTED.includes(file.type) || lower.endsWith(".heic") || lower.endsWith(".heif")) {
-    throw new PhotoError(`"${file.name}" is not a JPEG, PNG or WebP. On iPhone, set Camera > Formats to "Most Compatible", or export the photo as JPEG.`);
+  const heif = HEIF_TYPES.includes(file.type.toLowerCase()) || /\.(heic|heif)$/.test(lower);
+  const ordinary = ACCEPTED.includes(file.type.toLowerCase())
+    || ((!file.type || file.type === "application/octet-stream") && /\.(jpe?g|png|webp)$/.test(lower));
+  if (!ordinary && !heif) {
+    throw new PhotoError(`"${file.name}" is not a supported photo. Choose JPEG, PNG, WebP, HEIC or HEIF.`);
   }
-  const img = await decode(file);
+  if (file.size > 40_000_000) {
+    throw new PhotoError(`"${file.name}" is too large to prepare on this device. Choose a photo smaller than 40 MB.`);
+  }
+  const img = await decode(file, heif);
   try {
     let edge = MAX_EDGE;
     let quality = JPEG_QUALITY;

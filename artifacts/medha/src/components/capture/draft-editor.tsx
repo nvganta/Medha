@@ -207,7 +207,8 @@ export function DraftEditor({ capture }: { capture: PageCapture }) {
           <FilePick label="Take photo" icon={<Camera className="h-5 w-5" />} testid="input-camera" camera disabled={locked || queue.preparing || queue.room <= 0} onFiles={addFiles} />
           <FilePick label="From gallery" icon={<ImagePlus className="h-5 w-5" />} testid="input-gallery" disabled={locked || queue.preparing || queue.room <= 0} onFiles={addFiles} />
         </div>
-        {queue.preparing && <p className="mt-3 text-xs text-muted-foreground" data-testid="status-preparing">Preparing photos on this device...</p>}
+        <p className="mt-3 text-xs text-muted-foreground">JPEG, PNG, WebP, HEIC and HEIF. iPhone photos are converted automatically on your device.</p>
+        {queue.preparing && <p className="mt-3 text-xs text-muted-foreground" data-testid="status-preparing">Preparing photos on this device. HEIC photos may take a moment...</p>}
         <PhotoTray photos={photos} startNumber={pages.length + 1} disabled={locked} onMove={queue.move} onRemove={queue.remove} />
         {photos.length > 0 && (
           <button onClick={() => void runExtract()} disabled={locked} data-testid="button-extract"

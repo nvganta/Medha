@@ -40,6 +40,7 @@
 - Single user, no login or accounts, as explicitly requested.
 - Personal page uploads are the primary starting point, ahead of illustrated cards. The user confirmed this change in priority.
 - Photos are transient OpenAI vision inputs, not persisted file uploads. Store extracted/edited text and metadata, never original photo bytes/base64. The UI must disclose this and the shared no-account setup.
+- Accept JPEG, PNG, WebP, HEIC, and HEIF photos. Convert iPhone formats on the device before OCR; keep conversion lazy so ordinary uploads do not download the HEIC decoder.
 - Readers can order, remove, and correct extracted pages before confirmation. Pass exactly their confirmed text into voice and analysis, never infer missing pages or use a generic book summary.
 - Uploaded readings have no measured reading duration; do not label them “read for 0s” or imply a reading timer was running.
 - Bundle the original public-domain corpus so reading never depends on Gutenberg being available at runtime.
