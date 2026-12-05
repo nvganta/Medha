@@ -1,6 +1,6 @@
 # Medha
 
-“Strava for reading.” A mobile-first personal reading companion: bring photos of your own pages, explain what you understood out loud, and keep the ideas. Built-in books are optional examples.
+“Strava for reading.” A mobile-first personal reading companion: upload pages before reading, get context, read your book, then return to explain what you understood. Built-in books are optional examples.
 
 ## Run & Operate
 
@@ -52,6 +52,8 @@
 
 ## Product
 
+Intended core flow, clarified by the user: **upload page photos → get pre-reading context in text and/or voice → read the actual pages → return for an explain-back conversation → save understanding.** Uploading pages does not mean the user has finished reading. Do not send them directly from upload confirmation into a voice chat. The missing pre-reading context stage is part of the core experience, not a later optional feature.
+
 Phase 1: bookshelf with Meditations (12 books), The Art of War (13 chapters), and The Autobiography of Benjamin Franklin (19 editorial chapters); chapter reader, reading timer, and past sessions.
 
 Phase 2: explain-back voice conversations, saved transcripts, linked concepts locked in, concepts missed, a lightly cleaned takeaway, one challenge question, and an illustration prompt stored for the next phase. Results can be reopened from each book's sessions. Images and sharing are not built yet.
@@ -61,7 +63,7 @@ Phase 2: explain-back voice conversations, saved transcripts, linked concepts lo
 - Build one phase at a time and stop after each phase so the user can try it.
 - Mobile-first, clean and minimal, dark indigo with warm saffron accents.
 - Do not build accounts, feeds, following, streaks, book search, a shared question database, or anything not listed in the user brief.
-- Current priority: personal page photos and their explain-back flow. After the user tries it, later work includes illustrated cards, recall, voice primer, and the constellation.
+- Current priority: correct the upload → pre-reading context → read → return to discuss sequence. Later work includes illustrated cards, recall, and the constellation.
 - Full brief: `attached_assets/Pasted-Build-a-mobile-first-web-app-called-Medha-Tagline-Strav_1796498709093.txt`.
 
 ## Gotchas
