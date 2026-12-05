@@ -173,10 +173,18 @@ export async function renderCard(card: CardData, options: { blind?: boolean } = 
     ctx.font = `500 23px ${SANS}`; ctx.fillStyle = MUTED; ctx.fillText(stat.label, x, statsTop + 112);
     x += Math.max(valueWidth, ctx.measureText(stat.label).width) + 56;
   }
-  ctx.font = `700 34px ${SANS}`; ctx.fillStyle = INK; ctx.fillText("Medha", PAD, H - 44);
-  const mark = ctx.measureText("Medha").width;
-  ctx.strokeStyle = ROUTE; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath();
-  ctx.moveTo(PAD + mark + 14, H - 48); ctx.bezierCurveTo(PAD + mark + 30, H - 74, PAD + mark + 46, H - 30, PAD + mark + 64, H - 56); ctx.stroke();
+  // The mark (an open book under a magnifying glass), then the name.
+  ctx.save();
+  ctx.translate(PAD, H - 82); ctx.scale(2, 2);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.7;
+  ctx.stroke(new Path2D("M2.5 6.2C5.6 4.7 8.8 4.7 12 6.2c3.2-1.5 6.4-1.5 9.5 0V18c-3.1-1.5-6.3-1.5-9.5 0-3.2-1.5-6.4-1.5-9.5 0Z"));
+  ctx.stroke(new Path2D("M12 6.2V18"));
+  ctx.beginPath(); ctx.arc(15.2, 12.6, 4.3, 0, Math.PI * 2); ctx.fillStyle = PAPER; ctx.fill();
+  ctx.strokeStyle = ROUTE; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(18.4, 15.9); ctx.lineTo(21.8, 19.4); ctx.stroke();
+  ctx.restore();
+  ctx.font = `700 34px ${SANS}`; ctx.fillStyle = INK; ctx.fillText("Medha", PAD + 58, H - 44);
   ctx.font = `500 23px ${SANS}`; ctx.fillStyle = MUTED; ctx.textAlign = "right";
   ctx.fillText(new Date(card.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }), W - PAD, H - 46);
   ctx.textAlign = "left";

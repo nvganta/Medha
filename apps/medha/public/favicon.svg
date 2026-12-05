@@ -1,3 +1,9 @@
 <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+<rect width="180" height="180" rx="36" fill="#1F4A3A"/>
+<g transform="translate(18 18) scale(6)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2.5 6.2C5.6 4.7 8.8 4.7 12 6.2c3.2-1.5 6.4-1.5 9.5 0V18c-3.1-1.5-6.3-1.5-9.5 0-3.2-1.5-6.4-1.5-9.5 0Z" fill="#EEF0E8" stroke="#EEF0E8" stroke-width="1.6"/>
+<path d="M12 6.2V18" stroke="#1F4A3A" stroke-width="1.4"/>
+<circle cx="15.2" cy="12.6" r="4.3" fill="#1F4A3A" stroke="#D9265E" stroke-width="2.2"/>
+<path d="M18.4 15.9 21.8 19.4" stroke="#D9265E" stroke-width="2.6"/>
+</g>
 </svg>
