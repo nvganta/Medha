@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter, type ErrorRequestHandler } from "express";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
-import { z } from "zod/v4";
 import { db, readingSessionsTable } from "@workspace/db";
 import {
   GetBookRecallParams, GetBookRecallResponse, StartRecallParams, StartRecallResponse, StartContextTalkParams, StartContextTalkResponse,
   FinishRecallParams, GetSessionResponse,
 } from "@workspace/api-zod";
 import { loadReadingSession } from "../lib/reading-session";
-import { elevenlabsRequest, SessionError } from "../lib/elevenlabs";
+import { voiceCredentials, SessionError } from "../lib/elevenlabs";
 import { loadShareCard } from "./cards";
 
 const router: IRouter = Router();
@@ -45,13 +44,11 @@ router.post("/sessions/:id/recall", async (req, res): Promise<void> => {
   signRequests.set(row.session.id, Date.now());
   const agentId = process.env.ELEVENLABS_AGENT_ID;
   if (!agentId) throw new SessionError(503, "The Medha voice agent has not been configured.");
-  const signed = z.object({ signed_url: z.string().url() }).parse(
-    await elevenlabsRequest(`/v1/convai/conversation/get_signed_url?agent_id=${encodeURIComponent(agentId)}`),
-  );
+  const voice = await voiceCredentials(agentId);
   const attemptId = randomUUID();
   res.setHeader("Cache-Control", "no-store");
   res.json(StartRecallResponse.parse({
-    signedUrl: signed.signed_url, attemptId,
+    ...voice, attemptId,
     userId: `medha:recall:${row.session.id}:${attemptId}`,
     dynamicVariables: {
       opening_line: `Before you go on: last time you read ${row.chapter.title}. What do you remember from it?`,
@@ -76,13 +73,11 @@ router.post("/sessions/:id/context-talk", async (req, res): Promise<void> => {
   signRequests.set(-row.session.id, Date.now());
   const agentId = process.env.ELEVENLABS_AGENT_ID;
   if (!agentId) throw new SessionError(503, "The Medha voice agent has not been configured.");
-  const signed = z.object({ signed_url: z.string().url() }).parse(
-    await elevenlabsRequest(`/v1/convai/conversation/get_signed_url?agent_id=${encodeURIComponent(agentId)}`),
-  );
+  const voice = await voiceCredentials(agentId);
   const attemptId = randomUUID();
   res.setHeader("Cache-Control", "no-store");
   res.json(StartContextTalkResponse.parse({
-    signedUrl: signed.signed_url, attemptId,
+    ...voice, attemptId,
     userId: `medha:context:${row.session.id}:${attemptId}`,
     dynamicVariables: {
       opening_line: `You're about to read ${/^Reading \d+$/.test(row.chapter.title) ? "your pages" : row.chapter.title} from ${row.book.title}. Want me to set the scene, or is there something you're wondering about first?`,

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter, type ErrorRequestHandler } from "express";
 import { and, desc, eq, isNotNull, lt, ne, sql } from "drizzle-orm";
-import { z } from "zod/v4";
 import { db, readingSessionsTable } from "@workspace/db";
 import {
   GetSessionParams, PrepareExplanationParams, PrepareExplanationResponse,
@@ -9,7 +8,7 @@ import {
   GetSessionResponse,
 } from "@workspace/api-zod";
 import { loadReadingSession, sessionDetail } from "../lib/reading-session";
-import { elevenlabsRequest, fetchConversation, verifyConversation, transcriptTurns, SessionError } from "../lib/elevenlabs";
+import { voiceCredentials, fetchConversation, verifyConversation, transcriptTurns, SessionError } from "../lib/elevenlabs";
 import { analyzeReading } from "../lib/analyze-reading";
 
 const router: IRouter = Router();
@@ -55,12 +54,10 @@ router.post("/sessions/:id/explanation", async (req, res): Promise<void> => {
       isNotNull(readingSessionsTable.analysis),
     )).orderBy(desc(readingSessionsTable.startedAt)).limit(1);
   const previousAnalysis = previous ? GetSessionResponse.shape.analysis.parse(previous.analysis) : null;
-  const signed = z.object({ signed_url: z.string().url() }).parse(
-    await elevenlabsRequest(`/v1/convai/conversation/get_signed_url?agent_id=${encodeURIComponent(active.agentId!)}`),
-  );
+  const voice = await voiceCredentials(active.agentId!);
   res.setHeader("Cache-Control", "no-store");
   res.json(PrepareExplanationResponse.parse({
-    signedUrl: signed.signed_url,
+    ...voice,
     attemptId: active.attemptId,
     userId: `medha:${active.id}:${active.attemptId}`,
     dynamicVariables: {

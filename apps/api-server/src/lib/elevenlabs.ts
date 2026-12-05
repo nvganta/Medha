@@ -34,6 +34,22 @@ export async function elevenlabsRequest(path: string): Promise<unknown> {
   return response.json();
 }
 
+/**
+ * Credentials for one live conversation. The WebRTC token gives call-quality audio
+ * (echo cancellation, clean interruptions); the signed URL is the WebSocket fallback.
+ */
+export async function voiceCredentials(agentId: string) {
+  const query = `agent_id=${encodeURIComponent(agentId)}`;
+  const [signed, token] = await Promise.all([
+    elevenlabsRequest(`/v1/convai/conversation/get_signed_url?${query}`),
+    elevenlabsRequest(`/v1/convai/conversation/token?${query}`).catch(() => null),
+  ]);
+  return {
+    signedUrl: z.object({ signed_url: z.string().url() }).parse(signed).signed_url,
+    conversationToken: z.object({ token: z.string().min(1) }).safeParse(token).data?.token ?? null,
+  };
+}
+
 export const ConversationSchema = z.object({
   agent_id: z.string(),
   conversation_id: z.string(),

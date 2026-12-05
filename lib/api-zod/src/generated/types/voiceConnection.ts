@@ -9,6 +9,8 @@ import type { ExplainVariables } from './explainVariables';
 
 export interface VoiceConnection {
   signedUrl: string;
+  /** @nullable */
+  conversationToken: string | null;
   attemptId: string;
   userId: string;
   dynamicVariables: ExplainVariables;

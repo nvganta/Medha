@@ -37,7 +37,7 @@ router.post("/sessions/:id/primer", async (req, res): Promise<void> => {
   }
   generating++; daily.calls++;
   try {
-    const primer = await generateReadingPrimer(row.book.title, row.chapter.text);
+    const primer = await generateReadingPrimer(row.book.title, row.chapter.text, row.book.author, row.chapter.title);
     await db.update(readingSessionsTable).set({
       primer, primerStatus: "complete", primerError: null, primerProcessingAt: null,
     }).where(and(eq(readingSessionsTable.id, id), eq(readingSessionsTable.primerProcessingAt, lease)));

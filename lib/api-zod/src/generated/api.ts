@@ -605,6 +605,7 @@ export const PrepareExplanationParams = zod.object({
 
 export const PrepareExplanationResponse = zod.object({
   "signedUrl": zod.string(),
+  "conversationToken": zod.string().nullable(),
   "attemptId": zod.string(),
   "userId": zod.string(),
   "dynamicVariables": zod.object({
@@ -889,6 +890,7 @@ export const StartRecallParams = zod.object({
 
 export const StartRecallResponse = zod.object({
   "signedUrl": zod.string(),
+  "conversationToken": zod.string().nullable(),
   "attemptId": zod.string(),
   "userId": zod.string(),
   "dynamicVariables": zod.object({
@@ -935,6 +937,7 @@ export const StartContextTalkParams = zod.object({
 
 export const StartContextTalkResponse = zod.object({
   "signedUrl": zod.string(),
+  "conversationToken": zod.string().nullable(),
   "attemptId": zod.string(),
   "userId": zod.string(),
   "dynamicVariables": zod.object({

@@ -323,6 +323,8 @@ export interface ExplainVariables {
 
 export interface VoiceConnection {
   signedUrl: string;
+  /** @nullable */
+  conversationToken: string | null;
   attemptId: string;
   userId: string;
   dynamicVariables: ExplainVariables;

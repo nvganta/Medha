@@ -601,9 +601,10 @@ components:
         missed_concepts: { type: string }
     VoiceConnection:
       type: object
-      required: [signedUrl, attemptId, userId, dynamicVariables]
+      required: [signedUrl, conversationToken, attemptId, userId, dynamicVariables]
       properties:
         signedUrl: { type: string }
+        conversationToken: { type: ["string", "null"] }
         attemptId: { type: string }
         userId: { type: string }
         dynamicVariables: { $ref: "#/components/schemas/ExplainVariables" }

@@ -69,6 +69,8 @@ export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsu
   const startingRef = useRef(false);
   const doneRef = useRef(false);
   const liveRef = useRef(false);
+  const usingRtc = useRef(false);
+  const rtcFailed = useRef(false);
 
   const finish = () => {
     if (doneRef.current) return;
@@ -100,12 +102,12 @@ export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsu
       startingRef.current = false;
       if (!mountedRef.current) return;
       if (cidRef.current) finish();
-      else if (!doneRef.current) { setPhase("failed"); setError((e) => e ?? "The voice connection closed before it began."); }
+      else if (!doneRef.current) { if (usingRtc.current) rtcFailed.current = true; setPhase("failed"); setError((e) => e ?? "The voice connection closed before it began."); }
     },
     onError: (message: string) => {
       if (!mountedRef.current) return;
       setError(message || "The voice connection hit a problem.");
-      if (!liveRef.current) { startingRef.current = false; setPhase("failed"); }
+      if (!liveRef.current) { if (usingRtc.current) rtcFailed.current = true; startingRef.current = false; setPhase("failed"); }
     },
   });
   const convRef = useRef(conversation); convRef.current = conversation;
@@ -149,12 +151,15 @@ export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsu
       if (!mountedRef.current) { startingRef.current = false; return; }
       attemptRef.current = vc.attemptId;
       cidRef.current = null;
-      convRef.current.startSession({
-        signedUrl: vc.signedUrl,
-        connectionType: "websocket",
-        dynamicVariables: { ...vc.dynamicVariables } as unknown as Record<string, string>,
-        userId: vc.userId,
-      });
+      const shared = { dynamicVariables: { ...vc.dynamicVariables } as unknown as Record<string, string>, userId: vc.userId };
+      // WebRTC gives echo cancellation and clean interruptions. If it fails to connect, the next try uses WebSocket.
+      if (vc.conversationToken && !rtcFailed.current) {
+        usingRtc.current = true;
+        convRef.current.startSession({ conversationToken: vc.conversationToken, connectionType: "webrtc", ...shared });
+      } else {
+        usingRtc.current = false;
+        convRef.current.startSession({ signedUrl: vc.signedUrl, connectionType: "websocket", ...shared });
+      }
     } catch {
       startingRef.current = false;
       if (!mountedRef.current) return;
