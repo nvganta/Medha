@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { useGetActivity, useSetGoal, type Activity, type ShareCard, type Badge } from "@workspace/api-client-react";
-import {
-  BookCheck, CalendarCheck, CircleCheck, Files, FileText, Flame, Footprints, Layers, Library, Lightbulb, RotateCcw, Sparkles, Trophy, type LucideIcon,
-} from "lucide-react";
+import { useGetActivity, useSetGoal, type Activity, type ShareCard } from "@workspace/api-client-react";
+import { Flame } from "lucide-react";
 import { BookCover } from "@/components/book-cover";
 import { progressStats, sessionLabel } from "@/lib/card-image";
 import { formatDuration, formatSessionDate } from "@/lib/format";
@@ -97,43 +95,6 @@ export function StreakLine({ streak }: { streak: Activity["streak"] }) {
   );
 }
 
-const ICONS: Record<string, LucideIcon> = {
-  first: Footprints, streak3: Flame, streak7: CalendarCheck, sessions5: Layers, sessions10: Library, ideas10: Lightbulb,
-  ideas25: Sparkles, pages50: FileText, pages100: Files, clean: CircleCheck, recall: RotateCcw, book: BookCheck,
-};
-
-export function BadgeGrid({ badges }: { badges: Badge[] }) {
-  const earned = badges.filter((b) => b.earnedAt).length;
-  const [open, setOpen] = useState<string | null>(null);
-  const shown = badges.find((b) => b.id === open);
-  return (
-    <div data-testid="badges">
-      <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-lg">Badges</h2>
-        <p className="text-sm tabular-nums text-muted-foreground">{earned} of {badges.length}</p>
-      </div>
-      <ul className="mt-3 grid grid-cols-4 gap-2">
-        {badges.map((badge) => {
-          const Icon = ICONS[badge.id] ?? Trophy;
-          const got = !!badge.earnedAt;
-          return (
-            <li key={badge.id}>
-              <button type="button" onClick={() => setOpen(open === badge.id ? null : badge.id)} aria-pressed={open === badge.id}
-                aria-label={`${badge.name}, ${got ? "earned" : "not earned yet"}`} data-testid={`badge-${badge.id}`}
-                className={`flex aspect-square w-full items-center justify-center rounded-full border-2 transition active:scale-95 ${got ? "border-[var(--route)] bg-[var(--route)] text-white" : "border-dashed border-border text-muted-foreground/45"} ${open === badge.id ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""}`}>
-                <Icon className="h-5 w-5" strokeWidth={1.75} />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-3 min-h-10 text-sm text-muted-foreground" role="status">
-        {shown ? <><span className="font-semibold text-foreground">{shown.name}.</span> {shown.earnedAt ? `Earned ${formatSessionDate(shown.earnedAt).split(" · ")[0]}.` : shown.how}</> : "Tap a badge to see how it is earned."}
-      </p>
-    </div>
-  );
-}
-
 export function Records({ records }: { records: Activity["records"] }) {
   if (!records.length) return null;
   return (
@@ -193,19 +154,6 @@ export function CurrentBook({ current }: { current: NonNullable<Activity["curren
   );
 }
 
-export function EarnedChips({ earned, className }: { earned: string[]; className?: string }) {
-  if (!earned.length) return null;
-  return (
-    <ul className={`flex flex-wrap gap-2 ${className ?? ""}`} data-testid="earned">
-      {earned.map((name) => (
-        <li key={name} className="inline-flex items-center gap-1.5 rounded-full bg-[var(--route)] px-3 py-1 text-sm font-medium text-white">
-          <Trophy className="h-3.5 w-3.5" strokeWidth={2} aria-hidden /> {name.replace(/^Record: /, "New record: ")}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** One finished, explained session, the way an activity shows in a feed. */
 export function FeedCard({ card }: { card: ShareCard }) {
   const stats = [
@@ -229,7 +177,6 @@ export function FeedCard({ card }: { card: ShareCard }) {
           {stats.map((stat) => <div key={stat.label}><dd className="font-display text-xl tabular-nums leading-tight">{stat.value}</dd><dt className="text-xs text-muted-foreground">{stat.label}</dt></div>)}
         </dl>
       </Link>
-      <EarnedChips earned={card.earned} className="px-4 pb-4" />
     </article>
   );
 }

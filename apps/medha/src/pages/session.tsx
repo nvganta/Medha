@@ -9,7 +9,7 @@ import {
 import { ArrowLeft, BookOpen, Check, ChevronDown, RotateCcw } from "lucide-react";
 import { ReadingCard } from "@/components/reading-card";
 import { Sketch } from "@/components/sketch";
-import { EarnedChips, ACTIVITY_KEY } from "@/components/activity";
+import { ACTIVITY_KEY } from "@/components/activity";
 import { usePrimerRequest, PrimerBody, PrimerDrawer } from "@/components/primer";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { VoiceRoom, readPending, writePending, clearPending, type Pending } from "@/components/voice-room";
@@ -252,9 +252,25 @@ export default function SessionPage() {
           ) : <>read for <span className="text-foreground">{formatDuration(session.durationSeconds)}</span></>}
         </p>
       </header>
+      <Steps at={session.status === "prepared" ? 0 : session.status === "reading" ? 1 : analysis ? 3 : 2} />
       <div key={stageKey || (analysis ? "r" : work.kind + (hasCid ? "c" : ""))} className="fade-in">{body}</div>
       {isPages && session.status === "read" && <PrimerDrawer data={data} {...primerProps} />}
     </Shell>
+  );
+}
+
+const STEPS = ["Set the scene", "Read", "Explain it back", "Done"];
+/** Where you are in a session and what comes next. One thing at a time. */
+function Steps({ at }: { at: number }) {
+  return (
+    <ol className="mt-6 grid grid-cols-4 gap-1.5" aria-label="Steps in this session" data-testid="steps">
+      {STEPS.map((name, i) => (
+        <li key={name} aria-current={i === at ? "step" : undefined}>
+          <span className={`block h-1.5 rounded-full ${i < at || at === 3 ? "bg-[var(--route)]" : i === at ? "bg-foreground" : "bg-border"}`} />
+          <span className={`mt-1.5 block text-xs leading-tight ${i === at ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{name}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -266,18 +282,6 @@ function Notice({ title, text, children, pending, tone }: { title: string; text:
       <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{text}</p>
       {children}
     </div>
-  );
-}
-
-/** What this session earned: a first badge, a new record. Shown once the reflection is in. */
-function Earned({ id }: { id: number }) {
-  const card = useGetCard(id, { query: { queryKey: getGetCardQueryKey(id), retry: 1 } });
-  if (!card.data?.earned.length) return null;
-  return (
-    <section data-testid="section-earned">
-      <h2 className="font-display text-xl">You earned</h2>
-      <EarnedChips earned={card.data.earned} className="mt-3" />
-    </section>
   );
 }
 
@@ -293,8 +297,6 @@ function Results({ analysis, transcript, id, data }: { analysis: SessionAnalysis
   const anchors = useMemo(() => new Set(analysis.concepts_locked_in.map((c) => slug(c.name))), [analysis]);
   return (
     <div className="mt-10 space-y-12" data-testid="section-results">
-      <Earned id={id} />
-
       <Sketch data={data} caption={analysis.visual_caption}
         title={analysis.visual_title || (data.session.source === "pages" ? [sessionName(data.session), pageRange(data.session)].filter(Boolean).join(", ") : data.session.chapterTitle)} />
 

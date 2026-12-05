@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { Camera, Home } from "lucide-react";
-import { useActivity, StreakLine, WeekStrip, GoalRing, Totals, CurrentBook, Records, BadgeGrid } from "@/components/activity";
+import { Camera, Home, ListChecks } from "lucide-react";
+import { useActivity, StreakLine, WeekStrip, CurrentBook } from "@/components/activity";
 
 /** Medha's mark: an open book under a magnifying glass. */
 export function Logo({ className }: { className?: string }) {
@@ -24,36 +24,29 @@ export function Wordmark() {
   );
 }
 
-/** Who you are as a reader this week: streak, the week so far, goal and totals. Wide screens only. */
+/** Where to go, and one gentle line about your week. Wide screens only. */
 function LeftRail() {
   const { data } = useActivity();
   return (
     <div className="sticky top-6 space-y-7" data-testid="rail-you">
       <nav className="space-y-1" aria-label="Main">
-        <Link href="/" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium hover:bg-muted"><Home className="h-4 w-4" /> Home</Link>
+        <Link href="/" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium hover:bg-muted"><Home className="h-4 w-4" /> Your books</Link>
         <Link href="/capture" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium hover:bg-muted"><Camera className="h-4 w-4" /> Start a session</Link>
+        <Link href="/progress" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium hover:bg-muted"><ListChecks className="h-4 w-4" /> Sessions and progress</Link>
       </nav>
-      {data ? <>
+      {data && data.totals.sessions > 0 && <>
         <StreakLine streak={data.streak} />
         <WeekStrip week={data.week} />
-        <GoalRing week={data.week} />
-        <div className="border-t border-foreground/15 pt-5"><Totals totals={data.totals} /></div>
-      </> : <div className="space-y-3"><div className="skeleton h-12" /><div className="skeleton h-10" /><div className="skeleton h-16" /></div>}
+      </>}
     </div>
   );
 }
 
-/** What to do next and what you have earned. Wide screens only. */
+/** The one next thing to do. Wide screens only. */
 function RightRail() {
   const { data } = useActivity();
-  if (!data) return <div className="sticky top-6 space-y-3"><div className="skeleton h-32" /><div className="skeleton h-40" /></div>;
-  return (
-    <div className="sticky top-6 space-y-8" data-testid="rail-next">
-      {data.current && <CurrentBook current={data.current} />}
-      <Records records={data.records} />
-      <BadgeGrid badges={data.badges} />
-    </div>
-  );
+  if (!data?.current) return null;
+  return <div className="sticky top-6" data-testid="rail-next"><CurrentBook current={data.current} /></div>;
 }
 
 /**

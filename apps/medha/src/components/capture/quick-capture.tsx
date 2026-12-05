@@ -22,6 +22,7 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
   const [title, setTitle] = useState(capture.title);
   const [pageFrom, setPageFrom] = useState("");
   const [pageTo, setPageTo] = useState("");
+  const [more, setMore] = useState(false);
   const [stage, setStage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const running = useRef(false);
@@ -77,9 +78,7 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
       <header className="rise mt-10">
         <p className="text-xs text-primary">{capture.bookTitle}</p>
         <h1 className="font-display mt-2 text-3xl leading-tight">What are you about to read?</h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Photograph every page for this sitting. Medha takes them together as one reading and gives you the background before you start.
-        </p>
+        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted-foreground">Photograph the pages. Then tap the button.</p>
       </header>
 
       <section className="rise mt-8" style={{ animationDelay: "60ms" }}>
@@ -94,7 +93,12 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
         <PhotoTray photos={photos} startNumber={capture.pages.length + 1} disabled={busy} onMove={queue.move} onRemove={queue.remove} />
       </section>
 
-      <fieldset className="mt-8" disabled={busy}>
+      <button type="button" onClick={() => setMore((o) => !o)} aria-expanded={more} data-testid="button-more-options"
+        className="mt-6 min-h-11 text-[15px] text-muted-foreground underline underline-offset-4 hover:text-foreground">
+        {more ? "Hide options" : "Add page numbers or a name (optional)"}
+      </button>
+      {more && <div className="fade-in">
+      <fieldset className="mt-3" disabled={busy}>
         <legend className="text-sm font-semibold">Which pages are these? <span className="font-normal text-muted-foreground">(optional)</span></legend>
         <div className="mt-2 flex items-center gap-2">
           <label className="block"><span className="sr-only">From page</span>
@@ -113,6 +117,8 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
         <input value={title} disabled={busy} maxLength={200} onChange={(e) => setTitle(e.target.value)} data-testid="input-capture-title"
           placeholder="e.g. Chapter 3" className="mt-2 w-full rounded-xl border border-border bg-background/60 px-4 py-3 outline-none focus:border-primary/60" />
       </label>
+
+      </div>}
 
       {error && (
         <div className="fade-in mt-5 flex gap-2 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert" data-testid="status-error">

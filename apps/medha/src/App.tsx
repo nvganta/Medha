@@ -13,6 +13,7 @@ import CapturePage from '@/pages/capture';
 import CardPage from '@/pages/card';
 import RecallPage from '@/pages/recall';
 import BookCardPage from '@/pages/book-card';
+import ProgressPage from '@/pages/progress';
 import {
   Route,
   Switch,
@@ -30,6 +31,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Shelf} />
         <Route path="/capture" component={CaptureNew} />
+        <Route path="/progress" component={ProgressPage} />
         <Route path="/captures/:id">{(p) => <CapturePage key={p.id} />}</Route>
         <Route path="/books/:id/card">{(p) => <BookCardPage key={p.id} />}</Route>
         <Route path="/books/:id" component={BookPage} />

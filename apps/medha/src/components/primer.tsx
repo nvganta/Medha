@@ -66,6 +66,7 @@ export function PrimerBody({ data, onRetry, pending, requestError, lead = false 
 function PrimerText({ primer, sessionId, chapterTitle, lead }: { primer: ReadingPrimer; sessionId: number; chapterTitle: string; lead: boolean }) {
   const [talking, setTalking] = useState(false);
   const [talked, setTalked] = useState(false);
+  const [reading, setReading] = useState(false);
   return (
     <article className="space-y-8" data-testid="section-primer">
       <VoiceNote sessionId={sessionId} autoLoad={lead} silenced={talking} />
@@ -92,6 +93,18 @@ function PrimerText({ primer, sessionId, chapterTitle, lead }: { primer: Reading
         </button>
       ))}
 
+      <section className="rise rounded-2xl border border-primary/30 bg-primary/5 px-5 py-5" style={{ animationDelay: "180ms" }}>
+        <p className="text-xs text-primary">Watch for this</p>
+        <p className="font-display mt-2 text-lg leading-snug" data-testid="text-primer-lens">{primer.reading_lens}</p>
+      </section>
+      {lead && (
+        <button onClick={() => setReading((o) => !o)} aria-expanded={reading} data-testid="button-toggle-written"
+          className="flex min-h-12 w-full items-center justify-between border-y border-foreground/15 text-left">
+          <span className="text-[15px] font-semibold">{reading ? "Hide the written version" : "Read it instead"}</span>
+          <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${reading ? "rotate-180" : ""}`} />
+        </button>
+      )}
+      {(!lead || reading) && <div className="space-y-8">
       <section className="rise" style={{ animationDelay: "100ms" }}>
         <p className="text-xs text-muted-foreground">Background</p>
         <p className="mt-3 whitespace-pre-wrap font-serif text-[17px] leading-relaxed text-foreground/90" data-testid="text-primer-background">{primer.background}</p>
@@ -109,10 +122,7 @@ function PrimerText({ primer, sessionId, chapterTitle, lead }: { primer: Reading
           </dl>
         </section>
       )}
-      <section className="rise rounded-2xl border border-primary/30 bg-primary/5 px-5 py-5" style={{ animationDelay: "180ms" }}>
-        <p className="text-xs text-primary">Watch for this</p>
-        <p className="font-display mt-2 text-lg leading-snug" data-testid="text-primer-lens">{primer.reading_lens}</p>
-      </section>
+      </div>}
     </article>
   );
 }
