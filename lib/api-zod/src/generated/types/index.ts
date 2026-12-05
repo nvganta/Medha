@@ -8,6 +8,10 @@
 
 export * from './book';
 export * from './bookDetail';
+export * from './bookSource';
+export * from './capturedPage';
+export * from './captureInput';
+export * from './captureUpdate';
 export * from './chapter';
 export * from './chapterText';
 export * from './conversationInput';
@@ -15,8 +19,16 @@ export * from './explainVariables';
 export * from './explainVariablesMode';
 export * from './healthStatus';
 export * from './lockedConcept';
+export * from './pageCapture';
+export * from './pageCaptureExtractionStatus';
+export * from './pageCaptureStatus';
+export * from './pagePhotoInput';
+export * from './pagePhotosInput';
+export * from './pageTextUpdate';
+export * from './personalBookInput';
 export * from './readingSession';
 export * from './readingSessionExplanationStatus';
+export * from './readingSessionSource';
 export * from './readingSessionStatus';
 export * from './sessionAnalysis';
 export * from './sessionDetail';

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ReadingSessionExplanationStatus } from './readingSessionExplanationStatus';
+import type { ReadingSessionSource } from './readingSessionSource';
 import type { ReadingSessionStatus } from './readingSessionStatus';
 
 export interface ReadingSession {
@@ -19,4 +20,7 @@ export interface ReadingSession {
   durationSeconds: number;
   status: ReadingSessionStatus;
   explanationStatus: ReadingSessionExplanationStatus;
+  source: ReadingSessionSource;
+  /** @nullable */
+  captureId: string | null;
 }

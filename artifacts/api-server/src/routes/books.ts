@@ -5,6 +5,7 @@ import {
   ListBooksResponse, GetBookParams, GetBookResponse,
   GetChapterParams, GetChapterResponse, StartReadingBody,
   StartReadingResponse, FinishReadingParams, FinishReadingResponse,
+  CreatePersonalBookBody, CreatePersonalBookResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -30,6 +31,7 @@ async function sessionResult(id: number) {
     startedAt: readingSessionsTable.startedAt, endedAt: readingSessionsTable.endedAt,
     durationSeconds: readingSessionsTable.durationSeconds, status: readingSessionsTable.status,
     explanationStatus: readingSessionsTable.explanationStatus,
+    source: readingSessionsTable.source, captureId: readingSessionsTable.captureId,
   }).from(readingSessionsTable).innerJoin(chaptersTable, eq(chaptersTable.id, readingSessionsTable.chapterId))
     .where(eq(readingSessionsTable.id, id));
   return session ? { ...session, startedAt: session.startedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null } : null;
@@ -37,6 +39,21 @@ async function sessionResult(id: number) {
 
 router.get("/books", async (_req, res): Promise<void> => {
   res.json(ListBooksResponse.parse(await bookshelf()));
+});
+
+router.post("/books", async (req, res): Promise<void> => {
+  const parsed = CreatePersonalBookBody.safeParse(req.body);
+  if (!parsed.success || !parsed.data.title.trim()) {
+    res.status(400).json({ error: "Enter the title of your book." }); return;
+  }
+  const [book] = await db.insert(booksTable).values({
+    title: parsed.data.title.trim(), author: parsed.data.author.trim(),
+    description: "Your pages and the ideas you take from them.",
+    category: "Your book", source: "personal", gutenbergId: null,
+  }).returning();
+  res.status(201).json(CreatePersonalBookResponse.parse({
+    ...book, chapterCount: 0, completedChapters: 0, totalSeconds: 0,
+  }));
 });
 
 router.get("/books/:id", async (req, res): Promise<void> => {

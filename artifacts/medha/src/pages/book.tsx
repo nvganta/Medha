@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { Link, useParams } from "wouter";
-import { useGetBook, getGetBookQueryKey } from "@workspace/api-client-react";
-import { ArrowLeft, Check, Clock, Mic, Sparkle } from "lucide-react";
+import { useGetBook, getGetBookQueryKey, useListCaptures } from "@workspace/api-client-react";
+import { ArrowLeft, Camera, Check, Clock, Mic, Sparkle } from "lucide-react";
+import { CaptureList } from "@/components/capture/draft-list";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { BookCover } from "@/components/book-cover";
 import { formatDuration, formatSessionDate, readingMinutes } from "@/lib/format";
@@ -12,6 +13,7 @@ export default function BookPage() {
   const { data, isLoading, isError, refetch } = useGetBook(id, {
     query: { enabled: Number.isFinite(id), queryKey: getGetBookQueryKey(id) },
   });
+  const captures = useListCaptures();
   useEffect(() => { document.title = data ? `${data.book.title} · Medha` : "Book · Medha"; }, [data]);
 
   const back = (
@@ -30,6 +32,9 @@ export default function BookPage() {
 
   const { book, chapters, sessions } = data;
   const nextChapter = chapters.find((c) => !c.completed) ?? chapters[0];
+  const isPersonal = book.source === "personal";
+  const bookCaptures = (captures.data ?? []).filter((c) => c.bookId === book.id)
+    .sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
   const sorted = [...sessions].sort((a, b) => +new Date(b.startedAt) - +new Date(a.startedAt));
 
   return (
@@ -41,14 +46,40 @@ export default function BookPage() {
           <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-book-title">{book.title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{book.author}</p>
           <dl className="mt-5 flex gap-6 font-mono text-xs">
+            {isPersonal ? <div><dt className="text-muted-foreground">Readings</dt><dd className="mt-0.5 text-base text-foreground" data-testid="text-capture-count">{bookCaptures.length}</dd></div> : <>
             <div><dt className="text-muted-foreground">Chapters</dt><dd className="mt-0.5 text-base text-foreground" data-testid="text-completed">{book.completedChapters}<span className="text-muted-foreground">/{book.chapterCount}</span></dd></div>
-            <div><dt className="text-muted-foreground">Time read</dt><dd className="mt-0.5 text-base text-foreground" data-testid="text-total-time">{book.totalSeconds > 0 ? formatDuration(book.totalSeconds) : "—"}</dd></div>
+            <div><dt className="text-muted-foreground">Time read</dt><dd className="mt-0.5 text-base text-foreground" data-testid="text-total-time">{book.totalSeconds > 0 ? formatDuration(book.totalSeconds) : "—"}</dd></div></>}
           </dl>
         </div>
       </section>
       <p className="rise mt-6 text-[15px] leading-relaxed text-muted-foreground" style={{ animationDelay: "80ms" }}>{book.description}</p>
 
-      {nextChapter && (
+      {isPersonal && (
+        <>
+          <Link href={`/capture?book=${book.id}`} data-testid="button-upload-more"
+            className="rise mt-6 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground transition hover:brightness-105 active:scale-[0.98]" style={{ animationDelay: "140ms" }}>
+            <span>
+              <span className="block text-[11px] uppercase tracking-[0.2em] opacity-70">Next reading</span>
+              <span className="font-display text-lg">Upload more pages</span>
+            </span>
+            <Camera className="h-5 w-5" />
+          </Link>
+          <section className="mt-12">
+            <h2 className="font-display text-xl">Captured pages</h2>
+            {captures.isLoading && <div className="mt-4 skeleton h-16" />}
+            {captures.isError && <p className="mt-4 text-sm text-destructive" data-testid="status-captures-error">Captured pages could not be loaded. <button className="underline" onClick={() => captures.refetch()} data-testid="button-retry-captures">Retry</button></p>}
+            {captures.data && bookCaptures.length === 0 && (
+              <div className="mt-4 rounded-2xl border border-dashed border-border px-5 py-8 text-center" data-testid="status-no-captures">
+                <Camera className="mx-auto h-5 w-5 text-muted-foreground" />
+                <p className="mt-3 text-sm text-muted-foreground">No pages from this book yet. Read a few, then photograph them.</p>
+              </div>
+            )}
+            {bookCaptures.length > 0 && <CaptureList captures={bookCaptures} testid="list-book-captures" showBook={false} />}
+          </section>
+        </>
+      )}
+
+      {!isPersonal && nextChapter && (
         <Link href={`/read/${nextChapter.id}`} data-testid="button-continue"
           className="rise mt-6 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground transition hover:brightness-105 active:scale-[0.98]" style={{ animationDelay: "140ms" }}>
           <span>
@@ -59,7 +90,7 @@ export default function BookPage() {
         </Link>
       )}
 
-      <section className="mt-12">
+      {!isPersonal && <section className="mt-12">
         <h2 className="font-display text-xl">Chapters</h2>
         <ol className="mt-4 divide-y divide-border border-y border-border">
           {chapters.map((c, i) => (
@@ -76,14 +107,14 @@ export default function BookPage() {
             </li>
           ))}
         </ol>
-      </section>
+      </section>}
 
       <section className="mt-12">
         <h2 className="font-display text-xl">Reading sessions</h2>
         {sorted.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-dashed border-border px-5 py-8 text-center" data-testid="status-no-sessions">
             <Clock className="mx-auto h-5 w-5 text-muted-foreground" />
-            <p className="mt-3 text-sm text-muted-foreground">No sessions yet. Your first one starts the moment you open a chapter.</p>
+            <p className="mt-3 text-sm text-muted-foreground">No sessions yet. {isPersonal ? "Confirm a set of pages to begin explaining them." : "Your first one starts the moment you open a chapter."}</p>
           </div>
         ) : (
           <ul className="mt-4 space-y-2">
@@ -105,7 +136,7 @@ export default function BookPage() {
                         ? <><Sparkle className="h-3 w-3" /> Results</>
                         : <><Mic className="h-3 w-3" /> {s.explanationStatus === "idle" ? "Explain" : s.explanationStatus === "failed" ? "Resume" : "Saved talk"}</>}
                     </span>
-                    <span className="font-mono text-[11px] text-foreground/70">{formatDuration(s.durationSeconds)}</span>
+                    <span className="font-mono text-[11px] text-foreground/70">{s.source === "pages" ? "Uploaded pages" : formatDuration(s.durationSeconds)}</span>
                   </Link>
                 )}
               </li>

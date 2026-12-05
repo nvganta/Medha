@@ -1,75 +1,113 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
-import { useListBooks } from "@workspace/api-client-react";
-import { ArrowUpRight } from "lucide-react";
+import { useListBooks, useListCaptures, type Book } from "@workspace/api-client-react";
+import { ArrowUpRight, Camera } from "lucide-react";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { BookCover } from "@/components/book-cover";
+import { CaptureList } from "@/components/capture/draft-list";
 import { formatDuration } from "@/lib/format";
 
 export default function Shelf() {
-  const { data: books, isLoading, isError, refetch } = useListBooks();
+  const books = useListBooks();
+  const captures = useListCaptures();
   useEffect(() => { document.title = "Your shelf · Medha"; }, []);
+
+  const personal = books.data?.filter((b) => b.source === "personal") ?? [];
+  const examples = books.data?.filter((b) => b.source === "example") ?? [];
+  const drafts = (captures.data ?? []).filter((c) => c.status === "draft")
+    .sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
 
   return (
     <Shell>
-      <section className="rise pt-10 pb-10">
-        <p className="text-xs uppercase tracking-[0.25em] text-primary">Strava for reading</p>
+      <section className="rise pt-10 pb-8">
+        <p className="text-xs uppercase tracking-[0.25em] text-primary">An honest record of understanding</p>
         <h1 className="font-display mt-3 text-4xl leading-[1.05] sm:text-5xl">
-          Three books worth<br /><em className="font-light text-muted-foreground">understanding slowly.</em>
+          Read any page.<br /><em className="font-light text-muted-foreground">Then say what it meant.</em>
         </h1>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-          Pick a chapter, read it whole, and Medha keeps honest time while you do.
+          Photograph the pages you just read from your own book. Medha turns them into text, listens while you explain them aloud, and keeps what you truly understood.
         </p>
+        <Link href="/capture" data-testid="button-start-capture"
+          className="mt-7 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground transition hover:brightness-105 active:scale-[0.98]">
+          <span>
+            <span className="block text-[11px] uppercase tracking-[0.2em] opacity-70">New reading</span>
+            <span className="font-display text-xl">Bring pages from a book</span>
+          </span>
+          <Camera className="h-6 w-6" />
+        </Link>
       </section>
 
-      {isLoading && (
-        <div className="space-y-5">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="flex gap-5 rounded-2xl border border-border p-4">
-              <div className="skeleton h-36 w-24 shrink-0" />
-              <div className="flex-1 space-y-3 pt-2"><div className="skeleton h-5 w-2/3" /><div className="skeleton h-3 w-1/3" /><div className="skeleton h-3 w-full" /></div>
-            </div>
-          ))}
-        </div>
-      )}
-      {isError && <ErrorPanel message="We could not reach your shelf." onRetry={() => refetch()} />}
-      {books && books.length === 0 && (
-        <p className="mt-10 text-center text-muted-foreground" data-testid="status-empty">The shelf is empty for now.</p>
+      {captures.isError && <ErrorPanel message="Your saved drafts could not be loaded." onRetry={() => captures.refetch()} />}
+      {captures.isLoading && <div className="space-y-2"><div className="skeleton h-16" /><div className="skeleton h-16" /></div>}
+      {drafts.length > 0 && (
+        <section className="mt-4 rise" style={{ animationDelay: "120ms" }}>
+          <h2 className="font-display text-xl">Unfinished drafts</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Pick up where you left off. Saved text stays here until you confirm it.</p>
+          <CaptureList captures={drafts} testid="list-drafts" />
+        </section>
       )}
 
-      <ul className="space-y-5">
-        {books?.map((b, i) => {
-          const pct = b.chapterCount ? (b.completedChapters / b.chapterCount) * 100 : 0;
-          return (
-            <li key={b.id} className="rise" style={{ animationDelay: `${120 + i * 110}ms` }}>
-              <Link href={`/books/${b.id}`} data-testid={`card-book-${b.id}`}
-                className="group flex gap-5 rounded-2xl border border-border bg-card/50 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card active:scale-[0.99]">
-                <BookCover id={b.id} title={b.title} author={b.author}
-                  className="h-36 w-24 shrink-0 rounded-md shadow-[0_14px_30px_-12px_rgba(0,0,0,.7)] transition duration-500 group-hover:-rotate-2" />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{b.category}</p>
-                      <h2 className="font-display mt-1 text-xl leading-tight" data-testid={`text-title-${b.id}`}>{b.title}</h2>
-                      <p className="text-sm text-muted-foreground">{b.author}</p>
-                    </div>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
-                  </div>
-                  <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground/90">{b.description}</p>
-                  <div className="mt-auto pt-3">
-                    <div className="h-[3px] overflow-hidden rounded-full bg-muted">
-                      <div className="h-full origin-left rounded-full bg-primary transition-transform duration-700" style={{ transform: `scaleX(${pct / 100})` }} />
-                    </div>
-                    <p className="mt-1.5 font-mono text-[11px] text-muted-foreground" data-testid={`text-progress-${b.id}`}>
-                      {b.completedChapters}/{b.chapterCount} chapters{b.totalSeconds > 0 ? ` · ${formatDuration(b.totalSeconds)} read` : ""}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {books.isError && <ErrorPanel message="We could not reach your shelf." onRetry={() => books.refetch()} />}
+      {books.isLoading && (
+        <div className="mt-10 space-y-4">{[0, 1].map((i) => <div key={i} className="skeleton h-28" />)}</div>
+      )}
+
+      {books.data && (
+        <section className="mt-12">
+          <h2 className="font-display text-xl">Your books</h2>
+          {personal.length === 0 ? (
+            <div className="mt-4 rounded-2xl border border-dashed border-border px-5 py-8 text-center" data-testid="status-no-personal-books">
+              <p className="font-display text-lg">Nothing on your shelf yet.</p>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">Any book counts: a paperback, a textbook, a borrowed copy. Add it when you bring your first pages.</p>
+            </div>
+          ) : (
+            <ul className="mt-4 space-y-3">{personal.map((b, i) => <BookRow key={b.id} b={b} i={i} />)}</ul>
+          )}
+        </section>
+      )}
+
+      {examples.length > 0 && (
+        <section className="mt-14">
+          <h2 className="font-display text-lg text-muted-foreground">Or try an example</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Three public-domain books you can read inside Medha, if you have none to hand.</p>
+          <ul className="mt-4 space-y-3">{examples.map((b, i) => <BookRow key={b.id} b={b} i={i} compact />)}</ul>
+        </section>
+      )}
     </Shell>
+  );
+}
+
+function BookRow({ b, i, compact }: { b: Book; i: number; compact?: boolean }) {
+  const pct = b.chapterCount ? (b.completedChapters / b.chapterCount) * 100 : 0;
+  return (
+    <li className="rise" style={{ animationDelay: `${120 + i * 90}ms` }}>
+      <Link href={`/books/${b.id}`} data-testid={`card-book-${b.id}`}
+        className={`group flex gap-4 rounded-2xl border border-border p-3.5 transition duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card active:scale-[0.99] ${compact ? "bg-card/25" : "bg-card/50"}`}>
+        <BookCover id={b.id} title={b.title} author={b.author}
+          className={`${compact ? "h-24 w-16" : "h-28 w-20"} shrink-0 rounded-md shadow-[0_14px_30px_-12px_rgba(0,0,0,.7)] transition duration-500 group-hover:-rotate-2`} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              {b.source === "example" && <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Example · {b.category}</p>}
+              <h3 className="font-display mt-0.5 truncate text-lg leading-tight" data-testid={`text-title-${b.id}`}>{b.title}</h3>
+              <p className="truncate text-sm text-muted-foreground">{b.author || "Author not noted"}</p>
+            </div>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary" />
+          </div>
+          {b.source === "example" ? (
+            <div className="mt-auto pt-2">
+              <div className="h-[3px] overflow-hidden rounded-full bg-muted">
+                <div className="h-full origin-left rounded-full bg-primary/70" style={{ transform: `scaleX(${pct / 100})` }} />
+              </div>
+              <p className="mt-1 font-mono text-[11px] text-muted-foreground" data-testid={`text-progress-${b.id}`}>
+                {b.completedChapters}/{b.chapterCount} chapters{b.totalSeconds > 0 ? ` · ${formatDuration(b.totalSeconds)} read` : ""}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-auto pt-2 font-mono text-[11px] text-muted-foreground" data-testid={`text-progress-${b.id}`}>Uploaded pages</p>
+          )}
+        </div>
+      </Link>
+    </li>
   );
 }

@@ -172,7 +172,12 @@ export default function SessionPage() {
         <p className="text-[11px] uppercase tracking-[0.25em] text-primary">{data.bookTitle}</p>
         <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-session-chapter">{session.chapterTitle}</h1>
         <p className="mt-2 font-mono text-xs text-muted-foreground" data-testid="text-session-meta">
-          {formatSessionDate(session.startedAt)} <span className="text-foreground/30">·</span> read for <span className="text-foreground">{formatDuration(session.durationSeconds)}</span>
+          {formatSessionDate(session.startedAt)} <span className="text-foreground/30">·</span>{" "}
+          {session.source === "pages" ? (
+            session.captureId
+              ? <Link href={`/captures/${session.captureId}`} className="text-primary underline-offset-4 hover:underline" data-testid="link-source-capture">Uploaded pages</Link>
+              : <span className="text-foreground">Uploaded pages</span>
+          ) : <>read for <span className="text-foreground">{formatDuration(session.durationSeconds)}</span></>}
         </p>
       </header>
       <div key={analysis ? "r" : work.kind + (hasCid ? "c" : "")} className="fade-in">{body}</div>

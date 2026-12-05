@@ -5,13 +5,110 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface PersonalBookInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 200 */
+  author: string;
+}
+
+export interface CaptureInput {
+  /** @minimum 1 */
+  bookId: number;
+}
+
+export interface CapturedPage {
+  id: string;
+  /** @maxLength 200 */
+  name: string;
+  /** @maxLength 20000 */
+  text: string;
+  /** @nullable */
+  warning: string | null;
+}
+
+export type PageCaptureStatus = typeof PageCaptureStatus[keyof typeof PageCaptureStatus];
+
+
+export const PageCaptureStatus = {
+  draft: 'draft',
+  confirmed: 'confirmed',
+} as const;
+
+export type PageCaptureExtractionStatus = typeof PageCaptureExtractionStatus[keyof typeof PageCaptureExtractionStatus];
+
+
+export const PageCaptureExtractionStatus = {
+  idle: 'idle',
+  processing: 'processing',
+  failed: 'failed',
+} as const;
+
+export interface PageCapture {
+  id: string;
+  bookId: number;
+  bookTitle: string;
+  title: string;
+  pages: CapturedPage[];
+  status: PageCaptureStatus;
+  extractionStatus: PageCaptureExtractionStatus;
+  /** @nullable */
+  error: string | null;
+  /** @nullable */
+  sessionId: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PageTextUpdate {
+  id: string;
+  /** @maxLength 20000 */
+  text: string;
+}
+
+export interface CaptureUpdate {
+  /** @maxLength 200 */
+  title: string;
+  /** @maxItems 12 */
+  pages: PageTextUpdate[];
+}
+
+export interface PagePhotoInput {
+  id: string;
+  /** @maxLength 200 */
+  name: string;
+  /** @maxLength 2800000 */
+  dataUrl: string;
+}
+
+export interface PagePhotosInput {
+  /**
+     * @minItems 1
+     * @maxItems 6
+     */
+  photos: PagePhotoInput[];
+}
+
+export type BookSource = typeof BookSource[keyof typeof BookSource];
+
+
+export const BookSource = {
+  example: 'example',
+  personal: 'personal',
+} as const;
+
 export interface Book {
   id: number;
   title: string;
   author: string;
   description: string;
   category: string;
-  gutenbergId: number;
+  /** @nullable */
+  gutenbergId: number | null;
+  source: BookSource;
   chapterCount: number;
   completedChapters: number;
   totalSeconds: number;
@@ -51,6 +148,14 @@ export const ReadingSessionExplanationStatus = {
   failed: 'failed',
 } as const;
 
+export type ReadingSessionSource = typeof ReadingSessionSource[keyof typeof ReadingSessionSource];
+
+
+export const ReadingSessionSource = {
+  reader: 'reader',
+  pages: 'pages',
+} as const;
+
 export interface ReadingSession {
   id: number;
   bookId: number;
@@ -62,6 +167,9 @@ export interface ReadingSession {
   durationSeconds: number;
   status: ReadingSessionStatus;
   explanationStatus: ReadingSessionExplanationStatus;
+  source: ReadingSessionSource;
+  /** @nullable */
+  captureId: string | null;
 }
 
 export interface LockedConcept {

@@ -1,17 +1,24 @@
-import { pgTable, integer, serial, text, timestamp, uniqueIndex, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, pgSequence, integer, serial, text, timestamp, uniqueIndex, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
+import { sql } from "drizzle-orm";
+
+// Seeded examples use explicit small IDs. Separate database sequences reserve
+// new IDs without touching or renumbering any existing records.
+export const personalBookIds = pgSequence("medha_book_ids", { startWith: 1000 });
+export const capturedChapterIds = pgSequence("medha_chapter_ids", { startWith: 1000 });
 
 export const booksTable = pgTable("books", {
-  id: integer("id").primaryKey(),
+  id: integer("id").primaryKey().default(sql`nextval('medha_book_ids')`),
   title: text("title").notNull(),
   author: text("author").notNull(),
   description: text("description").notNull(),
   category: text("category").notNull(),
-  gutenbergId: integer("gutenberg_id").notNull(),
+  gutenbergId: integer("gutenberg_id"),
+  source: text("source").notNull().default("example"),
 });
 
 export const chaptersTable = pgTable("chapters", {
-  id: integer("id").primaryKey(),
+  id: integer("id").primaryKey().default(sql`nextval('medha_chapter_ids')`),
   bookId: integer("book_id").notNull().references(() => booksTable.id),
   number: integer("number").notNull(),
   title: text("title").notNull(),
@@ -27,6 +34,8 @@ export const readingSessionsTable = pgTable("reading_sessions", {
   endedAt: timestamp("ended_at", { withTimezone: true }),
   durationSeconds: integer("duration_seconds").notNull().default(0),
   status: text("status").notNull().default("reading"),
+  source: text("source").notNull().default("reader"),
+  captureId: text("capture_id"),
   activeChapterId: integer("active_chapter_id"),
   explanationStatus: text("explanation_status").notNull().default("idle"),
   explanationError: text("explanation_error"),

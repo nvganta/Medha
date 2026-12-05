@@ -1,6 +1,6 @@
 # Medha
 
-“Strava for reading.” A mobile-first personal reading app: read a chapter, explain it out loud, and eventually share a card showing what you understood.
+“Strava for reading.” A mobile-first personal reading companion: bring photos of your own pages, explain what you understood out loud, and keep the ideas. Built-in books are optional examples.
 
 ## Run & Operate
 
@@ -12,6 +12,7 @@
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
 - `pnpm --filter @workspace/api-server run test:analysis` — check analysis grounding and the saved JSON contract without paid API calls
+- `pnpm --filter @workspace/api-server run test:captures` — check page order, text confirmation, and invalid-photo protection without paid API calls
 - Phase 2 uses the connected ElevenLabs account, `ELEVENLABS_AGENT_ID`, and Replit-managed OpenAI access. Never put provider keys in frontend code.
 
 ## Stack
@@ -32,10 +33,15 @@
 - `lib/api-spec/openapi.yaml` — API source of truth
 - `artifacts/api-server/src/routes/explanations.ts` — authenticated agent connection, conversation attachment, transcript retrieval, and saved analysis
 - `artifacts/api-server/data/medha-agent.json` — source configuration for the ElevenLabs Medha reading coach
+- `artifacts/api-server/src/routes/captures.ts` — personal page drafts, transient photo transcription, and confirmed reading context
 
 ## Architecture decisions
 
 - Single user, no login or accounts, as explicitly requested.
+- Personal page uploads are the primary starting point, ahead of illustrated cards. The user confirmed this change in priority.
+- Photos are transient OpenAI vision inputs, not persisted file uploads. Store extracted/edited text and metadata, never original photo bytes/base64. The UI must disclose this and the shared no-account setup.
+- Readers can order, remove, and correct extracted pages before confirmation. Pass exactly their confirmed text into voice and analysis, never infer missing pages or use a generic book summary.
+- Uploaded readings have no measured reading duration; do not label them “read for 0s” or imply a reading timer was running.
 - Bundle the original public-domain corpus so reading never depends on Gutenberg being available at runtime.
 - “Done reading” saves reading time and opens the ElevenLabs explain-back conversation.
 - Voice conversations use the ElevenLabs React SDK and short-lived signed URLs. Full account credentials remain server-side.
@@ -54,7 +60,7 @@ Phase 2: explain-back voice conversations, saved transcripts, linked concepts lo
 - Build one phase at a time and stop after each phase so the user can try it.
 - Mobile-first, clean and minimal, dark indigo with warm saffron accents.
 - Do not build accounts, feeds, following, streaks, book search, a shared question database, or anything not listed in the user brief.
-- Later phase order: ElevenLabs explain-back; illustrated share cards; next-session recall; physical books; voice primer; concept constellation.
+- Current priority: personal page photos and their explain-back flow. After the user tries it, later work includes illustrated cards, recall, voice primer, and the constellation.
 - Full brief: `attached_assets/Pasted-Build-a-mobile-first-web-app-called-Medha-Tagline-Strav_1796498709093.txt`.
 
 ## Gotchas

@@ -8,18 +8,272 @@
 import * as zod from 'zod';
 
 
+export const createPersonalBookBodyTitleMax = 200;
+
+export const createPersonalBookBodyAuthorMax = 200;
+
+
+
+export const CreatePersonalBookBody = zod.object({
+  "title": zod.string().min(1).max(createPersonalBookBodyTitleMax),
+  "author": zod.string().max(createPersonalBookBodyAuthorMax)
+})
+
+export const CreatePersonalBookResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "author": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "gutenbergId": zod.int().nullable(),
+  "source": zod.enum(['example', 'personal']),
+  "chapterCount": zod.int(),
+  "completedChapters": zod.int(),
+  "totalSeconds": zod.int()
+})
+
+
 export const ListBooksResponseItem = zod.object({
   "id": zod.int(),
   "title": zod.string(),
   "author": zod.string(),
   "description": zod.string(),
   "category": zod.string(),
-  "gutenbergId": zod.int(),
+  "gutenbergId": zod.int().nullable(),
+  "source": zod.enum(['example', 'personal']),
   "chapterCount": zod.int(),
   "completedChapters": zod.int(),
   "totalSeconds": zod.int()
 })
 export const ListBooksResponse = zod.array(ListBooksResponseItem)
+
+
+export const listCapturesResponsePagesItemNameMax = 200;
+
+export const listCapturesResponsePagesItemTextMax = 20000;
+
+
+
+export const ListCapturesResponseItem = zod.object({
+  "id": zod.string(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "title": zod.string(),
+  "pages": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string().max(listCapturesResponsePagesItemNameMax),
+  "text": zod.string().max(listCapturesResponsePagesItemTextMax),
+  "warning": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'confirmed']),
+  "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
+  "error": zod.string().nullable(),
+  "sessionId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListCapturesResponse = zod.array(ListCapturesResponseItem)
+
+
+
+
+
+export const CreateCaptureBody = zod.object({
+  "bookId": zod.int().min(1)
+})
+
+export const createCaptureResponsePagesItemNameMax = 200;
+
+export const createCaptureResponsePagesItemTextMax = 20000;
+
+
+
+export const CreateCaptureResponse = zod.object({
+  "id": zod.string(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "title": zod.string(),
+  "pages": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string().max(createCaptureResponsePagesItemNameMax),
+  "text": zod.string().max(createCaptureResponsePagesItemTextMax),
+  "warning": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'confirmed']),
+  "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
+  "error": zod.string().nullable(),
+  "sessionId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const GetCaptureParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getCaptureResponsePagesItemNameMax = 200;
+
+export const getCaptureResponsePagesItemTextMax = 20000;
+
+
+
+export const GetCaptureResponse = zod.object({
+  "id": zod.string(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "title": zod.string(),
+  "pages": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string().max(getCaptureResponsePagesItemNameMax),
+  "text": zod.string().max(getCaptureResponsePagesItemTextMax),
+  "warning": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'confirmed']),
+  "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
+  "error": zod.string().nullable(),
+  "sessionId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const UpdateCaptureParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateCaptureBodyTitleMax = 200;
+
+export const updateCaptureBodyPagesItemTextMax = 20000;
+
+export const updateCaptureBodyPagesMax = 12;
+
+
+
+export const UpdateCaptureBody = zod.object({
+  "title": zod.string().max(updateCaptureBodyTitleMax),
+  "pages": zod.array(zod.object({
+  "id": zod.uuid(),
+  "text": zod.string().max(updateCaptureBodyPagesItemTextMax)
+})).max(updateCaptureBodyPagesMax)
+})
+
+export const updateCaptureResponsePagesItemNameMax = 200;
+
+export const updateCaptureResponsePagesItemTextMax = 20000;
+
+
+
+export const UpdateCaptureResponse = zod.object({
+  "id": zod.string(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "title": zod.string(),
+  "pages": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string().max(updateCaptureResponsePagesItemNameMax),
+  "text": zod.string().max(updateCaptureResponsePagesItemTextMax),
+  "warning": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'confirmed']),
+  "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
+  "error": zod.string().nullable(),
+  "sessionId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const ExtractCapturePagesParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const extractCapturePagesBodyPhotosItemNameMax = 200;
+
+export const extractCapturePagesBodyPhotosItemDataUrlMax = 2800000;
+
+export const extractCapturePagesBodyPhotosMax = 6;
+
+
+
+export const ExtractCapturePagesBody = zod.object({
+  "photos": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string().max(extractCapturePagesBodyPhotosItemNameMax),
+  "dataUrl": zod.string().max(extractCapturePagesBodyPhotosItemDataUrlMax)
+})).min(1).max(extractCapturePagesBodyPhotosMax)
+})
+
+export const extractCapturePagesResponsePagesItemNameMax = 200;
+
+export const extractCapturePagesResponsePagesItemTextMax = 20000;
+
+
+
+export const ExtractCapturePagesResponse = zod.object({
+  "id": zod.string(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "title": zod.string(),
+  "pages": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string().max(extractCapturePagesResponsePagesItemNameMax),
+  "text": zod.string().max(extractCapturePagesResponsePagesItemTextMax),
+  "warning": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'confirmed']),
+  "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
+  "error": zod.string().nullable(),
+  "sessionId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const ConfirmCaptureParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const confirmCaptureBodyTitleMax = 200;
+
+export const confirmCaptureBodyPagesItemTextMax = 20000;
+
+export const confirmCaptureBodyPagesMax = 12;
+
+
+
+export const ConfirmCaptureBody = zod.object({
+  "title": zod.string().max(confirmCaptureBodyTitleMax),
+  "pages": zod.array(zod.object({
+  "id": zod.uuid(),
+  "text": zod.string().max(confirmCaptureBodyPagesItemTextMax)
+})).max(confirmCaptureBodyPagesMax)
+})
+
+export const confirmCaptureResponsePagesItemNameMax = 200;
+
+export const confirmCaptureResponsePagesItemTextMax = 20000;
+
+
+
+export const ConfirmCaptureResponse = zod.object({
+  "id": zod.string(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "title": zod.string(),
+  "pages": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string().max(confirmCaptureResponsePagesItemNameMax),
+  "text": zod.string().max(confirmCaptureResponsePagesItemTextMax),
+  "warning": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'confirmed']),
+  "extractionStatus": zod.enum(['idle', 'processing', 'failed']),
+  "error": zod.string().nullable(),
+  "sessionId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
 
 
 export const GetBookParams = zod.object({
@@ -33,7 +287,8 @@ export const GetBookResponse = zod.object({
   "author": zod.string(),
   "description": zod.string(),
   "category": zod.string(),
-  "gutenbergId": zod.int(),
+  "gutenbergId": zod.int().nullable(),
+  "source": zod.enum(['example', 'personal']),
   "chapterCount": zod.int(),
   "completedChapters": zod.int(),
   "totalSeconds": zod.int()
@@ -55,7 +310,9 @@ export const GetBookResponse = zod.object({
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
   "status": zod.enum(['reading', 'read']),
-  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
 }))
 })
 
@@ -91,7 +348,9 @@ export const StartReadingResponse = zod.object({
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
   "status": zod.enum(['reading', 'read']),
-  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
 })
 
 
@@ -108,7 +367,9 @@ export const FinishReadingResponse = zod.object({
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
   "status": zod.enum(['reading', 'read']),
-  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
 })
 
 
@@ -132,7 +393,9 @@ export const GetSessionResponse = zod.object({
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
   "status": zod.enum(['reading', 'read']),
-  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
 }),
   "bookTitle": zod.string(),
   "conversationId": zod.string().nullable(),
@@ -206,7 +469,9 @@ export const AttachConversationResponse = zod.object({
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
   "status": zod.enum(['reading', 'read']),
-  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
 }),
   "bookTitle": zod.string(),
   "conversationId": zod.string().nullable(),
@@ -248,7 +513,9 @@ export const AnalyzeSessionResponse = zod.object({
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
   "status": zod.enum(['reading', 'read']),
-  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed']),
+  "source": zod.enum(['reader', 'pages']),
+  "captureId": zod.string().nullable()
 }),
   "bookTitle": zod.string(),
   "conversationId": zod.string().nullable(),

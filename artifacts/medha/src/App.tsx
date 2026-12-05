@@ -8,6 +8,8 @@ import Shelf from '@/pages/shelf';
 import BookPage from '@/pages/book';
 import Reader from '@/pages/reader';
 import SessionPage from '@/pages/session';
+import CaptureNew from '@/pages/capture-new';
+import CapturePage from '@/pages/capture';
 import {
   Route,
   Switch,
@@ -24,6 +26,8 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Shelf} />
+        <Route path="/capture" component={CaptureNew} />
+        <Route path="/captures/:id">{(p) => <CapturePage key={p.id} />}</Route>
         <Route path="/books/:id" component={BookPage} />
         <Route path="/read/:id" component={Reader} />
         <Route path="/sessions/:id">{(p) => <SessionPage key={p.id} />}</Route>

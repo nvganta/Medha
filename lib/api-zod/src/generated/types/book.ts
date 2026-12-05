@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { BookSource } from './bookSource';
 
 export interface Book {
   id: number;
@@ -12,7 +13,9 @@ export interface Book {
   author: string;
   description: string;
   category: string;
-  gutenbergId: number;
+  /** @nullable */
+  gutenbergId: number | null;
+  source: BookSource;
   chapterCount: number;
   completedChapters: number;
   totalSeconds: number;

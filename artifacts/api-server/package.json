@@ -8,7 +8,8 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:analysis": "esbuild src/lib/analyze-reading.test.ts --bundle --platform=node --format=cjs --outfile=../../generated-artifacts/medha-analysis-test.cjs && node --test ../../generated-artifacts/medha-analysis-test.cjs"
+    "test:analysis": "esbuild src/lib/analyze-reading.test.ts --bundle --platform=node --format=cjs --outfile=../../generated-artifacts/medha-analysis-test.cjs && node --test ../../generated-artifacts/medha-analysis-test.cjs",
+    "test:captures": "esbuild src/lib/capture-text.test.ts --bundle --platform=node --format=cjs --outfile=../../generated-artifacts/medha-captures-test.cjs && node --test ../../generated-artifacts/medha-captures-test.cjs"
   },
   "dependencies": {
     "@replit/connectors-sdk": "^0.7.0",
