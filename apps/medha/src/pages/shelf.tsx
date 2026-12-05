@@ -76,10 +76,10 @@ function BookTile({ b }: { b: Book }) {
   return (
     <li>
       <Link href={`/books/${b.id}`} data-testid={`card-book-${b.id}`} className="group block">
-        <div className="relative aspect-[2/3] overflow-hidden rounded-md shadow-[0_14px_28px_-16px_rgba(23,35,29,.6)] transition group-hover:-translate-y-0.5 group-active:scale-[0.99]">
+        <div className="relative aspect-[2/3] overflow-hidden rounded-md shadow-[0_14px_28px_-16px_rgba(22,32,43,.6)] transition group-hover:-translate-y-0.5 group-active:scale-[0.99]">
           <BookCover id={b.id} title={b.title} author={b.author} hasCover={b.hasCover} className="absolute inset-0 h-full w-full" />
           {reached > 0 && <>
-            <div className="absolute inset-0 bg-[rgba(23,35,29,.42)]" />
+            <div className="absolute inset-0 bg-[rgba(22,32,43,.42)]" />
             <RouteTrace seed={b.id} fraction={fraction} className="absolute inset-0 h-full w-full" />
           </>}
         </div>

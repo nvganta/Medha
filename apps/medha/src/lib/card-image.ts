@@ -17,7 +17,8 @@ export type BookCardData = {
 };
 
 const W = 1080, H = 1350, PAD = 64;
-export const PAPER = "#EEF0E8", INK = "#17231D", ROUTE = "#D9265E", PINE = "#1F4A3A", CONTOUR = "#B9C6B4", MUTED = "#5C6A61";
+export const PAPER = "#E9EEF2", INK = "#16202B", ROUTE = "#D9265E", PINE = "#2F6BB3", CONTOUR = "#BCC8D4", MUTED = "#56616E";
+const LOGO_BOOK = "#3B7DCC", LOGO_TAIL = "#7C8794";
 const SANS = "'Bricolage Grotesque', system-ui, sans-serif", SERIF = "Literata, Georgia, serif";
 
 export const bookCoverUrl = (bookId: number) => `${import.meta.env.BASE_URL}api/books/${bookId}/cover`;
@@ -60,9 +61,9 @@ function drawGround(ctx: CanvasRenderingContext2D, cover: HTMLImageElement | nul
     const scale = Math.max(W / cover.naturalWidth, MAP_H / cover.naturalHeight);
     const cw = cover.naturalWidth * scale, ch = cover.naturalHeight * scale;
     ctx.drawImage(cover, (W - cw) / 2, (MAP_H - ch) / 2, cw, ch);
-    ctx.fillStyle = "rgba(23,35,29,0.62)"; ctx.fillRect(0, 0, W, MAP_H);
+    ctx.fillStyle = "rgba(22,32,43,0.62)"; ctx.fillRect(0, 0, W, MAP_H);
   } else {
-    ctx.fillStyle = "#E3E8DC"; ctx.fillRect(0, 0, W, MAP_H);
+    ctx.fillStyle = "#DCE4EB"; ctx.fillRect(0, 0, W, MAP_H);
     ctx.strokeStyle = CONTOUR; ctx.lineWidth = 2;
     const cx = W * (0.3 + ((seed * 37) % 40) / 100), cy = MAP_H * 0.42;
     for (let ring = 1; ring <= 11; ring++) {
@@ -80,12 +81,12 @@ function drawGround(ctx: CanvasRenderingContext2D, cover: HTMLImageElement | nul
 }
 
 function drawBrand(ctx: CanvasRenderingContext2D, date: string) {
-  // The mark (a book that speaks: an open book with a speech tail), then the name.
+  // The mark (a book that speaks: an open book on a speech tail), then the name.
   ctx.save();
-  ctx.translate(PAD - 6, H - 88); ctx.scale(0.86, 0.86);
-  ctx.fillStyle = PINE; ctx.fill(new Path2D("M8 15C16 11 24 11 32 16c8-5 16-5 24-1v29c-8-4-16-4-24 1-8-5-16-5-24-1Z"));
+  ctx.translate(PAD - 6, H - 92); ctx.scale(0.86, 0.86);
+  ctx.fillStyle = LOGO_TAIL; ctx.fill(new Path2D("M11 41 9 62 31 43.5Z"));
+  ctx.fillStyle = LOGO_BOOK; ctx.fill(new Path2D("M8 15C16 11 24 11 32 16c8-5 16-5 24-1v29c-8-4-16-4-24 1-8-5-16-5-24-1Z"));
   ctx.strokeStyle = PAPER; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.stroke(new Path2D("M32 16v29"));
-  ctx.fillStyle = ROUTE; ctx.fill(new Path2D("M15 42.5 13 56l13-11.5Z"));
   ctx.restore();
   ctx.font = `700 34px ${SANS}`; ctx.fillStyle = INK; ctx.fillText("Medha", PAD + 58, H - 44);
   ctx.font = `500 23px ${SANS}`; ctx.fillStyle = MUTED; ctx.textAlign = "right";
@@ -136,8 +137,8 @@ function drawBookRoute(
   const cut = (value: number) => (f(value) >= 1 ? line.length - 1 : along(line, f(value)).index);
   const from = cut(leg.before), to = Math.max(cut(leg.after), leg.after > 0 ? 2 : 0);
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  trace(ctx, line); ctx.strokeStyle = onPhoto ? "rgba(14,22,18,0.55)" : PAPER; ctx.lineWidth = 28; ctx.stroke();
-  trace(ctx, line); ctx.setLineDash([2, 22]); ctx.strokeStyle = onPhoto ? "rgba(238,240,232,0.8)" : MUTED; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]);
+  trace(ctx, line); ctx.strokeStyle = onPhoto ? "rgba(12,19,27,0.55)" : PAPER; ctx.lineWidth = 28; ctx.stroke();
+  trace(ctx, line); ctx.setLineDash([2, 22]); ctx.strokeStyle = onPhoto ? "rgba(233,238,242,0.8)" : MUTED; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]);
   if (from > 0) { trace(ctx, line, 0, from); ctx.strokeStyle = onPhoto ? "#F3A9C0" : "#E79AB3"; ctx.lineWidth = 13; ctx.stroke(); }
   if (to > from) { trace(ctx, line, from, to); ctx.strokeStyle = ROUTE; ctx.lineWidth = 15; ctx.stroke(); }
 
@@ -188,7 +189,7 @@ function drawBookRoute(
 
 function drawStats(ctx: CanvasRenderingContext2D, stats: Array<{ value: string; label: string }>) {
   const statsTop = H - 208;
-  ctx.fillStyle = "rgba(23,35,29,0.18)"; ctx.fillRect(PAD, statsTop, W - PAD * 2, 2);
+  ctx.fillStyle = "rgba(22,32,43,0.18)"; ctx.fillRect(PAD, statsTop, W - PAD * 2, 2);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   let x = PAD;
   for (const stat of stats) {

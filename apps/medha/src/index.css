@@ -432,35 +432,37 @@
   }
 }
 
-/* Survey-map theme: cool map paper, pine ink, and one route colour kept for the reading arc. */
+/* Theme: cool paper, navy ink, the logo's blue for actions, and one route colour kept for the reading arc. */
 :root, .dark {
   color-scheme: light;
   --route: #D9265E;
+  --logo-book: #3B7DCC;
+  --logo-tail: #7C8794;
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --app-font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
   --app-font-serif: 'Literata', Georgia, serif;
   --app-font-mono: 'Bricolage Grotesque', system-ui, sans-serif;
-  --background: 75 21% 93%;
-  --foreground: 150 21% 11%;
-  --border: 110 12% 78%;
-  --input: 110 12% 72%;
-  --ring: 158 41% 21%;
-  --card: 72 24% 96%;
-  --card-foreground: 150 21% 11%;
-  --card-border: 110 12% 80%;
-  --popover: 72 24% 97%;
-  --popover-foreground: 150 21% 11%;
-  --popover-border: 110 12% 78%;
-  --primary: 158 41% 21%;
-  --primary-foreground: 75 30% 95%;
-  --secondary: 100 14% 86%;
-  --secondary-foreground: 150 21% 11%;
-  --muted: 100 13% 86%;
-  --muted-foreground: 142 7% 34%;
-  --accent: 100 14% 86%;
-  --accent-foreground: 150 21% 11%;
+  --background: 207 26% 93%;
+  --foreground: 211 32% 13%;
+  --border: 210 16% 79%;
+  --input: 210 16% 72%;
+  --ring: 213 58% 44%;
+  --card: 210 33% 97%;
+  --card-foreground: 211 32% 13%;
+  --card-border: 210 16% 81%;
+  --popover: 210 33% 98%;
+  --popover-foreground: 211 32% 13%;
+  --popover-border: 210 16% 79%;
+  --primary: 213 58% 44%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 18% 86%;
+  --secondary-foreground: 211 32% 13%;
+  --muted: 210 18% 86%;
+  --muted-foreground: 212 12% 36%;
+  --accent: 210 18% 86%;
+  --accent-foreground: 211 32% 13%;
   --destructive: 8 72% 38%;
-  --destructive-foreground: 75 30% 96%;
+  --destructive-foreground: 210 40% 98%;
   --radius-xl: 0.5rem; --radius-2xl: 0.625rem; --radius-3xl: 0.75rem;
 }
 body { background: hsl(var(--background)); min-height: 100dvh; font-feature-settings: "tnum" 0; }

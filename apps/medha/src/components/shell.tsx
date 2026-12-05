@@ -3,13 +3,13 @@ import { Link } from "wouter";
 import { Camera, Home, ListChecks } from "lucide-react";
 import { useActivity, StreakLine, WeekStrip, CurrentBook } from "@/components/activity";
 
-/** Medha's mark: a book that speaks. An open book with a speech tail. */
+/** Medha's mark: a book that speaks. An open book sitting on a speech tail, so the two read as one bubble. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden fill="none">
-      <path d="M8 15C16 11 24 11 32 16c8-5 16-5 24-1v29c-8-4-16-4-24 1-8-5-16-5-24-1Z" fill="hsl(var(--primary))" />
+    <svg viewBox="0 8 64 56" className={className} aria-hidden fill="none">
+      <path d="M11 41 9 62 31 43.5Z" fill="var(--logo-tail)" />
+      <path d="M8 15C16 11 24 11 32 16c8-5 16-5 24-1v29c-8-4-16-4-24 1-8-5-16-5-24-1Z" fill="var(--logo-book)" />
       <path d="M32 16v29" stroke="hsl(var(--background))" strokeWidth="3" strokeLinecap="round" />
-      <path d="M15 42.5 13 56l13-11.5Z" fill="var(--route)" />
     </svg>
   );
 }

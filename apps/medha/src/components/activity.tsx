@@ -134,7 +134,7 @@ export function CurrentBook({ current }: { current: NonNullable<Activity["curren
     <div data-testid="current-book">
       <h2 className="font-display text-lg">Carry on with</h2>
       <Link href={`/books/${current.bookId}`} className="mt-3 flex gap-3 hover:underline">
-        <BookCover id={current.bookId} title={current.title} author={current.author} hasCover={current.hasCover} className="h-24 w-16 shrink-0 rounded shadow-[0_8px_18px_-10px_rgba(23,35,29,.6)]" />
+        <BookCover id={current.bookId} title={current.title} author={current.author} hasCover={current.hasCover} className="h-24 w-16 shrink-0 rounded shadow-[0_8px_18px_-10px_rgba(22,32,43,.6)]" />
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold leading-tight">{current.title}</span>
           <span className="mt-0.5 block truncate text-sm text-muted-foreground">{current.author}</span>

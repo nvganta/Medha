@@ -91,7 +91,7 @@ export default function BookPage() {
       <section className="mt-8 flex gap-5">
         <div className="w-32 shrink-0">
           <BookCover id={book.id} title={book.title} author={book.author} hasCover={book.hasCover} version={coverVersion}
-            className="aspect-[2/3] w-full rounded-md shadow-[0_18px_34px_-18px_rgba(23,35,29,.6)]" />
+            className="aspect-[2/3] w-full rounded-md shadow-[0_18px_34px_-18px_rgba(22,32,43,.6)]" />
           <button onClick={() => coverInput.current?.click()} disabled={setCover.isPending} data-testid="button-set-cover"
             className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full text-xs text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline">
             <ImagePlus className="h-3.5 w-3.5" /> {book.hasCover ? "Change cover" : "Add your cover"}

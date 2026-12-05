@@ -63,7 +63,7 @@ function ShareFrame({ render, cacheKey, alt, fileName, link, shareText, note, hi
   const action = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm transition active:scale-95 disabled:opacity-40";
   return (
     <div data-testid={testid}>
-      <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-lg border border-foreground/15 bg-card shadow-[0_18px_40px_-22px_rgba(23,35,29,.55)]">
+      <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-lg border border-foreground/15 bg-card shadow-[0_18px_40px_-22px_rgba(22,32,43,.55)]">
         {url
           ? <img src={url} alt={alt} className="fade-in h-full w-full object-cover" data-testid="img-card" />
           : <div className="skeleton h-full w-full" style={{ borderRadius: 0 }} />}

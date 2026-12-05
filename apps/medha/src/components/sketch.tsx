@@ -42,7 +42,7 @@ export function Sketch({ data, title, caption }: { data: SessionDetail; title: s
           </button>
           <p className="mt-2 text-xs text-muted-foreground">Tap to enlarge.</p>
           {zoom && (
-            <div className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-[rgba(23,35,29,.92)] p-3" role="dialog" aria-modal="true" aria-label={title} onClick={() => setZoom(false)} data-testid="dialog-sketch">
+            <div className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-[rgba(22,32,43,.92)] p-3" role="dialog" aria-modal="true" aria-label={title} onClick={() => setZoom(false)} data-testid="dialog-sketch">
               <img src={src} alt="" className="max-h-full max-w-full rounded-md bg-white" />
               <button autoFocus onClick={() => setZoom(false)} aria-label="Close" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground"><X className="h-5 w-5" /></button>
             </div>

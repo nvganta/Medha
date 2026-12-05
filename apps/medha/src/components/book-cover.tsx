@@ -22,9 +22,9 @@ export function BookCover({ id, title, author, hasCover, className, version }: P
       <rect width="200" height="300" fill={grounds[(id + 4) % grounds.length]} />
       <rect x="0" y="0" width="11" height="300" fill="#000" opacity=".18" />
       {shown.map((l, i) => (
-        <text key={i} x="24" y={52 + i * 27} fill="#EEF0E8" fontFamily="'Bricolage Grotesque', sans-serif" fontSize={shown.length > 3 ? 20 : 23} fontWeight="700">{l}</text>
+        <text key={i} x="24" y={52 + i * 27} fill="#E9EEF2" fontFamily="'Bricolage Grotesque', sans-serif" fontSize={shown.length > 3 ? 20 : 23} fontWeight="700">{l}</text>
       ))}
-      <text x="24" y="278" fill="#EEF0E8" opacity=".75" fontFamily="'Bricolage Grotesque', sans-serif" fontSize="11">{author.slice(0, 26)}</text>
+      <text x="24" y="278" fill="#E9EEF2" opacity=".75" fontFamily="'Bricolage Grotesque', sans-serif" fontSize="11">{author.slice(0, 26)}</text>
     </svg>
   );
 }
