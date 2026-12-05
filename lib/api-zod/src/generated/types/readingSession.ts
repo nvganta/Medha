@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ReadingSessionExplanationStatus } from './readingSessionExplanationStatus';
 import type { ReadingSessionStatus } from './readingSessionStatus';
 
 export interface ReadingSession {
@@ -17,4 +18,5 @@ export interface ReadingSession {
   endedAt: string | null;
   durationSeconds: number;
   status: ReadingSessionStatus;
+  explanationStatus: ReadingSessionExplanationStatus;
 }

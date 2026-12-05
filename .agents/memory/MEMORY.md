@@ -1,0 +1,1 @@
+- [Node test discovery](node-test-discovery.md) — keep generated test bundles outside node_modules, even when passing their paths explicitly.

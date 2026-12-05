@@ -28,9 +28,12 @@ import type {
   Book,
   BookDetail,
   ChapterText,
+  ConversationInput,
   HealthStatus,
   ReadingSession,
-  SessionInput
+  SessionDetail,
+  SessionInput,
+  VoiceConnection
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -493,6 +496,320 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getFinishReadingMutationOptions(options), queryClient);
+    }
+
+export const getGetSessionUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}`
+}
+
+export const getSession = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<SessionDetail> => {
+
+  return customFetch<SessionDetail>(getGetSessionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSessionQueryKey = (id: number,) => {
+    return [
+    `/api/sessions/${id}`
+    ] as const;
+    }
+
+
+export const getGetSessionQueryOptions = <TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSessionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSession>>> = ({ signal }) => getSession(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getSession>>>
+export type GetSessionQueryError = ErrorType<unknown>
+
+
+export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSession>>,
+          TError,
+          Awaited<ReturnType<typeof getSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSession>>,
+          TError,
+          Awaited<ReturnType<typeof getSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSessionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPrepareExplanationUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/explanation`
+}
+
+export const prepareExplanation = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<VoiceConnection> => {
+
+  return customFetch<VoiceConnection>(getPrepareExplanationUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPrepareExplanationMutationKey = () => ['prepareExplanation'] as const;
+
+export const getPrepareExplanationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareExplanation>>, TError,PrepareExplanationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof prepareExplanation>>, TError,PrepareExplanationMutationVariables, TContext> => {
+
+const mutationKey = getPrepareExplanationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof prepareExplanation>>, PrepareExplanationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  prepareExplanation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PrepareExplanationMutationResult = NonNullable<Awaited<ReturnType<typeof prepareExplanation>>>
+
+    export type PrepareExplanationMutationError = ErrorType<unknown>
+    export type PrepareExplanationMutationVariables = {id: number}
+
+    export const usePrepareExplanation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareExplanation>>, TError,PrepareExplanationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof prepareExplanation>>,
+        TError,
+        PrepareExplanationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPrepareExplanationMutationOptions(options), queryClient);
+    }
+
+export const getAttachConversationUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/conversation`
+}
+
+export const attachConversation = async (id: number,
+    conversationInput: ConversationInput, options?: Parameters<typeof customFetch>[1]): Promise<SessionDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SessionDetail>(getAttachConversationUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(conversationInput)
+  }
+);}
+
+
+
+
+
+export const getAttachConversationMutationKey = () => ['attachConversation'] as const;
+
+export const getAttachConversationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attachConversation>>, TError,AttachConversationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof attachConversation>>, TError,AttachConversationMutationVariables, TContext> => {
+
+const mutationKey = getAttachConversationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof attachConversation>>, AttachConversationMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  attachConversation(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AttachConversationMutationResult = NonNullable<Awaited<ReturnType<typeof attachConversation>>>
+    export type AttachConversationMutationBody = BodyType<ConversationInput>
+    export type AttachConversationMutationError = ErrorType<unknown>
+    export type AttachConversationMutationVariables = {id: number;data: BodyType<ConversationInput>}
+
+    export const useAttachConversation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attachConversation>>, TError,AttachConversationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof attachConversation>>,
+        TError,
+        AttachConversationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAttachConversationMutationOptions(options), queryClient);
+    }
+
+export const getAnalyzeSessionUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/analysis`
+}
+
+export const analyzeSession = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<SessionDetail> => {
+
+  return customFetch<SessionDetail>(getAnalyzeSessionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAnalyzeSessionMutationKey = () => ['analyzeSession'] as const;
+
+export const getAnalyzeSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeSession>>, TError,AnalyzeSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof analyzeSession>>, TError,AnalyzeSessionMutationVariables, TContext> => {
+
+const mutationKey = getAnalyzeSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyzeSession>>, AnalyzeSessionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  analyzeSession(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyzeSessionMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeSession>>>
+
+    export type AnalyzeSessionMutationError = ErrorType<unknown>
+    export type AnalyzeSessionMutationVariables = {id: number}
+
+    export const useAnalyzeSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeSession>>, TError,AnalyzeSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof analyzeSession>>,
+        TError,
+        AnalyzeSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnalyzeSessionMutationOptions(options), queryClient);
     }
 
 export const getHealthCheckUrl = () => {

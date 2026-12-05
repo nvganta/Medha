@@ -1,4 +1,4 @@
-import { pgTable, integer, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, integer, serial, text, timestamp, uniqueIndex, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
 export const booksTable = pgTable("books", {
@@ -28,7 +28,18 @@ export const readingSessionsTable = pgTable("reading_sessions", {
   durationSeconds: integer("duration_seconds").notNull().default(0),
   status: text("status").notNull().default("reading"),
   activeChapterId: integer("active_chapter_id"),
-}, (table) => [uniqueIndex("one_active_reading_per_chapter").on(table.activeChapterId)]);
+  explanationStatus: text("explanation_status").notNull().default("idle"),
+  explanationError: text("explanation_error"),
+  conversationId: text("conversation_id"),
+  attemptId: text("explanation_attempt_id"),
+  agentId: text("explanation_agent_id"),
+  transcript: jsonb("transcript").notNull().default([]),
+  analysis: jsonb("analysis"),
+  processingAt: timestamp("analysis_processing_at", { withTimezone: true }),
+}, (table) => [
+  uniqueIndex("one_active_reading_per_chapter").on(table.activeChapterId),
+  uniqueIndex("one_session_per_conversation").on(table.conversationId),
+]);
 
 export const insertBookSchema = createInsertSchema(booksTable);
 export const insertChapterSchema = createInsertSchema(chaptersTable);

@@ -18,3 +18,11 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+ELEVENLABS_AGENT_ID = "agent_8701m93ve7hreg195drkgfb1e1ps"
+
+[nix]
+channel = "stable-25_05"

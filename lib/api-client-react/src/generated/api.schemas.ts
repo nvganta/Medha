@@ -40,6 +40,17 @@ export const ReadingSessionStatus = {
   read: 'read',
 } as const;
 
+export type ReadingSessionExplanationStatus = typeof ReadingSessionExplanationStatus[keyof typeof ReadingSessionExplanationStatus];
+
+
+export const ReadingSessionExplanationStatus = {
+  idle: 'idle',
+  in_progress: 'in_progress',
+  processing: 'processing',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
 export interface ReadingSession {
   id: number;
   bookId: number;
@@ -50,6 +61,78 @@ export interface ReadingSession {
   endedAt: string | null;
   durationSeconds: number;
   status: ReadingSessionStatus;
+  explanationStatus: ReadingSessionExplanationStatus;
+}
+
+export interface LockedConcept {
+  /** @minLength 1 */
+  name: string;
+  related_concepts: string[];
+}
+
+export interface SessionAnalysis {
+  concepts_locked_in: LockedConcept[];
+  concepts_missed: string[];
+  takeaway: string;
+  challenge_question: string;
+  illustration_prompt: string;
+}
+
+export type TranscriptTurnRole = typeof TranscriptTurnRole[keyof typeof TranscriptTurnRole];
+
+
+export const TranscriptTurnRole = {
+  user: 'user',
+  agent: 'agent',
+} as const;
+
+export interface TranscriptTurn {
+  role: TranscriptTurnRole;
+  message: string;
+}
+
+export interface SessionDetail {
+  session: ReadingSession;
+  bookTitle: string;
+  /** @nullable */
+  conversationId: string | null;
+  transcript: TranscriptTurn[];
+  analysis: SessionAnalysis | null;
+  /** @nullable */
+  explanationError: string | null;
+}
+
+export type ExplainVariablesMode = typeof ExplainVariablesMode[keyof typeof ExplainVariablesMode];
+
+
+export const ExplainVariablesMode = {
+  explain: 'explain',
+} as const;
+
+export interface ExplainVariables {
+  opening_line: string;
+  mode: ExplainVariablesMode;
+  book_title: string;
+  chapter_title: string;
+  chapter_text: string;
+  missed_concepts: string;
+}
+
+export interface VoiceConnection {
+  signedUrl: string;
+  attemptId: string;
+  userId: string;
+  dynamicVariables: ExplainVariables;
+}
+
+export interface ConversationInput {
+  /** @pattern ^[A-Za-z0-9_-]{1,128}$ */
+  conversationId: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  attemptId: string;
 }
 
 export interface BookDetail {

@@ -29,6 +29,7 @@ async function sessionResult(id: number) {
     chapterId: readingSessionsTable.chapterId, chapterTitle: chaptersTable.title,
     startedAt: readingSessionsTable.startedAt, endedAt: readingSessionsTable.endedAt,
     durationSeconds: readingSessionsTable.durationSeconds, status: readingSessionsTable.status,
+    explanationStatus: readingSessionsTable.explanationStatus,
   }).from(readingSessionsTable).innerJoin(chaptersTable, eq(chaptersTable.id, readingSessionsTable.chapterId))
     .where(eq(readingSessionsTable.id, id));
   return session ? { ...session, startedAt: session.startedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null } : null;

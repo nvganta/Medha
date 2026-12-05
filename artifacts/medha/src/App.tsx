@@ -7,6 +7,7 @@ import NotFound from '@/pages/not-found';
 import Shelf from '@/pages/shelf';
 import BookPage from '@/pages/book';
 import Reader from '@/pages/reader';
+import SessionPage from '@/pages/session';
 import {
   Route,
   Switch,
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/" component={Shelf} />
         <Route path="/books/:id" component={BookPage} />
         <Route path="/read/:id" component={Reader} />
+        <Route path="/sessions/:id">{(p) => <SessionPage key={p.id} />}</Route>
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "wouter";
 import { useGetBook, getGetBookQueryKey } from "@workspace/api-client-react";
-import { ArrowLeft, Check, Clock } from "lucide-react";
+import { ArrowLeft, Check, Clock, Mic, Sparkle } from "lucide-react";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { BookCover } from "@/components/book-cover";
 import { formatDuration, formatSessionDate, readingMinutes } from "@/lib/format";
@@ -98,7 +98,15 @@ export default function BookPage() {
                     <span className="breathe h-1.5 w-1.5 rounded-full bg-primary" /> In progress
                   </Link>
                 ) : (
-                  <span className="font-mono text-xs text-foreground/80">{formatDuration(s.durationSeconds)}</span>
+                  <Link href={`/sessions/${s.id}`} data-testid={`link-session-${s.id}`}
+                    className="group flex shrink-0 flex-col items-end gap-0.5 pl-3">
+                    <span className="flex items-center gap-1.5 text-xs text-primary transition group-hover:translate-x-[-2px]">
+                      {s.explanationStatus === "complete"
+                        ? <><Sparkle className="h-3 w-3" /> Results</>
+                        : <><Mic className="h-3 w-3" /> {s.explanationStatus === "idle" ? "Explain" : s.explanationStatus === "failed" ? "Resume" : "Saved talk"}</>}
+                    </span>
+                    <span className="font-mono text-[11px] text-foreground/70">{formatDuration(s.durationSeconds)}</span>
+                  </Link>
                 )}
               </li>
             ))}

@@ -54,7 +54,8 @@ export const GetBookResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read'])
+  "status": zod.enum(['reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
 }))
 })
 
@@ -89,7 +90,8 @@ export const StartReadingResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read'])
+  "status": zod.enum(['reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
 })
 
 
@@ -105,7 +107,166 @@ export const FinishReadingResponse = zod.object({
   "startedAt": zod.string(),
   "endedAt": zod.string().nullable(),
   "durationSeconds": zod.int(),
-  "status": zod.enum(['reading', 'read'])
+  "status": zod.enum(['reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+})
+
+
+
+
+
+export const GetSessionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const GetSessionResponse = zod.object({
+  "session": zod.object({
+  "id": zod.int(),
+  "bookId": zod.int(),
+  "chapterId": zod.int(),
+  "chapterTitle": zod.string(),
+  "startedAt": zod.string(),
+  "endedAt": zod.string().nullable(),
+  "durationSeconds": zod.int(),
+  "status": zod.enum(['reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+}),
+  "bookTitle": zod.string(),
+  "conversationId": zod.string().nullable(),
+  "transcript": zod.array(zod.object({
+  "role": zod.enum(['user', 'agent']),
+  "message": zod.string()
+})),
+  "analysis": zod.union([zod.object({
+  "concepts_locked_in": zod.array(zod.object({
+  "name": zod.string().min(1),
+  "related_concepts": zod.array(zod.string())
+})),
+  "concepts_missed": zod.array(zod.string()),
+  "takeaway": zod.string(),
+  "challenge_question": zod.string(),
+  "illustration_prompt": zod.string()
+}),zod.null()]),
+  "explanationError": zod.string().nullable()
+})
+
+
+
+
+
+export const PrepareExplanationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const PrepareExplanationResponse = zod.object({
+  "signedUrl": zod.string(),
+  "attemptId": zod.string(),
+  "userId": zod.string(),
+  "dynamicVariables": zod.object({
+  "opening_line": zod.string(),
+  "mode": zod.enum(['explain']),
+  "book_title": zod.string(),
+  "chapter_title": zod.string(),
+  "chapter_text": zod.string(),
+  "missed_concepts": zod.string()
+})
+})
+
+
+
+
+
+export const AttachConversationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const attachConversationBodyConversationIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,128}$');
+export const attachConversationBodyAttemptIdMax = 128;
+
+
+
+export const AttachConversationBody = zod.object({
+  "conversationId": zod.string().regex(attachConversationBodyConversationIdRegExp),
+  "attemptId": zod.string().min(1).max(attachConversationBodyAttemptIdMax)
+})
+
+
+
+
+export const AttachConversationResponse = zod.object({
+  "session": zod.object({
+  "id": zod.int(),
+  "bookId": zod.int(),
+  "chapterId": zod.int(),
+  "chapterTitle": zod.string(),
+  "startedAt": zod.string(),
+  "endedAt": zod.string().nullable(),
+  "durationSeconds": zod.int(),
+  "status": zod.enum(['reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+}),
+  "bookTitle": zod.string(),
+  "conversationId": zod.string().nullable(),
+  "transcript": zod.array(zod.object({
+  "role": zod.enum(['user', 'agent']),
+  "message": zod.string()
+})),
+  "analysis": zod.union([zod.object({
+  "concepts_locked_in": zod.array(zod.object({
+  "name": zod.string().min(1),
+  "related_concepts": zod.array(zod.string())
+})),
+  "concepts_missed": zod.array(zod.string()),
+  "takeaway": zod.string(),
+  "challenge_question": zod.string(),
+  "illustration_prompt": zod.string()
+}),zod.null()]),
+  "explanationError": zod.string().nullable()
+})
+
+
+
+
+
+export const AnalyzeSessionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const AnalyzeSessionResponse = zod.object({
+  "session": zod.object({
+  "id": zod.int(),
+  "bookId": zod.int(),
+  "chapterId": zod.int(),
+  "chapterTitle": zod.string(),
+  "startedAt": zod.string(),
+  "endedAt": zod.string().nullable(),
+  "durationSeconds": zod.int(),
+  "status": zod.enum(['reading', 'read']),
+  "explanationStatus": zod.enum(['idle', 'in_progress', 'processing', 'complete', 'failed'])
+}),
+  "bookTitle": zod.string(),
+  "conversationId": zod.string().nullable(),
+  "transcript": zod.array(zod.object({
+  "role": zod.enum(['user', 'agent']),
+  "message": zod.string()
+})),
+  "analysis": zod.union([zod.object({
+  "concepts_locked_in": zod.array(zod.object({
+  "name": zod.string().min(1),
+  "related_concepts": zod.array(zod.string())
+})),
+  "concepts_missed": zod.array(zod.string()),
+  "takeaway": zod.string(),
+  "challenge_question": zod.string(),
+  "illustration_prompt": zod.string()
+}),zod.null()]),
+  "explanationError": zod.string().nullable()
 })
 
 

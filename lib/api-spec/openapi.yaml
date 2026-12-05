@@ -78,6 +78,67 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ReadingSession" }
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Saved reading, voice transcript, and understanding
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionDetail" }
+  /sessions/{id}/explanation:
+    post:
+      operationId: prepareExplanation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Short-lived ElevenLabs connection and chapter context
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VoiceConnection" }
+  /sessions/{id}/conversation:
+    post:
+      operationId: attachConversation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConversationInput" }
+      responses:
+        "200":
+          description: Conversation attached to the reading session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionDetail" }
+  /sessions/{id}/analysis:
+    post:
+      operationId: analyzeSession
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Saved analysis, or processing while ElevenLabs finalizes its transcript
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionDetail" }
   /healthz:
     get:
       operationId: healthCheck
@@ -127,7 +188,7 @@ components:
             author: { type: string }
     ReadingSession:
       type: object
-      required: [id, bookId, chapterId, chapterTitle, startedAt, endedAt, durationSeconds, status]
+      required: [id, bookId, chapterId, chapterTitle, startedAt, endedAt, durationSeconds, status, explanationStatus]
       properties:
         id: { type: integer }
         bookId: { type: integer }
@@ -137,6 +198,73 @@ components:
         endedAt: { type: ["string", "null"] }
         durationSeconds: { type: integer }
         status: { type: string, enum: [reading, read] }
+        explanationStatus: { type: string, enum: [idle, in_progress, processing, complete, failed] }
+    LockedConcept:
+      type: object
+      required: [name, related_concepts]
+      properties:
+        name: { type: string, minLength: 1 }
+        related_concepts:
+          type: array
+          items: { type: string }
+    SessionAnalysis:
+      type: object
+      required: [concepts_locked_in, concepts_missed, takeaway, challenge_question, illustration_prompt]
+      properties:
+        concepts_locked_in:
+          type: array
+          items: { $ref: "#/components/schemas/LockedConcept" }
+        concepts_missed:
+          type: array
+          items: { type: string }
+        takeaway: { type: string }
+        challenge_question: { type: string }
+        illustration_prompt: { type: string }
+    TranscriptTurn:
+      type: object
+      required: [role, message]
+      properties:
+        role: { type: string, enum: [user, agent] }
+        message: { type: string }
+    SessionDetail:
+      type: object
+      required: [session, bookTitle, conversationId, transcript, analysis, explanationError]
+      properties:
+        session: { $ref: "#/components/schemas/ReadingSession" }
+        bookTitle: { type: string }
+        conversationId: { type: ["string", "null"] }
+        transcript:
+          type: array
+          items: { $ref: "#/components/schemas/TranscriptTurn" }
+        analysis:
+          anyOf:
+            - $ref: "#/components/schemas/SessionAnalysis"
+            - type: "null"
+        explanationError: { type: ["string", "null"] }
+    ExplainVariables:
+      type: object
+      required: [opening_line, mode, book_title, chapter_title, chapter_text, missed_concepts]
+      properties:
+        opening_line: { type: string }
+        mode: { type: string, enum: [explain] }
+        book_title: { type: string }
+        chapter_title: { type: string }
+        chapter_text: { type: string }
+        missed_concepts: { type: string }
+    VoiceConnection:
+      type: object
+      required: [signedUrl, attemptId, userId, dynamicVariables]
+      properties:
+        signedUrl: { type: string }
+        attemptId: { type: string }
+        userId: { type: string }
+        dynamicVariables: { $ref: "#/components/schemas/ExplainVariables" }
+    ConversationInput:
+      type: object
+      required: [conversationId, attemptId]
+      properties:
+        conversationId: { type: string, pattern: "^[A-Za-z0-9_-]{1,128}$" }
+        attemptId: { type: string, minLength: 1, maxLength: 128 }
     BookDetail:
       type: object
       required: [book, chapters, sessions]

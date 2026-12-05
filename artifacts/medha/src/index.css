@@ -448,3 +448,13 @@ body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:
 .skeleton { background: hsl(var(--muted)); animation: shimmer 1.6s ease-in-out infinite; border-radius: 6px; }
 .prose-reader p { margin: 0 0 1.25em; text-indent: 0; }
 .prose-reader p:first-of-type::first-letter { font-family: var(--font-display); float:left; font-size:3.4em; line-height:.9; padding:.06em .1em 0 0; color: hsl(var(--primary)); }
+@keyframes fade-in { from { opacity:0 } to { opacity:1 } }
+.fade-in { animation: fade-in .5s ease both; }
+@keyframes bar-speak { 0%,100% { transform: scaleY(.25);} 50% { transform: scaleY(1);} }
+@keyframes bar-listen { 0%,100% { transform: scaleY(.15); opacity:.5;} 50% { transform: scaleY(.4); opacity:1;} }
+.bar-speak { transform-origin: bottom; animation: bar-speak .7s ease-in-out infinite; }
+.bar-listen { transform-origin: bottom; animation: bar-listen 1.6s ease-in-out infinite; }
+@keyframes pulse-out { 0% { transform: scale(1); opacity:.8;} 100% { transform: scale(1.25); opacity:0;} }
+.pulse-out { animation: pulse-out 1.4s ease-out infinite; }
+@keyframes orbit { to { transform: rotate(360deg);} }
+.orbit-slow { border-style: dashed; animation: orbit 40s linear infinite; }

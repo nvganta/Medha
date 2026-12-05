@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "wouter";
+import { Link, useLocation, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetChapter, getGetChapterQueryKey, useStartReading, useFinishReading,
@@ -7,12 +7,13 @@ import {
 } from "@workspace/api-client-react";
 import { ArrowLeft, Check } from "lucide-react";
 import { ErrorPanel } from "@/components/shell";
-import { formatClock, formatDuration } from "@/lib/format";
+import { formatClock } from "@/lib/format";
 
 export default function Reader() {
   const params = useParams<{ id: string }>();
   const chapterId = Number(params.id);
   const qc = useQueryClient();
+  const [, navigate] = useLocation();
   const { data: chapter, isLoading, isError, refetch } = useGetChapter(chapterId, {
     query: { enabled: Number.isFinite(chapterId), queryKey: getGetChapterQueryKey(chapterId) },
   });
@@ -24,7 +25,6 @@ export default function Reader() {
   const finishing = useRef(false);
 
   const [session, setSession] = useState<ReadingSession | null>(null);
-  const [saved, setSaved] = useState<ReadingSession | null>(null);
   const [startError, setStartError] = useState(false);
   const [now, setNow] = useState(Date.now());
   const [progress, setProgress] = useState(0);
@@ -43,16 +43,16 @@ export default function Reader() {
   useEffect(() => {
     if (!Number.isFinite(chapterId) || startedFor.current === chapterId) return;
     startedFor.current = chapterId;
-    setSession(null); setSaved(null); finishing.current = false;
+    setSession(null); finishing.current = false;
     begin();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterId]);
 
   useEffect(() => {
-    if (!session || saved) return;
+    if (!session) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, [session, saved]);
+  }, [session]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -80,38 +80,14 @@ export default function Reader() {
     finishing.current = true;
     finishRef.current({ id: session.id }, {
       onSuccess: (s) => {
-        setSaved(s);
-        window.scrollTo({ top: 0 });
         qc.invalidateQueries({ queryKey: getListBooksQueryKey() });
         qc.invalidateQueries({ queryKey: getGetBookQueryKey(s.bookId) });
         qc.invalidateQueries({ queryKey: getGetChapterQueryKey(s.chapterId) });
+        navigate(`/sessions/${s.id}?start=1`);
       },
       onError: () => { finishing.current = false; },
     });
   };
-
-  if (saved && chapter) {
-    return (
-      <div className="flex min-h-[100dvh] items-center justify-center px-6">
-        <div className="w-full max-w-sm text-center">
-          <div className="rise mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-primary/50">
-            <Check className="h-7 w-7 text-primary" strokeWidth={2.2} />
-          </div>
-          <h1 className="rise font-display mt-8 text-3xl" style={{ animationDelay: "120ms" }} data-testid="text-saved">Reading saved.</h1>
-          <p className="rise mt-3 text-muted-foreground" style={{ animationDelay: "200ms" }}>
-            {chapter.title} <span className="text-foreground/40">·</span> <span className="font-mono text-foreground" data-testid="text-saved-duration">{formatDuration(saved.durationSeconds)}</span>
-          </p>
-          <p className="rise mx-auto mt-8 max-w-xs rounded-xl border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground" style={{ animationDelay: "300ms" }} data-testid="text-phase-note">
-            Explain-back is coming in Phase 2.
-          </p>
-          <Link href={`/books/${chapter.bookId}`} data-testid="link-return-book"
-            className="rise mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:brightness-105 active:scale-95" style={{ animationDelay: "400ms" }}>
-            <ArrowLeft className="h-4 w-4" /> Back to {chapter.bookTitle}
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-[100dvh]">

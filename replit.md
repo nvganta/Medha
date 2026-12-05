@@ -11,6 +11,8 @@
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/api-server run test:analysis` — check analysis grounding and the saved JSON contract without paid API calls
+- Phase 2 uses the connected ElevenLabs account, `ELEVENLABS_AGENT_ID`, and Replit-managed OpenAI access. Never put provider keys in frontend code.
 
 ## Stack
 
@@ -28,16 +30,24 @@
 - `artifacts/api-server/data` — full original Gutenberg sources, including licenses
 - `lib/db/src/schema/books.ts` — persistent books, chapters, and reading sessions
 - `lib/api-spec/openapi.yaml` — API source of truth
+- `artifacts/api-server/src/routes/explanations.ts` — authenticated agent connection, conversation attachment, transcript retrieval, and saved analysis
+- `artifacts/api-server/data/medha-agent.json` — source configuration for the ElevenLabs Medha reading coach
 
 ## Architecture decisions
 
 - Single user, no login or accounts, as explicitly requested.
 - Bundle the original public-domain corpus so reading never depends on Gutenberg being available at runtime.
-- “Done reading” saves reading time and stops at an explicit Phase 2 handoff until voice conversations are built.
+- “Done reading” saves reading time and opens the ElevenLabs explain-back conversation.
+- Voice conversations use the ElevenLabs React SDK and short-lived signed URLs. Full account credentials remain server-side.
+- Save the provider transcript before invoking analysis. Analysis is idempotent, guarded by a database lease, and recoverable after failure.
+- Only credit concepts supported by verbatim user evidence; internal evidence quotes are validated and omitted from the saved five-field analysis.
+- OpenAI transcript analysis uses Replit credits, approved by the user. Voice usage uses their connected ElevenLabs account.
 
 ## Product
 
 Phase 1: bookshelf with Meditations (12 books), The Art of War (13 chapters), and The Autobiography of Benjamin Franklin (19 editorial chapters); chapter reader, reading timer, and past sessions.
+
+Phase 2: explain-back voice conversations, saved transcripts, linked concepts locked in, concepts missed, a lightly cleaned takeaway, one challenge question, and an illustration prompt stored for the next phase. Results can be reopened from each book's sessions. Images and sharing are not built yet.
 
 ## User preferences
 
