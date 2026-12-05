@@ -1,26 +1,40 @@
 import { Router, type IRouter } from "express";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql, getTableColumns } from "drizzle-orm";
 import { db, booksTable, chaptersTable, readingSessionsTable } from "@workspace/db";
 import {
   ListBooksResponse, GetBookParams, GetBookResponse,
   GetChapterParams, GetChapterResponse, StartReadingBody,
   StartReadingResponse, FinishReadingParams, FinishReadingResponse,
-  CreatePersonalBookBody, CreatePersonalBookResponse,
+  CreatePersonalBookBody, CreatePersonalBookResponse, SetBookCoverParams, SetBookCoverBody,
 } from "@workspace/api-zod";
+import { validatePagePhoto } from "../lib/extract-pages";
+import { SessionError } from "../lib/elevenlabs";
 
 const router: IRouter = Router();
 
+// The cover photo is large; ordinary reads never load it.
+const { cover: _cover, coverMime: _coverMime, ...bookColumns } = getTableColumns(booksTable);
+
+function counts(analysis: unknown) {
+  const a = analysis as { concepts_locked_in?: unknown[]; concepts_missed?: unknown[] } | null;
+  return { lockedCount: a?.concepts_locked_in?.length ?? 0, missedCount: a?.concepts_missed?.length ?? 0 };
+}
+
 async function bookshelf() {
   const [books, chapters, sessions] = await Promise.all([
-    db.select().from(booksTable).orderBy(booksTable.id),
+    db.select({ ...bookColumns, hasCover: sql<boolean>`${booksTable.cover} is not null` }).from(booksTable).orderBy(booksTable.id),
     db.select({ id: chaptersTable.id, bookId: chaptersTable.bookId }).from(chaptersTable),
-    db.select().from(readingSessionsTable).where(eq(readingSessionsTable.status, "read")),
+    db.select({ bookId: readingSessionsTable.bookId, chapterId: readingSessionsTable.chapterId,
+      durationSeconds: readingSessionsTable.durationSeconds, analysis: readingSessionsTable.analysis })
+      .from(readingSessionsTable).where(eq(readingSessionsTable.status, "read")),
   ]);
   return books.map((book) => ({
     ...book,
     chapterCount: chapters.filter((c) => c.bookId === book.id).length,
     completedChapters: new Set(sessions.filter((s) => s.bookId === book.id).map((s) => s.chapterId)).size,
     totalSeconds: sessions.filter((s) => s.bookId === book.id).reduce((total, s) => total + s.durationSeconds, 0),
+    readingCount: sessions.filter((s) => s.bookId === book.id).length,
+    lockedCount: sessions.filter((s) => s.bookId === book.id).reduce((total, s) => total + counts(s.analysis).lockedCount, 0),
   }));
 }
 
@@ -32,9 +46,10 @@ async function sessionResult(id: number) {
     durationSeconds: readingSessionsTable.durationSeconds, status: readingSessionsTable.status,
     explanationStatus: readingSessionsTable.explanationStatus,
     source: readingSessionsTable.source, captureId: readingSessionsTable.captureId,
+    analysis: readingSessionsTable.analysis,
   }).from(readingSessionsTable).innerJoin(chaptersTable, eq(chaptersTable.id, readingSessionsTable.chapterId))
     .where(eq(readingSessionsTable.id, id));
-  return session ? { ...session, startedAt: session.startedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null } : null;
+  return session ? { ...session, ...counts(session.analysis), startedAt: session.startedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null } : null;
 }
 
 router.get("/books", async (_req, res): Promise<void> => {
@@ -52,7 +67,7 @@ router.post("/books", async (req, res): Promise<void> => {
     category: "Your book", source: "personal", gutenbergId: null,
   }).returning();
   res.status(201).json(CreatePersonalBookResponse.parse({
-    ...book, chapterCount: 0, completedChapters: 0, totalSeconds: 0,
+    ...book, chapterCount: 0, completedChapters: 0, totalSeconds: 0, readingCount: 0, lockedCount: 0, hasCover: false,
   }));
 });
 
@@ -71,17 +86,39 @@ router.get("/books/:id", async (req, res): Promise<void> => {
   const completed = new Set(sessions.filter((s) => s.status === "read").map((s) => s.chapterId));
   res.json(GetBookResponse.parse({
     book, chapters: chapters.map((c) => ({ ...c, completed: completed.has(c.id) })),
-    sessions: sessions.map((s) => ({ ...s,
+    sessions: sessions.map((s) => ({ ...s, ...counts(s.analysis),
       chapterTitle: chapters.find((c) => c.id === s.chapterId)!.title,
       startedAt: s.startedAt.toISOString(), endedAt: s.endedAt?.toISOString() ?? null,
     })),
   }));
 });
 
+router.post("/books/:id/cover", async (req, res): Promise<void> => {
+  const params = SetBookCoverParams.safeParse(req.params);
+  const body = SetBookCoverBody.safeParse(req.body);
+  if (!params.success || !body.success) { res.status(400).json({ error: "Choose a cover photo." }); return; }
+  try { validatePagePhoto(body.data.dataUrl); } catch (error) {
+    res.status(400).json({ error: error instanceof SessionError ? error.message : "That photo could not be used." }); return;
+  }
+  const [, mime, data] = /^data:(image\/[a-z]+);base64,(.+)$/.exec(body.data.dataUrl)!;
+  const [saved] = await db.update(booksTable).set({ cover: data, coverMime: mime })
+    .where(eq(booksTable.id, params.data.id)).returning({ id: booksTable.id });
+  if (!saved) { res.status(404).json({ error: "Book not found" }); return; }
+  res.json((await bookshelf()).find((b) => b.id === saved.id));
+});
+
+router.get("/books/:id/cover", async (req, res): Promise<void> => {
+  const params = SetBookCoverParams.safeParse(req.params);
+  if (!params.success) { res.status(400).json({ error: "Invalid book ID" }); return; }
+  const [book] = await db.select({ cover: booksTable.cover, mime: booksTable.coverMime }).from(booksTable).where(eq(booksTable.id, params.data.id));
+  if (!book?.cover) { res.status(404).json({ error: "This book has no cover photo." }); return; }
+  res.set({ "Content-Type": book.mime ?? "image/jpeg", "Cache-Control": "private, max-age=60" }).send(Buffer.from(book.cover, "base64"));
+});
+
 router.get("/chapters/:id", async (req, res): Promise<void> => {
   const parsed = GetChapterParams.safeParse(req.params);
   if (!parsed.success) { res.status(400).json({ error: "Invalid chapter ID" }); return; }
-  const [row] = await db.select({ chapter: chaptersTable, book: booksTable })
+  const [row] = await db.select({ chapter: chaptersTable, book: { id: booksTable.id, title: booksTable.title, author: booksTable.author, source: booksTable.source } })
     .from(chaptersTable).innerJoin(booksTable, eq(booksTable.id, chaptersTable.bookId))
     .where(eq(chaptersTable.id, parsed.data.id));
   if (!row) { res.status(404).json({ error: "Chapter not found" }); return; }

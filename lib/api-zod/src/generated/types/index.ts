@@ -15,6 +15,7 @@ export * from './captureUpdate';
 export * from './chapter';
 export * from './chapterText';
 export * from './conversationInput';
+export * from './coverInput';
 export * from './explainVariables';
 export * from './explainVariablesMode';
 export * from './healthStatus';

@@ -367,6 +367,25 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/VoiceConnection" }
+  /books/{id}/cover:
+    post:
+      operationId: setBookCover
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CoverInput" }
+      responses:
+        "200":
+          description: Book with its cover photo saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Book" }
   /healthz:
     get:
       operationId: healthCheck
@@ -452,8 +471,11 @@ components:
           items: { $ref: "#/components/schemas/PagePhotoInput" }
     Book:
       type: object
-      required: [id, title, author, description, category, gutenbergId, source, chapterCount, completedChapters, totalSeconds]
+      required: [id, title, author, description, category, gutenbergId, source, chapterCount, completedChapters, totalSeconds, readingCount, lockedCount, hasCover]
       properties:
+        readingCount: { type: integer }
+        lockedCount: { type: integer }
+        hasCover: { type: boolean }
         id: { type: integer }
         title: { type: string }
         author: { type: string }
@@ -485,8 +507,10 @@ components:
             author: { type: string }
     ReadingSession:
       type: object
-      required: [id, bookId, chapterId, chapterTitle, startedAt, endedAt, durationSeconds, status, explanationStatus, source, captureId]
+      required: [id, bookId, chapterId, chapterTitle, startedAt, endedAt, durationSeconds, status, explanationStatus, source, captureId, lockedCount, missedCount]
       properties:
+        lockedCount: { type: integer }
+        missedCount: { type: integer }
         id: { type: integer }
         bookId: { type: integer }
         chapterId: { type: integer }
@@ -566,8 +590,12 @@ components:
         explanationError: { type: ["string", "null"] }
     ShareCard:
       type: object
-      required: [sessionId, bookId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage]
+      required: [sessionId, bookId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage, missedCount, wordCount, durationSeconds, hasCover]
       properties:
+        missedCount: { type: integer }
+        wordCount: { type: integer }
+        durationSeconds: { type: integer }
+        hasCover: { type: boolean }
         sessionId: { type: integer }
         bookId: { type: integer }
         bookTitle: { type: string }
@@ -589,6 +617,11 @@ components:
           oneOf:
             - $ref: "#/components/schemas/ShareCard"
             - type: "null"
+    CoverInput:
+      type: object
+      required: [dataUrl]
+      properties:
+        dataUrl: { type: string, maxLength: 2800000 }
     ExplainVariables:
       type: object
       required: [opening_line, mode, book_title, chapter_title, chapter_text, missed_concepts]

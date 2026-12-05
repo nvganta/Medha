@@ -8,6 +8,9 @@
 import type { BookSource } from './bookSource';
 
 export interface Book {
+  readingCount: number;
+  lockedCount: number;
+  hasCover: boolean;
   id: number;
   title: string;
   author: string;

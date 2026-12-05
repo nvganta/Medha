@@ -23,7 +23,7 @@ async function expireInterruptedWork() {
 }
 
 async function captureDetail(id: string) {
-  const [row] = await db.select({ capture: capturesTable, book: booksTable, readingStatus: readingSessionsTable.status })
+  const [row] = await db.select({ capture: capturesTable, book: { id: booksTable.id, title: booksTable.title, author: booksTable.author, source: booksTable.source }, readingStatus: readingSessionsTable.status })
     .from(capturesTable).innerJoin(booksTable, eq(booksTable.id, capturesTable.bookId))
     .leftJoin(readingSessionsTable, eq(readingSessionsTable.id, capturesTable.sessionId))
     .where(eq(capturesTable.id, id));
@@ -67,7 +67,7 @@ router.get("/captures", async (_req, res) => {
 router.post("/captures", async (req, res) => {
   const input = CreateCaptureBody.safeParse(req.body);
   if (!input.success) throw new SessionError(400, "Choose your book first.");
-  const [book] = await db.select().from(booksTable).where(eq(booksTable.id, input.data.bookId));
+  const [book] = await db.select({ id: booksTable.id, title: booksTable.title, author: booksTable.author, source: booksTable.source }).from(booksTable).where(eq(booksTable.id, input.data.bookId));
   if (!book || book.source !== "personal") throw new SessionError(400, "Add or choose one of your own books, not an example.");
   const id = randomUUID();
   await db.insert(capturesTable).values({ id, bookId: book.id });
@@ -163,7 +163,7 @@ router.post("/captures/:id/confirm", async (req, res) => {
     if (capture.extractionStatus === "processing") throw new SessionError(409, "Wait for your page text before confirming.");
     const pages = editedPages(savedPages(capture.pages), input.data);
     const source = confirmedSource(pages);
-    await tx.select().from(booksTable).where(eq(booksTable.id, capture.bookId)).for("update");
+    await tx.select({ id: booksTable.id }).from(booksTable).where(eq(booksTable.id, capture.bookId)).for("update");
     const [last] = await tx.select({ number: chaptersTable.number }).from(chaptersTable)
       .where(eq(chaptersTable.bookId, capture.bookId)).orderBy(desc(chaptersTable.number)).limit(1);
     const number = (last?.number ?? 0) + 1;

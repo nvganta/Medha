@@ -52,7 +52,7 @@ export default function CaptureNew() {
   return (
     <Shell right={back}>
       <header className="rise mt-10">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">Step one</p>
+        <p className="text-xs text-primary">Step one</p>
         <h1 className="font-display mt-2 text-3xl leading-tight">Which book are these pages from?</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground" data-testid="text-sequence">
           Photograph the pages you are about to read. Medha gives you some background first, then you read them in the book itself. Come back when you have finished and explain what you understood.
@@ -76,13 +76,13 @@ export default function CaptureNew() {
           {choice === "new" && (
             <div className="fade-in space-y-3 rounded-2xl border border-border bg-card/40 p-4">
               <label className="block">
-                <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Title</span>
+                <span className="text-xs text-muted-foreground">Title</span>
                 <input autoFocus value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} data-testid="input-book-title"
                   placeholder="The book in your hands"
                   className="mt-1.5 w-full rounded-xl border border-border bg-background/60 px-4 py-3 font-display text-lg outline-none focus:border-primary/60" />
               </label>
               <label className="block">
-                <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Author <span className="normal-case tracking-normal">(optional)</span></span>
+                <span className="text-xs text-muted-foreground">Author <span className="">(optional)</span></span>
                 <input value={author} maxLength={200} onChange={(e) => setAuthor(e.target.value)} data-testid="input-book-author"
                   className="mt-1.5 w-full rounded-xl border border-border bg-background/60 px-4 py-3 outline-none focus:border-primary/60" />
               </label>

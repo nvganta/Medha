@@ -115,6 +115,9 @@ export const BookSource = {
 } as const;
 
 export interface Book {
+  readingCount: number;
+  lockedCount: number;
+  hasCover: boolean;
   id: number;
   title: string;
   author: string;
@@ -172,6 +175,8 @@ export const ReadingSessionSource = {
 } as const;
 
 export interface ReadingSession {
+  lockedCount: number;
+  missedCount: number;
   id: number;
   bookId: number;
   chapterId: number;
@@ -286,6 +291,10 @@ export interface SessionDetail {
 }
 
 export interface ShareCard {
+  missedCount: number;
+  wordCount: number;
+  durationSeconds: number;
+  hasCover: boolean;
   sessionId: number;
   bookId: number;
   bookTitle: string;
@@ -301,6 +310,11 @@ export interface ShareCard {
 export interface RecallStatus {
   due: boolean;
   card: ShareCard | null;
+}
+
+export interface CoverInput {
+  /** @maxLength 2800000 */
+  dataUrl: string;
 }
 
 export type ExplainVariablesMode = typeof ExplainVariablesMode[keyof typeof ExplainVariablesMode];

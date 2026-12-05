@@ -432,24 +432,52 @@
   }
 }
 
-:root { color-scheme: dark; --font-display: 'Fraunces', serif; }
-body { background:
-  radial-gradient(120% 60% at 50% -10%, hsl(240 45% 17%) 0%, transparent 60%),
-  hsl(var(--background)); background-attachment: fixed; min-height: 100dvh; }
-body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:50; opacity:.06;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.font-display { font-family: var(--font-display); font-optical-sizing: auto; }
-.saffron { color: hsl(var(--primary)); }
-@keyframes rise { from { opacity:0; transform: translateY(14px);} to {opacity:1; transform:none;} }
-.rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+/* Survey-map theme: cool map paper, pine ink, and one route colour kept for the reading arc. */
+:root, .dark {
+  color-scheme: light;
+  --route: #D9265E;
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --app-font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --app-font-serif: 'Literata', Georgia, serif;
+  --app-font-mono: 'Bricolage Grotesque', system-ui, sans-serif;
+  --background: 75 21% 93%;
+  --foreground: 150 21% 11%;
+  --border: 110 12% 78%;
+  --input: 110 12% 72%;
+  --ring: 158 41% 21%;
+  --card: 72 24% 96%;
+  --card-foreground: 150 21% 11%;
+  --card-border: 110 12% 80%;
+  --popover: 72 24% 97%;
+  --popover-foreground: 150 21% 11%;
+  --popover-border: 110 12% 78%;
+  --primary: 158 41% 21%;
+  --primary-foreground: 75 30% 95%;
+  --secondary: 100 14% 86%;
+  --secondary-foreground: 150 21% 11%;
+  --muted: 100 13% 86%;
+  --muted-foreground: 142 7% 34%;
+  --accent: 100 14% 86%;
+  --accent-foreground: 150 21% 11%;
+  --destructive: 8 72% 38%;
+  --destructive-foreground: 75 30% 96%;
+  --radius-xl: 0.5rem; --radius-2xl: 0.625rem; --radius-3xl: 0.75rem;
+}
+body { background: hsl(var(--background)); min-height: 100dvh; font-feature-settings: "tnum" 0; }
+.font-display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.015em; }
+.font-mono { font-variant-numeric: tabular-nums; }
+h1.font-display { letter-spacing: -0.025em; line-height: 1.05; }
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+/* Entrances are quiet: content is simply there. Motion is kept for things that respond to the reader. */
+.rise { animation: none; }
 @keyframes breathe { 0%,100% { opacity:.35; transform:scale(.85);} 50% {opacity:1; transform:scale(1);} }
 .breathe { animation: breathe 2.4s ease-in-out infinite; }
-@keyframes shimmer { 0% {opacity:.4} 50% {opacity:.8} 100% {opacity:.4} }
+@keyframes shimmer { 0% {opacity:.5} 50% {opacity:.9} 100% {opacity:.5} }
 .skeleton { background: hsl(var(--muted)); animation: shimmer 1.6s ease-in-out infinite; border-radius: 6px; }
-.prose-reader p { margin: 0 0 1.25em; text-indent: 0; }
-.prose-reader p:first-of-type::first-letter { font-family: var(--font-display); float:left; font-size:3.4em; line-height:.9; padding:.06em .1em 0 0; color: hsl(var(--primary)); }
+.prose-reader p { margin: 0 0 1.2em; }
+.prose-reader p:first-of-type::first-letter { font-family: var(--font-display); font-weight: 800; float:left; font-size:3.3em; line-height:.86; padding:.05em .1em 0 0; color: var(--route); }
 @keyframes fade-in { from { opacity:0 } to { opacity:1 } }
-.fade-in { animation: fade-in .5s ease both; }
+.fade-in { animation: fade-in .25s ease both; }
 @keyframes bar-speak { 0%,100% { transform: scaleY(.25);} 50% { transform: scaleY(1);} }
 @keyframes bar-listen { 0%,100% { transform: scaleY(.15); opacity:.5;} 50% { transform: scaleY(.4); opacity:1;} }
 .bar-speak { transform-origin: bottom; animation: bar-speak .7s ease-in-out infinite; }
@@ -458,3 +486,6 @@ body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:
 .pulse-out { animation: pulse-out 1.4s ease-out infinite; }
 @keyframes orbit { to { transform: rotate(360deg);} }
 .orbit-slow { border-style: dashed; animation: orbit 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .breathe, .skeleton, .fade-in, .bar-speak, .bar-listen, .pulse-out, .orbit-slow { animation: none; }
+}

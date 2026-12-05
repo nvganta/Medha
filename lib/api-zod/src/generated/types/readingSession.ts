@@ -10,6 +10,8 @@ import type { ReadingSessionSource } from './readingSessionSource';
 import type { ReadingSessionStatus } from './readingSessionStatus';
 
 export interface ReadingSession {
+  lockedCount: number;
+  missedCount: number;
   id: number;
   bookId: number;
   chapterId: number;

@@ -16,7 +16,7 @@ export function PhotoTray({ photos, disabled, onMove, onRemove, startNumber }: P
       {photos.map((p, i) => (
         <li key={p.id} className="rise group relative overflow-hidden rounded-xl border border-border bg-card" style={{ animationDelay: `${i * 50}ms` }} data-testid={`card-photo-${i}`}>
           <img src={p.dataUrl} alt={`Selected page ${startNumber + i}`} className="aspect-[3/4] w-full object-cover opacity-90" />
-          <span className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 font-mono text-[11px] text-primary">p.{startNumber + i}</span>
+          <span className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 font-mono text-xs text-primary">p.{startNumber + i}</span>
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-background/95 to-transparent px-1.5 pb-1.5 pt-6">
             <div className="flex gap-1">
               <TrayBtn label="Move earlier" testid={`button-photo-up-${i}`} disabled={disabled || i === 0} onClick={() => onMove(i, -1)}><ArrowUp className="h-3.5 w-3.5" /></TrayBtn>

@@ -3,7 +3,7 @@ import { Link, useLocation, useParams, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { ConversationProvider } from "@elevenlabs/react";
 import {
-  useGetSession, getGetSessionQueryKey, useAttachConversation, useAnalyzeSession, useGenerateCard,
+  useGetSession, getGetSessionQueryKey, useAttachConversation, useAnalyzeSession, useGetCard, getGetCardQueryKey,
   getGetBookQueryKey, getListBooksQueryKey, getListCapturesQueryKey, useBeginUploadedReading, useFinishReading, type SessionDetail, type SessionAnalysis, type TranscriptTurn,
 } from "@workspace/api-client-react";
 import { ArrowLeft, BookOpen, Check, ChevronDown, RotateCcw } from "lucide-react";
@@ -27,8 +27,7 @@ export default function SessionPage() {
   const qc = useQueryClient();
   const { data, isLoading, isError, refetch } = useGetSession(id, {
     query: { enabled: Number.isFinite(id), queryKey: getGetSessionQueryKey(id), refetchOnWindowFocus: false,
-      refetchInterval: (q) => (q.state.data?.primerStatus === "processing" ? 2000
-        : q.state.data?.cardStatus === "processing" ? 3000 : false) },
+      refetchInterval: (q) => (q.state.data?.primerStatus === "processing" ? 2000 : false) },
   });
   const attach = useAttachConversation();
   const analyze = useAnalyzeSession();
@@ -198,7 +197,7 @@ export default function SessionPage() {
       </Notice>
     );
   } else if (analysis) {
-    body = <Results analysis={analysis} transcript={data.transcript} data={data} onCard={store} />;
+    body = <Results analysis={analysis} transcript={data.transcript} id={id} />;
   } else if (work.kind === "saving" || work.kind === "processing") {
     body = (
       <Notice title={work.kind === "saving" ? "Saving your words." : "Listening back."} text={work.kind === "saving" ? "Holding on to the conversation." : "Gathering what you locked in and what slipped past. This can take a minute."} pending />
@@ -237,7 +236,7 @@ export default function SessionPage() {
   return (
     <Shell right={back}>
       <header className="rise mt-10">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">{data.bookTitle}</p>
+        <p className="text-xs text-primary">{data.bookTitle}</p>
         <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-session-chapter">{session.chapterTitle}</h1>
         <p className="mt-2 font-mono text-xs text-muted-foreground" data-testid="text-session-meta">
           {formatSessionDate(session.startedAt)} <span className="text-foreground/30">·</span>{" "}
@@ -265,59 +264,25 @@ function Notice({ title, text, children, pending, tone }: { title: string; text:
   );
 }
 
-function SessionCard({ data, onCard }: { data: SessionDetail; onCard: (d: SessionDetail) => void }) {
-  const id = data.session.id;
-  const generate = useGenerateCard();
-  const [error, setError] = useState<string | null>(null);
-  const draw = useCallback(() => {
-    setError(null);
-    generate.mutate({ id }, {
-      onSuccess: onCard,
-      onError: () => setError("Could not reach the server to draw the illustration."),
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, onCard]);
-  // Ask for the illustration once, the first time this reflection is shown.
-  const asked = useRef(false);
-  useEffect(() => {
-    if (asked.current || data.cardStatus !== "idle") return;
-    asked.current = true;
-    draw();
-  }, [data.cardStatus, draw]);
-
-  const drawing = generate.isPending || data.cardStatus === "processing";
-  const problem = !drawing && (error ?? (data.cardStatus === "failed" ? data.cardError ?? "The illustration could not be drawn." : null));
-  return (
-    <ReadingCard
-      drawing={drawing}
-      card={{
-        sessionId: id, bookTitle: data.bookTitle, chapterTitle: data.session.chapterTitle,
-        takeaway: data.analysis!.takeaway, date: data.session.endedAt ?? data.session.startedAt,
-        hasImage: data.cardStatus === "complete",
-      }}
-      note={problem && (
-        <p className="mt-3 text-center text-sm text-muted-foreground" data-testid="status-card-error">
-          {problem}{" "}
-          <button onClick={draw} className="text-primary underline-offset-4 hover:underline" data-testid="button-retry-card">Try again</button>
-        </p>
-      )}
-    />
-  );
+function SessionCard({ id }: { id: number }) {
+  const card = useGetCard(id, { query: { queryKey: getGetCardQueryKey(id), retry: 1 } });
+  if (card.isError) return <p className="text-sm text-muted-foreground" data-testid="status-card-error">Your reading map could not be drawn. <button onClick={() => card.refetch()} className="underline underline-offset-4">Try again</button></p>;
+  if (!card.data) return <div className="skeleton mx-auto aspect-[4/5] w-full max-w-sm" />;
+  return <ReadingCard card={card.data} />;
 }
 
-function Results({ analysis, transcript, data, onCard }: { analysis: SessionAnalysis; transcript: TranscriptTurn[]; data: SessionDetail; onCard: (d: SessionDetail) => void }) {
+function Results({ analysis, transcript, id }: { analysis: SessionAnalysis; transcript: TranscriptTurn[]; id: number }) {
   const [open, setOpen] = useState(false);
   const anchors = useMemo(() => new Set(analysis.concepts_locked_in.map((c) => slug(c.name))), [analysis]);
   return (
     <div className="mt-10 space-y-12" data-testid="section-results">
-      <section className="rise">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground">Takeaway</p>
-        <p className="font-display mt-3 text-2xl leading-snug" data-testid="text-takeaway">{analysis.takeaway}</p>
+      <section>
+        <SessionCard id={id} />
       </section>
 
-      <section className="rise" style={{ animationDelay: "60ms" }}>
-        <p className="mb-4 text-[11px] uppercase tracking-[0.25em] text-muted-foreground">Your card</p>
-        <SessionCard data={data} onCard={onCard} />
+      <section>
+        <h2 className="font-display text-xl">In your words</h2>
+        <p className="mt-3 font-serif text-xl leading-relaxed" data-testid="text-takeaway">{analysis.takeaway}</p>
       </section>
 
       <section className="rise" style={{ animationDelay: "100ms" }}>
@@ -355,7 +320,7 @@ function Results({ analysis, transcript, data, onCard }: { analysis: SessionAnal
       )}
 
       <section className="rise rounded-2xl bg-primary px-6 py-6 text-primary-foreground" style={{ animationDelay: "260ms" }}>
-        <p className="text-[11px] uppercase tracking-[0.25em] opacity-70">Carry this question</p>
+        <p className="text-xs opacity-70">Carry this question</p>
         <p className="font-display mt-2 text-xl leading-snug" data-testid="text-challenge">{analysis.challenge_question}</p>
       </section>
 
@@ -370,7 +335,7 @@ function Results({ analysis, transcript, data, onCard }: { analysis: SessionAnal
             {transcript.length === 0 && <li className="text-sm text-muted-foreground">No transcript was recorded.</li>}
             {transcript.map((t, i) => (
               <li key={i} className={t.role === "user" ? "pl-6" : "pr-6"}>
-                <p className={`font-mono text-[10px] uppercase tracking-[0.2em] ${t.role === "user" ? "text-primary" : "text-muted-foreground"}`}>{t.role === "user" ? "You" : "Medha"}</p>
+                <p className={`font-mono text-xs ${t.role === "user" ? "text-primary" : "text-muted-foreground"}`}>{t.role === "user" ? "You" : "Medha"}</p>
                 <p className={`mt-1 text-[15px] leading-relaxed ${t.role === "user" ? "font-serif text-foreground" : "text-foreground/75"}`}>{t.message}</p>
               </li>
             ))}

@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { VoiceRoom } from "@/components/voice-room";
 import { ReadingCard } from "@/components/reading-card";
-import { cardImageUrl } from "@/lib/card-image";
 
 /** Recall the previous reading aloud, then see what was said last time. */
 export default function RecallPage() {
@@ -42,19 +41,16 @@ export default function RecallPage() {
   return (
     <Shell right={back}>
       <header className="rise mt-10">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">{revealed ? "Last time" : "Before you move on"}</p>
+        <p className="text-xs text-primary">{revealed ? "Last time" : "Before you move on"}</p>
         <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-recall-chapter">{data.chapterTitle}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {revealed ? "Here is what you said then. Notice what came back and what did not." : "This is the picture drawn from what you said last time. What was it about?"}
+          {revealed ? "Here is what you said then. Notice what came back and what did not." : `This is your route through it: ${data.lockedIn.length} ${data.lockedIn.length === 1 ? "stop" : "stops"}, names hidden. What were they?`}
         </p>
       </header>
 
       {!revealed ? (
         <div className="fade-in">
-          {data.hasImage && (
-            <img src={cardImageUrl(data.sessionId)} alt="Illustration from your last reading of this book"
-              className="rise mx-auto mt-8 aspect-square w-full max-w-xs rounded-3xl border border-border object-cover shadow-2xl shadow-black/40" data-testid="img-recall-cue" />
-          )}
+          <div className="mt-8"><ReadingCard card={data} blind /></div>
           <ConversationProvider>
             <VoiceRoom key={id} mode="recall" sessionId={id} chapterTitle={data.chapterTitle}
               autoStart={false} onAutoStartConsumed={() => undefined} onFinished={() => setRevealed(true)} />

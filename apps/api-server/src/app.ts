@@ -32,6 +32,7 @@ app.use(cors());
 // Photo bytes are transient vision inputs, never persisted files. Give only
 // this bounded OCR endpoint the larger body budget, not the rest of the API.
 app.use("/api/captures/:id/extract", express.json({ limit: "18mb" }));
+app.use("/api/books/:id/cover", express.json({ limit: "4mb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -64,7 +65,7 @@ if (existsSync(path.join(webDir, "index.html"))) {
       const origin = `${req.protocol}://${req.get("host")}`;
       const title = escape(`${card.chapterTitle} · ${card.bookTitle} — Medha`);
       const description = escape(card.takeaway);
-      const image = card.hasImage ? `<meta property="og:image" content="${origin}/api/sessions/${card.sessionId}/card/image" />` : "";
+      const image = card.hasCover ? `<meta property="og:image" content="${origin}/api/books/${card.bookId}/cover" />` : "";
       res.type("html").send(indexHtml
         .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
         .replace(/<meta (name|property)="(description|og:title|og:description|twitter:title|twitter:description)"[^>]*>\s*/g, "")

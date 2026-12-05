@@ -20,6 +20,9 @@ export const CreatePersonalBookBody = zod.object({
 })
 
 export const CreatePersonalBookResponse = zod.object({
+  "readingCount": zod.int(),
+  "lockedCount": zod.int(),
+  "hasCover": zod.boolean(),
   "id": zod.int(),
   "title": zod.string(),
   "author": zod.string(),
@@ -34,6 +37,9 @@ export const CreatePersonalBookResponse = zod.object({
 
 
 export const ListBooksResponseItem = zod.object({
+  "readingCount": zod.int(),
+  "lockedCount": zod.int(),
+  "hasCover": zod.boolean(),
   "id": zod.int(),
   "title": zod.string(),
   "author": zod.string(),
@@ -288,6 +294,9 @@ export const GetBookParams = zod.object({
 
 export const GetBookResponse = zod.object({
   "book": zod.object({
+  "readingCount": zod.int(),
+  "lockedCount": zod.int(),
+  "hasCover": zod.boolean(),
   "id": zod.int(),
   "title": zod.string(),
   "author": zod.string(),
@@ -308,6 +317,8 @@ export const GetBookResponse = zod.object({
   "completed": zod.boolean()
 })),
   "sessions": zod.array(zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -346,6 +357,8 @@ export const StartReadingBody = zod.object({
 })
 
 export const StartReadingResponse = zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -397,6 +410,8 @@ export const BeginUploadedReadingResponse = zod.object({
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
   "session": zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -466,6 +481,8 @@ export const PreparePrimerResponse = zod.object({
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
   "session": zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -513,6 +530,8 @@ export const FinishReadingParams = zod.object({
 })
 
 export const FinishReadingResponse = zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -564,6 +583,8 @@ export const GetSessionResponse = zod.object({
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
   "session": zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -666,6 +687,8 @@ export const AttachConversationResponse = zod.object({
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
   "session": zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -735,6 +758,8 @@ export const AnalyzeSessionResponse = zod.object({
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
   "session": zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -804,6 +829,8 @@ export const GenerateCardResponse = zod.object({
   "primerStatus": zod.enum(['idle', 'processing', 'complete', 'failed']),
   "primerError": zod.string().nullable(),
   "session": zod.object({
+  "lockedCount": zod.int(),
+  "missedCount": zod.int(),
   "id": zod.int(),
   "bookId": zod.int(),
   "chapterId": zod.int(),
@@ -844,6 +871,10 @@ export const GetCardParams = zod.object({
 })
 
 export const GetCardResponse = zod.object({
+  "missedCount": zod.int(),
+  "wordCount": zod.int(),
+  "durationSeconds": zod.int(),
+  "hasCover": zod.boolean(),
   "sessionId": zod.int(),
   "bookId": zod.int(),
   "bookTitle": zod.string(),
@@ -867,6 +898,10 @@ export const GetBookRecallParams = zod.object({
 export const GetBookRecallResponse = zod.object({
   "due": zod.boolean(),
   "card": zod.union([zod.object({
+  "missedCount": zod.int(),
+  "wordCount": zod.int(),
+  "durationSeconds": zod.int(),
+  "hasCover": zod.boolean(),
   "sessionId": zod.int(),
   "bookId": zod.int(),
   "bookTitle": zod.string(),
@@ -914,6 +949,10 @@ export const FinishRecallParams = zod.object({
 export const FinishRecallResponse = zod.object({
   "due": zod.boolean(),
   "card": zod.union([zod.object({
+  "missedCount": zod.int(),
+  "wordCount": zod.int(),
+  "durationSeconds": zod.int(),
+  "hasCover": zod.boolean(),
   "sessionId": zod.int(),
   "bookId": zod.int(),
   "bookTitle": zod.string(),
@@ -948,6 +987,38 @@ export const StartContextTalkResponse = zod.object({
   "chapter_text": zod.string(),
   "missed_concepts": zod.string()
 })
+})
+
+
+
+
+
+export const SetBookCoverParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const setBookCoverBodyDataUrlMax = 2800000;
+
+
+
+export const SetBookCoverBody = zod.object({
+  "dataUrl": zod.string().max(setBookCoverBodyDataUrlMax)
+})
+
+export const SetBookCoverResponse = zod.object({
+  "readingCount": zod.int(),
+  "lockedCount": zod.int(),
+  "hasCover": zod.boolean(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "author": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "gutenbergId": zod.int().nullable(),
+  "source": zod.enum(['example', 'personal']),
+  "chapterCount": zod.int(),
+  "completedChapters": zod.int(),
+  "totalSeconds": zod.int()
 })
 
 

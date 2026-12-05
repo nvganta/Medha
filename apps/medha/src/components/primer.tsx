@@ -55,7 +55,7 @@ export function PrimerBody({ data, onRetry, pending, requestError, lead = false 
   }
   return (
     <div className="fade-in space-y-3" data-testid="status-primer-loading">
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">Writing your background</p>
+      <p className="font-mono text-xs text-primary">Writing your background</p>
       <div className="skeleton h-4 w-full" /><div className="skeleton h-4 w-11/12" /><div className="skeleton h-4 w-4/5" />
       <div className="skeleton mt-6 h-16 w-full" /><div className="skeleton h-16 w-full" />
       <p className="pt-2 text-sm text-muted-foreground">Usually under a minute. You can stay here; it appears on its own.</p>
@@ -93,7 +93,7 @@ function PrimerText({ primer, sessionId, chapterTitle, lead }: { primer: Reading
       ))}
 
       <section className="rise" style={{ animationDelay: "100ms" }}>
-        <p className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground">Background</p>
+        <p className="text-xs text-muted-foreground">Background</p>
         <p className="mt-3 whitespace-pre-wrap font-serif text-[17px] leading-relaxed text-foreground/90" data-testid="text-primer-background">{primer.background}</p>
       </section>
       {primer.terms.length > 0 && (
@@ -110,7 +110,7 @@ function PrimerText({ primer, sessionId, chapterTitle, lead }: { primer: Reading
         </section>
       )}
       <section className="rise rounded-2xl border border-primary/30 bg-primary/5 px-5 py-5" style={{ animationDelay: "180ms" }}>
-        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">Watch for this</p>
+        <p className="text-xs text-primary">Watch for this</p>
         <p className="font-display mt-2 text-lg leading-snug" data-testid="text-primer-lens">{primer.reading_lens}</p>
       </section>
     </article>
@@ -177,7 +177,7 @@ function VoiceNote({ sessionId, autoLoad, silenced }: { sessionId: number; autoL
             : playing ? <Pause className="h-6 w-6 fill-current" /> : <Play className="ml-1 h-6 w-6 fill-current" />}
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] uppercase tracking-[0.25em] opacity-70">Voice note</p>
+          <p className="text-xs opacity-70">Voice note</p>
           <p className="font-display text-xl leading-snug">{playing ? "Setting the scene" : "Hear it before you read"}</p>
           <p className="mt-0.5 text-xs opacity-80" role="status" aria-live="polite" data-testid="status-voice-note">
             {error ? "Unavailable right now" : preparing ? "Preparing your voice note..." : url ? (length ? `${clock(time)} / ${clock(length)}` : "Ready") : "About a minute"}

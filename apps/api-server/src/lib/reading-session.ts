@@ -8,7 +8,7 @@ export async function loadReadingSession(id: number) {
     primerError: "Context preparation was interrupted. Your pages are saved; please retry.",
   }).where(and(eq(readingSessionsTable.id, id), eq(readingSessionsTable.primerStatus, "processing"),
     sql`${readingSessionsTable.primerProcessingAt} < now() - interval '2 minutes'`));
-  const [row] = await db.select({ session: readingSessionsTable, chapter: chaptersTable, book: booksTable })
+  const [row] = await db.select({ session: readingSessionsTable, chapter: chaptersTable, book: { id: booksTable.id, title: booksTable.title, author: booksTable.author, source: booksTable.source } })
     .from(readingSessionsTable)
     .innerJoin(chaptersTable, eq(chaptersTable.id, readingSessionsTable.chapterId))
     .innerJoin(booksTable, eq(booksTable.id, readingSessionsTable.bookId))
@@ -21,6 +21,8 @@ export function sessionDetail(row: NonNullable<Awaited<ReturnType<typeof loadRea
   return GetSessionResponse.parse({
     session: {
       ...session, chapterTitle: chapter.title,
+      lockedCount: (session.analysis as { concepts_locked_in?: unknown[] } | null)?.concepts_locked_in?.length ?? 0,
+      missedCount: (session.analysis as { concepts_missed?: unknown[] } | null)?.concepts_missed?.length ?? 0,
       startedAt: session.startedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null,
     },
     bookTitle: book.title,

@@ -72,7 +72,7 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
   return (
     <div>
       <header className="rise mt-10">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">{capture.bookTitle}</p>
+        <p className="text-xs text-primary">{capture.bookTitle}</p>
         <h1 className="font-display mt-2 text-3xl leading-tight">What are you about to read?</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
           Photograph every page for this sitting. Medha takes them together as one reading and gives you the background before you start.
@@ -92,7 +92,7 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
       </section>
 
       <label className="rise mt-8 block" style={{ animationDelay: "100ms" }}>
-        <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Name it <span className="normal-case tracking-normal">(optional)</span></span>
+        <span className="text-xs text-muted-foreground">Name it <span className="">(optional)</span></span>
         <input value={title} disabled={busy} maxLength={200} onChange={(e) => setTitle(e.target.value)} data-testid="input-capture-title"
           placeholder="e.g. Chapter 3" className="mt-1.5 w-full rounded-xl border border-border bg-background/60 px-4 py-3 outline-none focus:border-primary/60" />
       </label>

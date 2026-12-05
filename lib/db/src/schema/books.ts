@@ -15,6 +15,8 @@ export const booksTable = pgTable("books", {
   category: text("category").notNull(),
   gutenbergId: integer("gutenberg_id"),
   source: text("source").notNull().default("example"),
+  cover: text("cover"), // base64 photo of the reader's own copy
+  coverMime: text("cover_mime"),
 });
 
 export const chaptersTable = pgTable("chapters", {

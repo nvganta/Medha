@@ -121,7 +121,7 @@ export default function Reader() {
         {isError && <ErrorPanel message="This chapter could not be loaded." onRetry={() => refetch()} />}
         {chapter && (
           <article className="rise">
-            <p className="mt-14 text-[11px] uppercase tracking-[0.25em] text-primary">{chapter.author} · Chapter {chapter.number}</p>
+            <p className="mt-14 text-xs text-primary">{chapter.author} · Chapter {chapter.number}</p>
             <h1 className="font-display mt-3 text-3xl leading-tight sm:text-4xl" data-testid="text-chapter-title">{chapter.title}</h1>
             <div className="my-8 h-px w-12 bg-primary/60" />
             {session && <BeforeYouRead sessionId={session.id} />}
@@ -129,7 +129,7 @@ export default function Reader() {
               {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
             </div>
             <div className="mt-16 flex flex-col items-center border-t border-border pt-10 text-center">
-              <p className="font-display text-lg italic text-muted-foreground">End of chapter.</p>
+              <p className="font-display text-lg text-muted-foreground">End of chapter.</p>
               <button onClick={done} disabled={!session || finish.isPending} data-testid="button-done-reading"
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 font-medium text-primary-foreground transition hover:brightness-105 active:scale-95 disabled:opacity-50">
                 <Check className="h-4 w-4" /> {finish.isPending ? "Saving" : "Done reading"}
@@ -163,7 +163,7 @@ function BeforeYouRead({ sessionId }: { sessionId: number }) {
     <section className="mb-10 rounded-2xl border border-border bg-card/50" data-testid="section-before-you-read">
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="button-toggle-context"
         className="flex min-h-12 w-full items-center justify-between px-5 py-3 text-left">
-        <span><span className="block text-[11px] uppercase tracking-[0.25em] text-primary">Before you read</span>
+        <span><span className="block text-xs text-primary">Before you read</span>
           <span className="font-display text-lg">What helps this chapter land</span></span>
         <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>

@@ -7,6 +7,10 @@
  */
 
 export interface ShareCard {
+  missedCount: number;
+  wordCount: number;
+  durationSeconds: number;
+  hasCover: boolean;
   sessionId: number;
   bookId: number;
   bookTitle: string;

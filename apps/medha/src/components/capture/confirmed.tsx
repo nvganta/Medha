@@ -7,7 +7,7 @@ export function ConfirmedCapture({ capture }: { capture: PageCapture }) {
   return (
     <div data-testid="section-confirmed">
       <header className="rise mt-10">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">{capture.bookTitle}</p>
+        <p className="text-xs text-primary">{capture.bookTitle}</p>
         <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-capture-title">{capture.title || "Untitled reading"}</h1>
         <p className="mt-2 font-mono text-xs text-muted-foreground" data-testid="status-capture">
           One reading · {capture.pages.length} {capture.pages.length === 1 ? "photo" : "photos"} · {formatSessionDate(capture.updatedAt)}

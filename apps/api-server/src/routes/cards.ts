@@ -83,7 +83,8 @@ export async function loadShareCard(id: number) {
   if (!row) return null;
   const analysis = GetSessionResponse.shape.analysis.parse(row.session.analysis);
   if (!analysis) return null;
-  const [book] = await db.select({ author: booksTable.author }).from(booksTable).where(eq(booksTable.id, row.session.bookId));
+  const [book] = await db.select({ author: booksTable.author, hasCover: sql<boolean>`${booksTable.cover} is not null` })
+    .from(booksTable).where(eq(booksTable.id, row.session.bookId));
   // Deliberately excludes the transcript and missed concepts: a card shows what was understood.
   return GetCardResponse.parse({
     sessionId: row.session.id, bookId: row.session.bookId, bookTitle: row.book.title, author: book?.author ?? "",
@@ -91,6 +92,8 @@ export async function loadShareCard(id: number) {
     takeaway: analysis.takeaway, challengeQuestion: analysis.challenge_question,
     lockedIn: analysis.concepts_locked_in.map((concept) => concept.name),
     hasImage: row.session.cardStatus === "complete",
+    missedCount: analysis.concepts_missed.length, wordCount: row.chapter.wordCount,
+    durationSeconds: row.session.durationSeconds, hasCover: book?.hasCover ?? false,
   });
 }
 

@@ -22,10 +22,10 @@ export function CaptureList({ captures, testid, showBook = true }: { captures: P
         <li key={c.id} className="rise" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
           <Link href={c.status === "confirmed" && c.sessionId ? `/sessions/${c.sessionId}` : `/captures/${c.id}`} data-testid={`link-capture-${c.id}`}
             className="group flex items-center gap-4 rounded-xl border border-border bg-card/50 px-4 py-3 transition hover:border-primary/40 hover:bg-card">
-            <span className="flex h-10 w-8 shrink-0 items-end justify-center rounded-sm border border-primary/30 bg-primary/5 pb-1 font-mono text-[10px] text-primary">{c.pages.length}</span>
+            <span className="flex h-10 w-8 shrink-0 items-end justify-center rounded-sm border border-primary/30 bg-primary/5 pb-1 font-mono text-xs text-primary">{c.pages.length}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px]">{c.title || "Untitled reading"}</span>
-              <span className="block truncate font-mono text-[11px] text-muted-foreground">
+              <span className="block truncate font-mono text-xs text-muted-foreground">
                 {showBook ? `${c.bookTitle} · ` : ""}{formatSessionDate(c.updatedAt)}
               </span>
             </span>

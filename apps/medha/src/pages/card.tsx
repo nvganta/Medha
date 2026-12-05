@@ -18,7 +18,7 @@ export default function CardPage() {
   return (
     <Shell>
       <header className="rise mt-8 text-center">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">{data.bookTitle}{data.author ? ` · ${data.author}` : ""}</p>
+        <p className="text-xs text-primary">{data.bookTitle}{data.author ? ` · ${data.author}` : ""}</p>
         <h1 className="font-display mt-2 text-2xl leading-tight" data-testid="text-card-chapter">{data.chapterTitle}</h1>
         <p className="mt-2 text-sm text-muted-foreground">Read, then explained back out loud. This is what stuck.</p>
       </header>
@@ -36,7 +36,7 @@ export default function CardPage() {
       )}
 
       <section className="rise mt-10 rounded-2xl bg-primary px-6 py-6 text-primary-foreground">
-        <p className="text-[11px] uppercase tracking-[0.25em] opacity-70">A question for you</p>
+        <p className="text-xs opacity-70">A question for you</p>
         <p className="font-display mt-2 text-xl leading-snug" data-testid="text-card-challenge">{data.challengeQuestion}</p>
       </section>
 

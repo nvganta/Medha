@@ -207,7 +207,7 @@ export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsu
         </div>
       </div>
 
-      <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.25em] text-primary" data-testid="status-voice">
+      <p className="mt-6 font-mono text-xs text-primary" data-testid="status-voice">
         {phase === "ready" && "Ready when you are"}
         {phase === "asking" && "Asking for the microphone"}
         {phase === "connecting" && "Opening the room"}
@@ -240,7 +240,7 @@ export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsu
           {phase === "asking" || phase === "connecting" ? "Connecting" : phase === "ready" ? copy.start : "Try again"}
         </button>
       )}
-      <p className="mt-8 max-w-xs text-[11px] leading-relaxed text-muted-foreground/80" data-testid="text-voice-disclosure">
+      <p className="mt-8 max-w-xs text-xs leading-relaxed text-muted-foreground/80" data-testid="text-voice-disclosure">
         {copy.note}
       </p>
     </section>

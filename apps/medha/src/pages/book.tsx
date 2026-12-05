@@ -1,8 +1,11 @@
 import { useEffect } from "react";
 import { Link, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { useGetBook, getGetBookQueryKey, useListCaptures, useGetBookRecall, getGetBookRecallQueryKey, useFinishRecall } from "@workspace/api-client-react";
-import { ArrowLeft, BookOpen, Camera, Check, Clock, Mic, Sparkle } from "lucide-react";
+import { useGetBook, getGetBookQueryKey, useListCaptures, useGetBookRecall, getGetBookRecallQueryKey, useFinishRecall, useSetBookCover, getListBooksQueryKey } from "@workspace/api-client-react";
+import { useRef, useState } from "react";
+import { ArrowLeft, BookOpen, Camera, Clock, ImagePlus, Mic, Sparkle } from "lucide-react";
+import { RouteMap, type Stop } from "@/components/route-map";
+import { ACCEPT_ATTR, PhotoError, preparePhoto } from "@/lib/photos";
 import { CaptureList } from "@/components/capture/draft-list";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { BookCover } from "@/components/book-cover";
@@ -18,6 +21,23 @@ export default function BookPage() {
   const qc = useQueryClient();
   const recall = useGetBookRecall(id, { query: { enabled: Number.isFinite(id), queryKey: getGetBookRecallQueryKey(id) } });
   const skipRecall = useFinishRecall();
+  const setCover = useSetBookCover();
+  const coverInput = useRef<HTMLInputElement>(null);
+  const [coverNote, setCoverNote] = useState<string | null>(null);
+  const [coverVersion, setCoverVersion] = useState(0);
+  const pickCover = async (file: File | undefined) => {
+    if (!file) return;
+    setCoverNote("Adding your cover...");
+    try {
+      const photo = await preparePhoto(file);
+      await setCover.mutateAsync({ id, data: { dataUrl: photo.dataUrl } });
+      setCoverVersion(Date.now()); setCoverNote(null);
+      qc.invalidateQueries({ queryKey: getGetBookQueryKey(id) });
+      qc.invalidateQueries({ queryKey: getListBooksQueryKey() });
+    } catch (e) {
+      setCoverNote(e instanceof PhotoError ? e.message : "That cover could not be saved. Try another photo.");
+    }
+  };
   useEffect(() => { document.title = data ? `${data.book.title} · Medha` : "Book · Medha"; }, [data]);
 
   const back = (
@@ -41,27 +61,47 @@ export default function BookPage() {
   const bookCaptures = (captures.data ?? []).filter((c) => c.bookId === book.id)
     .sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
   const sorted = [...sessions].sort((a, b) => +new Date(b.startedAt) - +new Date(a.startedAt));
+  const lockedByChapter = new Map<number, number>();
+  for (const s of sessions) lockedByChapter.set(s.chapterId, Math.max(lockedByChapter.get(s.chapterId) ?? 0, s.lockedCount));
+  const stops: Stop[] = isPersonal
+    ? [...sessions].sort((a, b) => +new Date(a.startedAt) - +new Date(b.startedAt)).map((s) => ({
+        key: `s${s.id}`, label: s.chapterTitle, done: s.status === "read", href: `/sessions/${s.id}`,
+        note: s.explanationStatus === "complete" ? `${s.lockedCount} locked in${s.missedCount ? `, ${s.missedCount} to get` : ""}` : s.status === "read" ? "Read, not explained yet" : "Not read yet",
+      }))
+    : chapters.map((c) => ({
+        key: c.id, label: c.title, done: c.completed, href: `/read/${c.id}`,
+        note: c.completed ? (lockedByChapter.get(c.id) ? `${lockedByChapter.get(c.id)} locked in` : "Read") : `${readingMinutes(c.wordCount)} min`,
+      }));
 
   return (
     <Shell right={back}>
-      <section className="rise mt-8 flex gap-6">
-        <BookCover id={book.id} title={book.title} author={book.author} className="h-48 w-32 shrink-0 rounded-md shadow-[0_20px_40px_-14px_rgba(0,0,0,.8)]" />
+      <section className="mt-8 flex gap-5">
+        <div className="w-32 shrink-0">
+          <BookCover id={book.id} title={book.title} author={book.author} hasCover={book.hasCover} version={coverVersion}
+            className="aspect-[2/3] w-full rounded-md shadow-[0_18px_34px_-18px_rgba(23,35,29,.6)]" />
+          <button onClick={() => coverInput.current?.click()} disabled={setCover.isPending} data-testid="button-set-cover"
+            className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full text-xs text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline">
+            <ImagePlus className="h-3.5 w-3.5" /> {book.hasCover ? "Change cover" : "Add your cover"}
+          </button>
+          <input ref={coverInput} type="file" accept={ACCEPT_ATTR} className="hidden" data-testid="input-cover"
+            onChange={(e) => { void pickCover(e.target.files?.[0]); e.target.value = ""; }} />
+        </div>
         <div className="min-w-0 pt-1">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-primary">{book.category}</p>
-          <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-book-title">{book.title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{book.author}</p>
-          <dl className="mt-5 flex gap-6 font-mono text-xs">
-            {isPersonal ? <div><dt className="text-muted-foreground">Readings</dt><dd className="mt-0.5 text-base text-foreground" data-testid="text-capture-count">{bookCaptures.length}</dd></div> : <>
-            <div><dt className="text-muted-foreground">Chapters</dt><dd className="mt-0.5 text-base text-foreground" data-testid="text-completed">{book.completedChapters}<span className="text-muted-foreground">/{book.chapterCount}</span></dd></div>
-            <div><dt className="text-muted-foreground">Time read</dt><dd className="mt-0.5 text-base text-foreground" data-testid="text-total-time">{book.totalSeconds > 0 ? formatDuration(book.totalSeconds) : "—"}</dd></div></>}
+          <h1 className="font-display text-3xl" data-testid="text-book-title">{book.title}</h1>
+          <p className="mt-1.5 text-[15px] text-muted-foreground">{book.author || "Author not noted"}</p>
+          <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+            <div><dd className="font-display text-2xl tabular-nums" data-testid="text-completed">{isPersonal ? book.readingCount : <>{book.completedChapters}<span className="text-muted-foreground">/{book.chapterCount}</span></>}</dd><dt className="text-xs text-muted-foreground">{isPersonal ? "readings" : "chapters"}</dt></div>
+            <div><dd className="font-display text-2xl tabular-nums">{book.lockedCount}</dd><dt className="text-xs text-muted-foreground">locked in</dt></div>
+            {book.totalSeconds >= 60 && <div><dd className="font-display text-2xl tabular-nums" data-testid="text-total-time">{formatDuration(book.totalSeconds)}</dd><dt className="text-xs text-muted-foreground">reading</dt></div>}
           </dl>
         </div>
       </section>
-      <p className="rise mt-6 text-[15px] leading-relaxed text-muted-foreground" style={{ animationDelay: "80ms" }}>{book.description}</p>
+      {coverNote && <p className="mt-2 text-sm text-muted-foreground" role="status" data-testid="status-cover">{coverNote}</p>}
+      {!isPersonal && <p className="mt-6 font-serif text-[16px] leading-relaxed text-muted-foreground">{book.description}</p>}
 
       {due && (
         <section className="rise mt-6 rounded-2xl border border-primary/50 bg-primary/5 px-5 py-5" data-testid="section-recall-due">
-          <p className="text-[11px] uppercase tracking-[0.25em] text-primary">Before you move on</p>
+          <p className="text-xs text-primary">Before you move on</p>
           <p className="font-display mt-2 text-xl leading-snug">What do you remember from {due.chapterTitle}?</p>
           <p className="mt-1 text-sm text-muted-foreground">A minute of recall now is what makes last time stick.</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -83,13 +123,13 @@ export default function BookPage() {
           {!due && <Link href={`/capture?book=${book.id}`} data-testid="button-upload-more"
             className="rise mt-6 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground transition hover:brightness-105 active:scale-[0.98]" style={{ animationDelay: "140ms" }}>
             <span>
-              <span className="block text-[11px] uppercase tracking-[0.2em] opacity-70">Next reading</span>
+              <span className="block text-xs opacity-70">Next reading</span>
               <span className="font-display text-lg">Upload more pages</span>
             </span>
             <Camera className="h-5 w-5" />
           </Link>}
           <section className="mt-12">
-            <h2 className="font-display text-xl">Captured pages</h2>
+            <h2 className="font-display text-2xl">Pages you brought</h2>
             {captures.isLoading && <div className="mt-4 skeleton h-16" />}
             {captures.isError && <p className="mt-4 text-sm text-destructive" data-testid="status-captures-error">Captured pages could not be loaded. <button className="underline" onClick={() => captures.refetch()} data-testid="button-retry-captures">Retry</button></p>}
             {captures.data && bookCaptures.length === 0 && (
@@ -107,34 +147,23 @@ export default function BookPage() {
         <Link href={`/read/${nextChapter.id}`} data-testid="button-continue"
           className="rise mt-6 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground transition hover:brightness-105 active:scale-[0.98]" style={{ animationDelay: "140ms" }}>
           <span>
-            <span className="block text-[11px] uppercase tracking-[0.2em] opacity-70">{book.completedChapters === 0 ? "Begin" : "Continue"}</span>
+            <span className="block text-xs opacity-70">{book.completedChapters === 0 ? "Begin" : "Continue"}</span>
             <span className="font-display text-lg">{nextChapter.title}</span>
           </span>
           <span className="font-mono text-xs opacity-80">~{readingMinutes(nextChapter.wordCount)} min</span>
         </Link>
       )}
 
-      {!isPersonal && <section className="mt-12">
-        <h2 className="font-display text-xl">Chapters</h2>
-        <ol className="mt-4 divide-y divide-border border-y border-border">
-          {chapters.map((c, i) => (
-            <li key={c.id} className="rise" style={{ animationDelay: `${180 + Math.min(i, 12) * 35}ms` }}>
-              <Link href={`/read/${c.id}`} data-testid={`link-chapter-${c.id}`}
-                className="group flex items-center gap-4 py-3.5 transition hover:pl-1">
-                <span className="w-7 font-mono text-xs text-muted-foreground">{String(c.number).padStart(2, "0")}</span>
-                <span className="flex-1 truncate text-[15px] transition group-hover:text-primary">{c.title}</span>
-                <span className="font-mono text-[11px] text-muted-foreground">{readingMinutes(c.wordCount)} min</span>
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${c.completed ? "border-primary bg-primary text-primary-foreground" : "border-border"}`} data-testid={`status-chapter-${c.id}`}>
-                  {c.completed && <Check className="h-3 w-3" strokeWidth={3} />}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>}
+      {stops.length > 0 && (
+        <section className="mt-12">
+          <h2 className="font-display text-2xl">Your route through it</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{isPersonal ? "Each stop is one reading. The line runs as far as you have read and explained." : "Each stop is a chapter. The line runs as far as you have read."}</p>
+          <RouteMap seed={book.id} stops={stops} className="mt-4" />
+        </section>
+      )}
 
       <section className="mt-12">
-        <h2 className="font-display text-xl">Reading sessions</h2>
+        <h2 className="font-display text-2xl">Readings</h2>
         {sorted.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-dashed border-border px-5 py-8 text-center" data-testid="status-no-sessions">
             <Clock className="mx-auto h-5 w-5 text-muted-foreground" />
@@ -146,7 +175,7 @@ export default function BookPage() {
               <li key={s.id} className="flex items-center justify-between rounded-xl bg-card/60 px-4 py-3" data-testid={`row-session-${s.id}`}>
                 <div className="min-w-0">
                   <p className="truncate text-sm">{s.chapterTitle}</p>
-                  <p className="font-mono text-[11px] text-muted-foreground">{formatSessionDate(s.startedAt)}</p>
+                  <p className="font-mono text-xs text-muted-foreground">{formatSessionDate(s.startedAt)}</p>
                 </div>
                 {s.source === "pages" && s.status !== "read" ? (
                   <Link href={`/sessions/${s.id}`} className="flex items-center gap-2 text-xs text-primary" data-testid={`link-session-${s.id}`}>
@@ -166,7 +195,7 @@ export default function BookPage() {
                         ? <><Sparkle className="h-3 w-3" /> Results</>
                         : <><Mic className="h-3 w-3" /> {s.explanationStatus === "idle" ? (s.source === "pages" ? "Explain what you read" : "Explain") : s.explanationStatus === "failed" ? "Resume" : "Saved talk"}</>}
                     </span>
-                    <span className="font-mono text-[11px] text-foreground/70">{s.source === "pages" ? "Uploaded pages" : formatDuration(s.durationSeconds)}</span>
+                    <span className="font-mono text-xs text-foreground/70">{s.source === "pages" ? "Uploaded pages" : formatDuration(s.durationSeconds)}</span>
                   </Link>
                 )}
               </li>
