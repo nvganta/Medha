@@ -80,16 +80,12 @@ function drawGround(ctx: CanvasRenderingContext2D, cover: HTMLImageElement | nul
 }
 
 function drawBrand(ctx: CanvasRenderingContext2D, date: string) {
-  // The mark (an open book under a magnifying glass), then the name.
+  // The mark (a book that speaks: an open book with a speech tail), then the name.
   ctx.save();
-  ctx.translate(PAD, H - 82); ctx.scale(2, 2);
-  ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.strokeStyle = INK; ctx.lineWidth = 1.7;
-  ctx.stroke(new Path2D("M2.5 6.2C5.6 4.7 8.8 4.7 12 6.2c3.2-1.5 6.4-1.5 9.5 0V18c-3.1-1.5-6.3-1.5-9.5 0-3.2-1.5-6.4-1.5-9.5 0Z"));
-  ctx.stroke(new Path2D("M12 6.2V18"));
-  ctx.beginPath(); ctx.arc(15.2, 12.6, 4.3, 0, Math.PI * 2); ctx.fillStyle = PAPER; ctx.fill();
-  ctx.strokeStyle = ROUTE; ctx.lineWidth = 2.2; ctx.stroke();
-  ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(18.4, 15.9); ctx.lineTo(21.8, 19.4); ctx.stroke();
+  ctx.translate(PAD - 6, H - 88); ctx.scale(0.86, 0.86);
+  ctx.fillStyle = PINE; ctx.fill(new Path2D("M8 15C16 11 24 11 32 16c8-5 16-5 24-1v29c-8-4-16-4-24 1-8-5-16-5-24-1Z"));
+  ctx.strokeStyle = PAPER; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.stroke(new Path2D("M32 16v29"));
+  ctx.fillStyle = ROUTE; ctx.fill(new Path2D("M15 42.5 13 56l13-11.5Z"));
   ctx.restore();
   ctx.font = `700 34px ${SANS}`; ctx.fillStyle = INK; ctx.fillText("Medha", PAD + 58, H - 44);
   ctx.font = `500 23px ${SANS}`; ctx.fillStyle = MUTED; ctx.textAlign = "right";

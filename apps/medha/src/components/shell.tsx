@@ -3,14 +3,13 @@ import { Link } from "wouter";
 import { Camera, Home, ListChecks } from "lucide-react";
 import { useActivity, StreakLine, WeekStrip, CurrentBook } from "@/components/activity";
 
-/** Medha's mark: an open book under a magnifying glass. */
+/** Medha's mark: a book that speaks. An open book with a speech tail. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2.5 6.2C5.6 4.7 8.8 4.7 12 6.2c3.2-1.5 6.4-1.5 9.5 0V18c-3.1-1.5-6.3-1.5-9.5 0-3.2-1.5-6.4-1.5-9.5 0Z" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M12 6.2V18" stroke="currentColor" strokeWidth="1.7" />
-      <circle cx="15.2" cy="12.6" r="4.3" fill="hsl(var(--background))" stroke="var(--route)" strokeWidth="2.2" />
-      <path d="M18.4 15.9 21.8 19.4" stroke="var(--route)" strokeWidth="2.6" />
+    <svg viewBox="0 0 64 64" className={className} aria-hidden fill="none">
+      <path d="M8 15C16 11 24 11 32 16c8-5 16-5 24-1v29c-8-4-16-4-24 1-8-5-16-5-24-1Z" fill="hsl(var(--primary))" />
+      <path d="M32 16v29" stroke="hsl(var(--background))" strokeWidth="3" strokeLinecap="round" />
+      <path d="M15 42.5 13 56l13-11.5Z" fill="var(--route)" />
     </svg>
   );
 }
@@ -18,7 +17,7 @@ export function Logo({ className }: { className?: string }) {
 export function Wordmark() {
   return (
     <Link href="/" className="inline-flex items-center gap-2 text-foreground" data-testid="link-home">
-      <Logo className="h-7 w-7" />
+      <Logo className="h-9 w-9" />
       <span className="font-display text-xl">Medha</span>
     </Link>
   );
