@@ -58,8 +58,8 @@ export function RouteTrace({ seed, fraction, className }: { seed: number; fracti
     <svg viewBox={`0 0 ${W} ${H}`} className={className} aria-hidden preserveAspectRatio="xMidYMid slice">
       <path d={toPath(line)} fill="none" stroke="rgba(233,238,242,.6)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 8" />
       <path d={toPath(line.slice(0, reached + 1))} fill="none" stroke="rgba(12,19,27,.5)" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={toPath(line.slice(0, reached + 1))} fill="none" stroke="var(--route)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={end[0]} cy={end[1]} r="7" fill="#E9EEF2" stroke="var(--route)" strokeWidth="3.5" />
+      <path d={toPath(line.slice(0, reached + 1))} fill="none" stroke="var(--route-on-dark)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={end[0]} cy={end[1]} r="7" fill="#E9EEF2" stroke="var(--route-on-dark)" strokeWidth="3.5" />
     </svg>
   );
 }

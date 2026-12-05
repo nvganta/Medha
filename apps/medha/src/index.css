@@ -435,7 +435,8 @@
 /* Theme: cool paper, navy ink, the logo's blue for actions, and one route colour kept for the reading arc. */
 :root, .dark {
   color-scheme: light;
-  --route: #D9265E;
+  --route: #3B7DCC;
+  --route-on-dark: #7FB2EE; /* the same blue, lifted so it reads over a darkened cover */
   --logo-book: #3B7DCC;
   --logo-tail: #7C8794;
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;

@@ -17,7 +17,7 @@ export type BookCardData = {
 };
 
 const W = 1080, H = 1350, PAD = 64;
-export const PAPER = "#E9EEF2", INK = "#16202B", ROUTE = "#D9265E", PINE = "#2F6BB3", CONTOUR = "#BCC8D4", MUTED = "#56616E";
+export const PAPER = "#E9EEF2", INK = "#16202B", ROUTE = "#3B7DCC", PINE = "#2F6BB3", CONTOUR = "#BCC8D4", MUTED = "#56616E";
 const LOGO_BOOK = "#3B7DCC", LOGO_TAIL = "#7C8794";
 const SANS = "'Bricolage Grotesque', system-ui, sans-serif", SERIF = "Literata, Georgia, serif";
 
@@ -133,14 +133,15 @@ function drawBookRoute(
   // Without a known length the route stays open-ended: what is read fills about two thirds.
   const scale = leg.total ?? Math.max(leg.after * 1.5, leg.after + 1);
   const f = (value: number) => Math.max(0, Math.min(1, value / scale));
+  const hot = onPhoto ? "#7FB2EE" : ROUTE, earlier = onPhoto ? "#9DB0C6" : "#A9C6EA";
   const line = buildRoute(seed, W, mapH, 118);
   const cut = (value: number) => (f(value) >= 1 ? line.length - 1 : along(line, f(value)).index);
   const from = cut(leg.before), to = Math.max(cut(leg.after), leg.after > 0 ? 2 : 0);
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   trace(ctx, line); ctx.strokeStyle = onPhoto ? "rgba(12,19,27,0.55)" : PAPER; ctx.lineWidth = 28; ctx.stroke();
   trace(ctx, line); ctx.setLineDash([2, 22]); ctx.strokeStyle = onPhoto ? "rgba(233,238,242,0.8)" : MUTED; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]);
-  if (from > 0) { trace(ctx, line, 0, from); ctx.strokeStyle = onPhoto ? "#F3A9C0" : "#E79AB3"; ctx.lineWidth = 13; ctx.stroke(); }
-  if (to > from) { trace(ctx, line, from, to); ctx.strokeStyle = ROUTE; ctx.lineWidth = 15; ctx.stroke(); }
+  if (from > 0) { trace(ctx, line, 0, from); ctx.strokeStyle = earlier; ctx.lineWidth = 13; ctx.stroke(); }
+  if (to > from) { trace(ctx, line, from, to); ctx.strokeStyle = hot; ctx.lineWidth = 15; ctx.stroke(); }
 
   const pill = (lines: string[], x: number, y: number, right: boolean, strong: boolean) => {
     ctx.font = `${strong ? 600 : 500} ${strong ? 30 : 24}px ${SANS}`;
@@ -165,7 +166,7 @@ function drawBookRoute(
     if (f(mark) <= 0 || Math.abs(f(mark) - f(leg.after)) < 0.02) continue;
     const [x, y] = along(line, f(mark)).point;
     ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fillStyle = PAPER; ctx.fill();
-    ctx.lineWidth = 5; ctx.strokeStyle = onPhoto ? "#F3A9C0" : "#E79AB3"; ctx.stroke();
+    ctx.lineWidth = 5; ctx.strokeStyle = earlier; ctx.stroke();
   }
   const [sx, sy] = line[0], [ex, ey] = line[line.length - 1];
   ctx.beginPath(); ctx.arc(sx, sy, 13, 0, Math.PI * 2); ctx.fillStyle = PAPER; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
@@ -179,7 +180,7 @@ function drawBookRoute(
   if (here && leg.after > 0) {
     const [x, y] = to >= line.length - 1 ? line[line.length - 1] : line[to];
     ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI * 2); ctx.fillStyle = PAPER; ctx.fill();
-    ctx.lineWidth = 9; ctx.strokeStyle = ROUTE; ctx.stroke();
+    ctx.lineWidth = 9; ctx.strokeStyle = hot; ctx.stroke();
     ctx.font = `700 26px ${SANS}`; ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     ctx.fillText(here.badge, x, y + 9);
     const right = x < W / 2;
