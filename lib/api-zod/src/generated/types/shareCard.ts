@@ -5,8 +5,17 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CardProgress } from './cardProgress';
 
 export interface ShareCard {
+  sessionNumber: number;
+  /** @nullable */
+  pageFrom: number | null;
+  /** @nullable */
+  pageTo: number | null;
+  sessionCount: number;
+  daysReading: number;
+  progress: CardProgress;
   missedCount: number;
   wordCount: number;
   durationSeconds: number;

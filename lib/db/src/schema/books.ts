@@ -17,6 +17,7 @@ export const booksTable = pgTable("books", {
   source: text("source").notNull().default("example"),
   cover: text("cover"), // base64 photo of the reader's own copy
   coverMime: text("cover_mime"),
+  totalPages: integer("total_pages"), // length of the reader's edition, for progress
   rating: integer("rating"), // the reader's own 1-5 rating, shown publicly
 });
 
@@ -53,6 +54,9 @@ export const readingSessionsTable = pgTable("reading_sessions", {
   primerError: text("primer_error"),
   primerProcessingAt: timestamp("primer_processing_at", { withTimezone: true }),
   recalledAt: timestamp("recalled_at", { withTimezone: true }),
+  pageFrom: integer("page_from"), // printed page numbers covered by this session, when known
+  pageTo: integer("page_to"),
+  pageCount: integer("page_count").notNull().default(0), // photos brought, the fallback when numbers are unknown
   cardStatus: text("card_status").notNull().default("idle"),
   cardError: text("card_error"),
   cardProcessingAt: timestamp("card_processing_at", { withTimezone: true }),

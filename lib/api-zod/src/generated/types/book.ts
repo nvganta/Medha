@@ -5,9 +5,13 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { BookProgress } from './bookProgress';
 import type { BookSource } from './bookSource';
 
 export interface Book {
+  /** @nullable */
+  totalPages: number | null;
+  progress: BookProgress;
   /**
      * @minimum 1
      * @maximum 5

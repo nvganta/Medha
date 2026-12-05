@@ -5,6 +5,7 @@ import { generateImage } from "@workspace/ai";
 import { GenerateCardParams, GetCardParams, GetCardResponse, GetSessionResponse } from "@workspace/api-zod";
 import { loadReadingSession, sessionDetail } from "../lib/reading-session";
 import { SessionError } from "../lib/elevenlabs";
+import { bookProgress } from "./books";
 
 const router: IRouter = Router();
 let generating = 0;
@@ -85,6 +86,8 @@ export async function loadShareCard(id: number) {
   if (!analysis) return null;
   const [book] = await db.select({ author: booksTable.author, hasCover: sql<boolean>`${booksTable.cover} is not null` })
     .from(booksTable).where(eq(booksTable.id, row.session.bookId));
+  const progress = await bookProgress(row.session.bookId);
+  const at = progress.steps.findIndex((step) => step.id === row.session.id);
   // Deliberately excludes the transcript and missed concepts: a card shows what was understood.
   return GetCardResponse.parse({
     sessionId: row.session.id, bookId: row.session.bookId, bookTitle: row.book.title, author: book?.author ?? "",
@@ -94,6 +97,14 @@ export async function loadShareCard(id: number) {
     hasImage: row.session.cardStatus === "complete",
     missedCount: analysis.concepts_missed.length, wordCount: row.chapter.wordCount,
     durationSeconds: row.session.durationSeconds, hasCover: book?.hasCover ?? false,
+    sessionNumber: row.number, pageFrom: row.session.pageFrom, pageTo: row.session.pageTo,
+    sessionCount: progress.steps.length, daysReading: progress.days,
+    progress: {
+      unit: progress.unit, total: progress.total,
+      before: at > 0 ? progress.steps[at - 1]!.reach : 0,
+      after: at >= 0 ? progress.steps[at]!.reach : (progress.steps.at(-1)?.reach ?? 0),
+      marks: progress.steps.slice(0, Math.max(0, at)).map((step) => step.reach),
+    },
   });
 }
 

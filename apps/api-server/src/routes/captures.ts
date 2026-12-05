@@ -167,7 +167,17 @@ router.post("/captures/:id/confirm", async (req, res) => {
     const [last] = await tx.select({ number: chaptersTable.number }).from(chaptersTable)
       .where(eq(chaptersTable.bookId, capture.bookId)).orderBy(desc(chaptersTable.number)).limit(1);
     const number = (last?.number ?? 0) + 1;
-    const title = input.data.title.trim() || `Reading ${number}`;
+    const title = input.data.title.trim() || `Session ${number}`;
+    // Pages covered: what the reader typed, otherwise the printed numbers read from the photos.
+    // A detected range far wider than the photos brought is a misread, so it is dropped.
+    const seen = pages.flatMap((page) => [page.pageFrom, page.pageTo]).filter((n): n is number => typeof n === "number");
+    let pageFrom = input.data.pageFrom ?? (seen.length ? Math.min(...seen) : null);
+    let pageTo = input.data.pageTo ?? (seen.length ? Math.max(...seen) : null);
+    if (pageFrom && !pageTo) pageTo = pageFrom + pages.length - 1;
+    if (pageTo && !pageFrom) pageFrom = Math.max(1, pageTo - pages.length + 1);
+    if (pageFrom && pageTo && pageTo < pageFrom) [pageFrom, pageTo] = [pageTo, pageFrom];
+    const typed = input.data.pageFrom != null || input.data.pageTo != null;
+    if (!typed && pageFrom && pageTo && pageTo - pageFrom + 1 > pages.length * 2 + 2) { pageFrom = null; pageTo = null; }
     const [chapter] = await tx.insert(chaptersTable).values({
       bookId: capture.bookId, number, title, text: source, wordCount: source.split(/\s+/).length,
     }).returning();
@@ -175,6 +185,7 @@ router.post("/captures/:id/confirm", async (req, res) => {
     const [session] = await tx.insert(readingSessionsTable).values({
       bookId: capture.bookId, chapterId: chapter!.id, startedAt: now,
       status: "prepared", source: "pages", captureId: id, durationSeconds: 0,
+      pageFrom, pageTo, pageCount: pages.length,
     }).returning();
     await tx.update(capturesTable).set({
       pages, title, status: "confirmed", sessionId: session!.id, updatedAt: now,

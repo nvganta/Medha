@@ -13,14 +13,21 @@ export async function loadReadingSession(id: number) {
     .innerJoin(chaptersTable, eq(chaptersTable.id, readingSessionsTable.chapterId))
     .innerJoin(booksTable, eq(booksTable.id, readingSessionsTable.bookId))
     .where(eq(readingSessionsTable.id, id));
-  return row;
+  return row ? { ...row, number: await sessionNumber(row.session.bookId, row.session.id) } : row;
+}
+
+/** A session's place among the sessions of its book: Session 1, Session 2, ... */
+export async function sessionNumber(bookId: number, id: number) {
+  const [count] = await db.select({ n: sql<number>`count(*)::int` }).from(readingSessionsTable)
+    .where(and(eq(readingSessionsTable.bookId, bookId), sql`${readingSessionsTable.id} <= ${id}`));
+  return count?.n ?? 1;
 }
 
 export function sessionDetail(row: NonNullable<Awaited<ReturnType<typeof loadReadingSession>>>) {
   const { session, chapter, book } = row;
   return GetSessionResponse.parse({
     session: {
-      ...session, chapterTitle: chapter.title,
+      ...session, chapterTitle: chapter.title, number: row.number,
       lockedCount: (session.analysis as { concepts_locked_in?: unknown[] } | null)?.concepts_locked_in?.length ?? 0,
       missedCount: (session.analysis as { concepts_missed?: unknown[] } | null)?.concepts_missed?.length ?? 0,
       startedAt: session.startedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null,

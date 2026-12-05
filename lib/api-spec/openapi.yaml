@@ -405,6 +405,25 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Book" }
+  /books/{id}/pages:
+    post:
+      operationId: setBookPages
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookPagesInput" }
+      responses:
+        "200":
+          description: Book with its length in pages saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Book" }
   /healthz:
     get:
       operationId: healthCheck
@@ -426,6 +445,7 @@ components:
       properties:
         title: { type: string, minLength: 1, maxLength: 200 }
         author: { type: string, maxLength: 200 }
+        totalPages: { type: ["integer", "null"], minimum: 1, maximum: 20000 }
     CaptureInput:
       type: object
       required: [bookId]
@@ -439,6 +459,8 @@ components:
         name: { type: string, maxLength: 200 }
         text: { type: string, maxLength: 20000 }
         warning: { type: ["string", "null"] }
+        pageFrom: { type: ["integer", "null"] }
+        pageTo: { type: ["integer", "null"] }
     PageCapture:
       type: object
       required: [id, bookId, bookTitle, title, pages, status, extractionStatus, error, sessionId, readingStatus, createdAt, updatedAt]
@@ -468,6 +490,8 @@ components:
       required: [title, pages]
       properties:
         title: { type: string, maxLength: 200 }
+        pageFrom: { type: ["integer", "null"], minimum: 1, maximum: 20000 }
+        pageTo: { type: ["integer", "null"], minimum: 1, maximum: 20000 }
         pages:
           type: array
           maxItems: 12
@@ -490,8 +514,10 @@ components:
           items: { $ref: "#/components/schemas/PagePhotoInput" }
     Book:
       type: object
-      required: [id, title, author, description, category, gutenbergId, source, chapterCount, completedChapters, totalSeconds, readingCount, lockedCount, hasCover, rating, daysReading]
+      required: [id, title, author, description, category, gutenbergId, source, chapterCount, completedChapters, totalSeconds, readingCount, lockedCount, hasCover, rating, daysReading, totalPages, progress]
       properties:
+        totalPages: { type: ["integer", "null"] }
+        progress: { $ref: "#/components/schemas/BookProgress" }
         rating: { type: ["integer", "null"], minimum: 1, maximum: 5 }
         daysReading: { type: integer }
         readingCount: { type: integer }
@@ -528,8 +554,11 @@ components:
             author: { type: string }
     ReadingSession:
       type: object
-      required: [id, bookId, chapterId, chapterTitle, startedAt, endedAt, durationSeconds, status, explanationStatus, source, captureId, lockedCount, missedCount]
+      required: [id, bookId, chapterId, chapterTitle, startedAt, endedAt, durationSeconds, status, explanationStatus, source, captureId, lockedCount, missedCount, number, pageFrom, pageTo]
       properties:
+        number: { type: integer }
+        pageFrom: { type: ["integer", "null"] }
+        pageTo: { type: ["integer", "null"] }
         lockedCount: { type: integer }
         missedCount: { type: integer }
         id: { type: integer }
@@ -611,8 +640,14 @@ components:
         explanationError: { type: ["string", "null"] }
     ShareCard:
       type: object
-      required: [sessionId, bookId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage, missedCount, wordCount, durationSeconds, hasCover]
+      required: [sessionId, bookId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage, missedCount, wordCount, durationSeconds, hasCover, sessionNumber, pageFrom, pageTo, sessionCount, daysReading, progress]
       properties:
+        sessionNumber: { type: integer }
+        pageFrom: { type: ["integer", "null"] }
+        pageTo: { type: ["integer", "null"] }
+        sessionCount: { type: integer }
+        daysReading: { type: integer }
+        progress: { $ref: "#/components/schemas/CardProgress" }
         missedCount: { type: integer }
         wordCount: { type: integer }
         durationSeconds: { type: integer }
@@ -648,6 +683,29 @@ components:
       required: [rating]
       properties:
         rating: { type: ["integer", "null"], minimum: 1, maximum: 5 }
+    BookProgress:
+      type: object
+      required: [unit, total, reached]
+      properties:
+        unit: { type: string, enum: [pages, chapters] }
+        total: { type: ["integer", "null"] }
+        reached: { type: integer }
+    CardProgress:
+      type: object
+      required: [unit, total, before, after, marks]
+      properties:
+        unit: { type: string, enum: [pages, chapters] }
+        total: { type: ["integer", "null"] }
+        before: { type: integer }
+        after: { type: integer }
+        marks:
+          type: array
+          items: { type: integer }
+    BookPagesInput:
+      type: object
+      required: [totalPages]
+      properties:
+        totalPages: { type: ["integer", "null"], minimum: 1, maximum: 20000 }
     ExplainVariables:
       type: object
       required: [opening_line, mode, book_title, chapter_title, chapter_text, missed_concepts]

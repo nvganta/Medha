@@ -44,7 +44,7 @@ export default function RecallPage() {
         <p className="text-xs text-primary">{revealed ? "Last time" : "Before you move on"}</p>
         <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-recall-chapter">{data.chapterTitle}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {revealed ? "Here is what you said then. Notice what came back and what did not." : `This is your route through it: ${data.lockedIn.length} ${data.lockedIn.length === 1 ? "stop" : "stops"}, names hidden. What were they?`}
+          {revealed ? "Here is what you said then. Notice what came back and what did not." : `This is how far you had got. ${data.lockedIn.length} ${data.lockedIn.length === 1 ? "thing" : "things"} stuck last time. What were they?`}
         </p>
       </header>
 
@@ -67,7 +67,7 @@ export default function RecallPage() {
           <div className="mt-8"><ReadingCard card={data} /></div>
           {data.lockedIn.length > 0 && (
             <section className="mt-8">
-              <h2 className="font-display text-xl">You had locked in</h2>
+              <h2 className="font-display text-xl">What had stuck</h2>
               <ul className="mt-4 space-y-2">
                 {data.lockedIn.map((name, i) => <li key={i} className="rounded-xl border-l-2 border-primary bg-card/60 px-4 py-3 text-[15px]">{name}</li>)}
               </ul>

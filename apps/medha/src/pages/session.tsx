@@ -12,6 +12,7 @@ import { usePrimerRequest, PrimerBody, PrimerDrawer } from "@/components/primer"
 import { Shell, ErrorPanel } from "@/components/shell";
 import { VoiceRoom, readPending, writePending, clearPending, type Pending } from "@/components/voice-room";
 import { formatDuration, formatSessionDate } from "@/lib/format";
+import { sessionName, pageRange } from "@/lib/book-stops";
 
 const POLL_MS = 4000;
 const POLL_LIMIT_MS = 120000;
@@ -237,7 +238,7 @@ export default function SessionPage() {
     <Shell right={back}>
       <header className="rise mt-10">
         <p className="text-xs text-primary">{data.bookTitle}</p>
-        <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-session-chapter">{session.chapterTitle}</h1>
+        <h1 className="font-display mt-2 text-3xl leading-tight" data-testid="text-session-chapter">{isPages ? [sessionName(session), pageRange(session)].filter(Boolean).join(", ") : session.chapterTitle}</h1>
         <p className="mt-2 font-mono text-xs text-muted-foreground" data-testid="text-session-meta">
           {formatSessionDate(session.startedAt)} <span className="text-foreground/30">·</span>{" "}
           {session.source === "pages" ? (
@@ -286,9 +287,9 @@ function Results({ analysis, transcript, id }: { analysis: SessionAnalysis; tran
       </section>
 
       <section className="rise" style={{ animationDelay: "100ms" }}>
-        <h2 className="font-display text-xl">Locked in</h2>
+        <h2 className="font-display text-xl">What stuck</h2>
         {analysis.concepts_locked_in.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">Nothing held firmly this time. The chapter will be there.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Nothing stuck firmly this time. The pages will still be there.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {analysis.concepts_locked_in.map((c, i) => (
@@ -310,7 +311,7 @@ function Results({ analysis, transcript, id }: { analysis: SessionAnalysis; tran
 
       {analysis.concepts_missed.length > 0 && (
         <section className="rise" style={{ animationDelay: "180ms" }}>
-          <h2 className="font-display text-xl">Slipped past</h2>
+          <h2 className="font-display text-xl">Worth another look</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {analysis.concepts_missed.map((m, i) => (
               <li key={i} className="rounded-full border border-dashed border-border px-3.5 py-1.5 text-sm text-muted-foreground" data-testid={`text-missed-${i}`}>{m}</li>

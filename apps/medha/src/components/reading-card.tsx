@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, Download, Link2, Share2 } from "lucide-react";
-import { renderCard, renderBookCard, cardShareUrl, type CardData, type BookCardData } from "@/lib/card-image";
+import { renderCard, renderBookCard, cardShareUrl, sessionLabel, progressStats, type CardData, type BookCardData } from "@/lib/card-image";
 
 type FrameProps = {
   /** Draws the card. Runs again whenever `cacheKey` changes. */
@@ -95,8 +95,8 @@ export function ReadingCard({ card, note, shareText, blind }: { card: CardData; 
   return (
     <ShareFrame testid="reading-card" note={note} hideActions={blind}
       render={() => renderCard(card, { blind })}
-      cacheKey={`${card.sessionId}|${card.hasCover}|${card.takeaway}|${card.lockedIn.join("^")}|${card.missedCount}|${blind ? 1 : 0}`}
-      alt={blind ? `Reading map for ${card.chapterTitle} with ${card.lockedIn.length} stops, labels hidden.` : `Reading map for ${card.bookTitle}, ${card.chapterTitle}. Locked in: ${card.lockedIn.join("; ") || "nothing yet"}. ${card.takeaway}`}
+      cacheKey={`${card.sessionId}|${card.hasCover}|${card.takeaway}|${card.lockedIn.join("^")}|${JSON.stringify(card.progress)}|${card.pageFrom}-${card.pageTo}|${blind ? 1 : 0}`}
+      alt={blind ? `Your progress through ${card.bookTitle} up to ${sessionLabel(card)}, with what stuck hidden.` : `Progress through ${card.bookTitle}: ${sessionLabel(card)}, ${progressStats(card.progress, card.progress.after, card.sessionCount, card.daysReading).map((s) => `${s.value} ${s.label}`).join(", ")}. ${card.takeaway} What stuck: ${card.lockedIn.join("; ") || "nothing yet"}.`}
       fileName={`medha-${card.sessionId}.png`} link={cardShareUrl(card.sessionId)}
       shareText={shareText ?? `“${card.takeaway}” — from ${card.bookTitle}`} />
   );
@@ -104,14 +104,13 @@ export function ReadingCard({ card, note, shareText, blind }: { card: CardData; 
 
 /** The whole book as one card: cover, route so far, days taken and rating. */
 export function BookCard({ book }: { book: BookCardData }) {
-  const done = book.stops.filter((s) => s.done).length;
   return (
     <ShareFrame testid="book-card"
       render={() => renderBookCard(book)}
-      cacheKey={`${book.bookId}|${book.hasCover}|${book.rating}|${book.daysReading}|${book.lockedCount}|${book.stops.map((s) => (s.done ? 1 : 0)).join("")}|${book.title}`}
-      alt={`Reading route for ${book.title}${book.author ? ` by ${book.author}` : ""}: ${done} of ${book.stops.length} ${book.unit} read over ${book.daysReading} ${book.daysReading === 1 ? "day" : "days"}${book.rating ? `, rated ${book.rating} out of 5` : ""}.`}
+      cacheKey={`${book.bookId}|${book.hasCover}|${book.rating}|${book.daysReading}|${JSON.stringify(book.progress)}|${book.title}`}
+      alt={`Progress through ${book.title}${book.author ? ` by ${book.author}` : ""}: ${progressStats(book.progress, book.progress.reached, book.sessionCount, book.daysReading).map((s) => `${s.value} ${s.label}`).join(", ")}${book.rating ? `, rated ${book.rating} out of 5` : ""}.`}
       fileName={`medha-book-${book.bookId}.png`}
       link={`${window.location.origin}${import.meta.env.BASE_URL}books/${book.bookId}/card`}
-      shareText={`My route through ${book.title}${book.rating ? `, ${book.rating}/5` : ""}`} />
+      shareText={`How far I am through ${book.title}${book.rating ? `, ${book.rating}/5` : ""}`} />
   );
 }

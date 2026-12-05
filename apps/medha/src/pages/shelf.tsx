@@ -35,8 +35,8 @@ export default function Shelf() {
 
       {books.data && totals.readings > 0 && (
         <dl className="mt-10 grid grid-cols-3 border-y border-foreground/15 py-4" data-testid="stats-totals">
-          <Total value={String(totals.readings)} label={totals.readings === 1 ? "reading" : "readings"} />
-          <Total value={String(totals.locked)} label="ideas locked in" />
+          <Total value={String(totals.readings)} label={totals.readings === 1 ? "session" : "sessions"} />
+          <Total value={String(totals.locked)} label="ideas that stuck" />
           <Total value={totals.seconds >= 60 ? formatDuration(totals.seconds) : "—"} label="time reading" />
         </dl>
       )}
@@ -85,25 +85,26 @@ function Total({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** A book on the shelf: its cover with the route travelled so far drawn over it. */
+/** A book on the shelf: its cover with the route through it, filled as far as you have read. */
 function BookTile({ b }: { b: Book }) {
-  const stops = b.source === "example" ? b.chapterCount : Math.max(b.readingCount + 1, 3);
-  const done = b.source === "example" ? b.completedChapters : b.readingCount;
+  const { reached, total, unit } = b.progress;
+  const fraction = total ? reached / total : reached > 0 ? 0.6 : 0;
   return (
     <li>
       <Link href={`/books/${b.id}`} data-testid={`card-book-${b.id}`} className="group block">
         <div className="relative aspect-[2/3] overflow-hidden rounded-md shadow-[0_14px_28px_-16px_rgba(23,35,29,.6)] transition group-hover:-translate-y-0.5 group-active:scale-[0.99]">
           <BookCover id={b.id} title={b.title} author={b.author} hasCover={b.hasCover} className="absolute inset-0 h-full w-full" />
-          {done > 0 && <>
+          {reached > 0 && <>
             <div className="absolute inset-0 bg-[rgba(23,35,29,.42)]" />
-            <RouteTrace seed={b.id} stops={stops} done={done} className="absolute inset-0 h-full w-full" />
+            <RouteTrace seed={b.id} fraction={fraction} className="absolute inset-0 h-full w-full" />
           </>}
         </div>
         <h3 className="mt-3 truncate text-[15px] font-semibold leading-tight" data-testid={`text-title-${b.id}`}>{b.title}</h3>
         <p className="truncate text-sm text-muted-foreground">{b.author || "Author not noted"}</p>
         <p className="mt-1 text-xs text-muted-foreground" data-testid={`text-progress-${b.id}`}>
-          {b.readingCount === 0 ? "Not started"
-            : `${b.readingCount} ${b.readingCount === 1 ? "reading" : "readings"}, ${b.lockedCount} locked in`}
+          {reached === 0 ? "Not started"
+            : total ? `${Math.max(1, Math.round((reached / total) * 100))}% read, ${unit === "pages" ? `page ${reached} of ${total}` : `${reached} of ${total} chapters`}`
+            : `${reached} ${reached === 1 ? "page" : "pages"} read`}
         </p>
       </Link>
     </li>

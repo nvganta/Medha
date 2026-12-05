@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useListBooks, useCreatePersonalBook, useCreateCapture, getListBooksQueryKey, getListCapturesQueryKey,
+  useListBooks, useCreatePersonalBook, useCreateCapture, setBookCover, getListBooksQueryKey, getListCapturesQueryKey,
 } from "@workspace/api-client-react";
-import { ArrowLeft, ArrowRight, Check, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ImagePlus, Plus } from "lucide-react";
+import { ACCEPT_ATTR, PhotoError, preparePhoto } from "@/lib/photos";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { CaptureDisclosure } from "@/components/capture/disclosure";
 
@@ -21,6 +22,16 @@ export default function CaptureNew() {
   const [choice, setChoice] = useState<number | "new" | null>(Number.isFinite(pre) && pre > 0 ? pre : null);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
+  const [pages, setPages] = useState("");
+  const [cover, setCover] = useState<string | null>(null);
+  const [coverNote, setCoverNote] = useState<string | null>(null);
+  const coverInput = useRef<HTMLInputElement>(null);
+  const pickCover = async (file: File | undefined) => {
+    if (!file) return;
+    setCoverNote("Preparing the photo...");
+    try { setCover((await preparePhoto(file)).dataUrl); setCoverNote(null); }
+    catch (e) { setCoverNote(e instanceof PhotoError ? e.message : "That photo could not be used. Try another."); }
+  };
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { document.title = "New reading · Medha"; }, []);
@@ -34,8 +45,11 @@ export default function CaptureNew() {
     try {
       let bookId = typeof choice === "number" ? choice : 0;
       if (choice === "new") {
-        const b = await createBook.mutateAsync({ data: { title: title.trim().slice(0, 200), author: author.trim().slice(0, 200) } });
+        const total = Number(pages);
+        const b = await createBook.mutateAsync({ data: { title: title.trim().slice(0, 200), author: author.trim().slice(0, 200), totalPages: pages && total >= 1 ? total : null } });
         bookId = b.id;
+        // The cover is a nicety: a failed upload never blocks the session, and it can be added later on the book page.
+        if (cover) await setBookCover(b.id, { dataUrl: cover }).catch(() => undefined);
         qc.invalidateQueries({ queryKey: getListBooksQueryKey() });
       }
       const c = await createCapture.mutateAsync({ data: { bookId } });
@@ -52,8 +66,7 @@ export default function CaptureNew() {
   return (
     <Shell right={back}>
       <header className="rise mt-10">
-        <p className="text-xs text-primary">Step one</p>
-        <h1 className="font-display mt-2 text-3xl leading-tight">Which book are these pages from?</h1>
+                <h1 className="font-display mt-2 text-3xl leading-tight">Which book are you reading?</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground" data-testid="text-sequence">
           Photograph the pages you are about to read. Medha gives you some background first, then you read them in the book itself. Come back when you have finished and explain what you understood.
         </p>
@@ -86,6 +99,25 @@ export default function CaptureNew() {
                 <input value={author} maxLength={200} onChange={(e) => setAuthor(e.target.value)} data-testid="input-book-author"
                   className="mt-1.5 w-full rounded-xl border border-border bg-background/60 px-4 py-3 outline-none focus:border-primary/60" />
               </label>
+              <label className="block">
+                <span className="text-xs text-muted-foreground">Pages in the book <span>(optional)</span></span>
+                <input value={pages} inputMode="numeric" onChange={(e) => setPages(e.target.value.replace(/\D/g, "").slice(0, 5))} data-testid="input-book-pages" placeholder="e.g. 320"
+                  className="mt-1.5 w-full rounded-xl border border-border bg-background/60 px-4 py-3 tabular-nums outline-none focus:border-primary/60" />
+                <span className="mt-1.5 block text-xs text-muted-foreground">This is how Medha shows how far through the book you are. Leave it empty and Medha looks it up; you can correct it later.</span>
+              </label>
+              <div>
+                <span className="text-xs text-muted-foreground">Cover <span>(optional)</span></span>
+                <div className="mt-1.5 flex items-center gap-3">
+                  {cover && <img src={cover} alt="Your cover photo" className="h-20 w-14 rounded object-cover" data-testid="img-new-cover" />}
+                  <button type="button" onClick={() => coverInput.current?.click()} data-testid="button-new-cover"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm transition hover:border-primary/60">
+                    <ImagePlus className="h-4 w-4" /> {cover ? "Choose another photo" : "Add a photo of the cover"}
+                  </button>
+                  <input ref={coverInput} type="file" accept={ACCEPT_ATTR} className="hidden" data-testid="input-new-cover"
+                    onChange={(e) => { void pickCover(e.target.files?.[0]); e.target.value = ""; }} />
+                </div>
+                {coverNote && <p className="mt-1.5 text-xs text-muted-foreground" role="status">{coverNote}</p>}
+              </div>
             </div>
           )}
         </div>

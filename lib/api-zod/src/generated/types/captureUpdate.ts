@@ -10,6 +10,18 @@ import type { PageTextUpdate } from './pageTextUpdate';
 export interface CaptureUpdate {
   /** @maxLength 200 */
   title: string;
+  /**
+     * @minimum 1
+     * @maximum 20000
+     * @nullable
+     */
+  pageFrom?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 20000
+     * @nullable
+     */
+  pageTo?: number | null;
   /** @maxItems 12 */
   pages: PageTextUpdate[];
 }

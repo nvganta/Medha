@@ -46,22 +46,20 @@ export function RouteMap({ seed, stops, className }: { seed: number; stops: Stop
   );
 }
 
-/** The small route drawn over a cover on the shelf. */
-export function RouteTrace({ seed, stops, done, className }: { seed: number; stops: number; done: number; className?: string }) {
+/** The small route drawn over a cover on the shelf: the whole book, filled as far as the reader has got. */
+export function RouteTrace({ seed, fraction, className }: { seed: number; fraction: number; className?: string }) {
   const W = 200, H = 300;
   const line = buildRoute(seed, W, H, 34, 3);
-  const count = Math.max(1, Math.min(stops, 8));
-  const spots = stopFractions(count).map((f) => along(line, f));
-  const reachedCount = Math.min(done, count);
-  const reached = reachedCount > 0 ? (reachedCount >= count ? line.length - 1 : spots[reachedCount - 1].index) : 0;
+  const f = Math.max(0.04, Math.min(1, fraction));
+  const spot = along(line, f);
+  const reached = f >= 1 ? line.length - 1 : spot.index;
+  const end = f >= 1 ? line[line.length - 1] : spot.point;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={className} aria-hidden preserveAspectRatio="xMidYMid slice">
-      <path d={toPath(line)} fill="none" stroke="rgba(238,240,232,.55)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 8" />
-      {reached > 0 && <>
-        <path d={toPath(line.slice(0, reached + 1))} fill="none" stroke="rgba(14,22,18,.5)" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-        <path d={toPath(line.slice(0, reached + 1))} fill="none" stroke="var(--route)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      </>}
-      {spots.slice(0, reachedCount).map((spot, i) => <circle key={i} cx={spot.point[0]} cy={spot.point[1]} r="6.5" fill="#EEF0E8" stroke="var(--route)" strokeWidth="3" />)}
+      <path d={toPath(line)} fill="none" stroke="rgba(238,240,232,.6)" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 8" />
+      <path d={toPath(line.slice(0, reached + 1))} fill="none" stroke="rgba(14,22,18,.5)" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={toPath(line.slice(0, reached + 1))} fill="none" stroke="var(--route)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={end[0]} cy={end[1]} r="7" fill="#EEF0E8" stroke="var(--route)" strokeWidth="3.5" />
     </svg>
   );
 }

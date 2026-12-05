@@ -80,7 +80,7 @@ router.post("/sessions/:id/context-talk", async (req, res): Promise<void> => {
     ...voice, attemptId,
     userId: `medha:context:${row.session.id}:${attemptId}`,
     dynamicVariables: {
-      opening_line: `You're about to read ${/^Reading \d+$/.test(row.chapter.title) ? "your pages" : row.chapter.title} from ${row.book.title}. Want me to set the scene, or is there something you're wondering about first?`,
+      opening_line: `You're about to read ${/^(Reading|Session) \d+$/.test(row.chapter.title) ? "your pages" : row.chapter.title} from ${row.book.title}. Want me to set the scene, or is there something you're wondering about first?`,
       mode: "context",
       book_title: row.book.title, chapter_title: row.chapter.title, chapter_text: row.chapter.text,
       missed_concepts: "none",

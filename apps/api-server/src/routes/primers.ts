@@ -1,7 +1,7 @@
 import { Router, type IRouter, type ErrorRequestHandler } from "express";
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
-import { db, readingSessionsTable } from "@workspace/db";
-import { PreparePrimerParams, BeginUploadedReadingParams, NarratePrimerParams } from "@workspace/api-zod";
+import { db, readingSessionsTable, chaptersTable } from "@workspace/db";
+import { PreparePrimerParams, BeginUploadedReadingParams, NarratePrimerParams, GetSessionResponse } from "@workspace/api-zod";
 import { loadReadingSession, sessionDetail } from "../lib/reading-session";
 import { generateReadingPrimer } from "../lib/reading-primer";
 import { narrateSavedPrimer } from "../lib/primer-narration";
@@ -10,6 +10,27 @@ import { SessionError } from "../lib/elevenlabs";
 const router: IRouter = Router();
 let generating = 0;
 let daily = { until: 0, calls: 0 };
+
+// What this reader already read and understood in this book, so new context continues from it.
+async function earlierSessions(bookId: number, beforeId: number) {
+  const rows = await db.select({
+    id: readingSessionsTable.id, analysis: readingSessionsTable.analysis,
+    pageFrom: readingSessionsTable.pageFrom, pageTo: readingSessionsTable.pageTo, text: chaptersTable.text,
+  }).from(readingSessionsTable).innerJoin(chaptersTable, eq(chaptersTable.id, readingSessionsTable.chapterId))
+    .where(and(eq(readingSessionsTable.bookId, bookId), lt(readingSessionsTable.id, beforeId), eq(readingSessionsTable.status, "read")))
+    .orderBy(readingSessionsTable.id);
+  if (!rows.length) return null;
+  const sessions = rows.flatMap((row, i) => {
+    const analysis = GetSessionResponse.shape.analysis.safeParse(row.analysis).data;
+    if (!analysis) return [];
+    return [{
+      session: i + 1, pages: row.pageFrom && row.pageTo ? `${row.pageFrom}-${row.pageTo}` : null,
+      their_takeaway: analysis.takeaway, what_stuck: analysis.concepts_locked_in.map((c) => c.name),
+      did_not_get: analysis.concepts_missed,
+    }];
+  }).slice(-6);
+  return { sessions, whereTheyStopped: rows.at(-1)!.text.slice(-1500) };
+}
 
 router.post("/sessions/:id/primer", async (req, res): Promise<void> => {
   const params = PreparePrimerParams.safeParse(req.params);
@@ -37,7 +58,7 @@ router.post("/sessions/:id/primer", async (req, res): Promise<void> => {
   }
   generating++; daily.calls++;
   try {
-    const primer = await generateReadingPrimer(row.book.title, row.chapter.text, row.book.author, row.chapter.title);
+    const primer = await generateReadingPrimer(row.book.title, row.chapter.text, row.book.author, row.chapter.title, await earlierSessions(row.session.bookId, row.session.id));
     await db.update(readingSessionsTable).set({
       primer, primerStatus: "complete", primerError: null, primerProcessingAt: null,
     }).where(and(eq(readingSessionsTable.id, id), eq(readingSessionsTable.primerProcessingAt, lease)));

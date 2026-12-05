@@ -17,6 +17,14 @@ Where your context comes from:
 2. The pages themselves, to see which people, terms and ideas are about to come up, so your context is aimed at THIS
    reading and not the book in general.
 If you do not recognise the book, work from the pages alone and say plainly that you are going on the pages.
+3. earlier_sessions, when present: what this same reader read in this book before today, in order, with what they
+   took from each session in their own words, what stuck, and what they did not get. This reading continues from
+   there. When earlier_sessions is present, both background and spoken_script MUST open by picking up the thread:
+   one or two sentences in the second person that say where they left off and name what they took from it, close to
+   their own words ("Last time you came away with..."), then lead into today's pages. If something they did not get earlier matters for
+   today's pages, explain it briefly now, without making it sound like a correction. Do not re-teach everything.
+   where_they_stopped is the end of the last pages they read, so you know the exact point the story or argument
+   had reached.
 
 What to give them:
 - The setting: the situation this reading drops them into.
@@ -54,7 +62,12 @@ const primerJsonSchema = {
   },
 };
 
-export async function generateReadingPrimer(bookTitle: string, excerpt: string, author = "", chapterTitle = "") {
+export type EarlierSession = { session: number; pages: string | null; their_takeaway: string; what_stuck: string[]; did_not_get: string[] };
+
+export async function generateReadingPrimer(
+  bookTitle: string, excerpt: string, author = "", chapterTitle = "",
+  earlier: { sessions: EarlierSession[]; whereTheyStopped: string } | null = null,
+) {
   const result = await openai.chat.completions.create({
     model: AI_MODEL, max_completion_tokens: 4096,
     response_format: { type: "json_schema", json_schema: {
@@ -62,7 +75,8 @@ export async function generateReadingPrimer(bookTitle: string, excerpt: string, 
     } },
     messages: [
       { role: "system", content: PRIMER_INSTRUCTIONS },
-      { role: "user", content: JSON.stringify({ book_title: bookTitle, author, section_title: /^Reading \d+$/.test(chapterTitle) ? "" : chapterTitle, pages: excerpt }) },
+      { role: "user", content: JSON.stringify({ book_title: bookTitle, author, section_title: /^(Reading|Session) \d+$/.test(chapterTitle) ? "" : chapterTitle, pages: excerpt,
+        ...(earlier?.sessions.length ? { earlier_sessions: earlier.sessions, where_they_stopped: earlier.whereTheyStopped } : {}) }) },
     ],
   }, { timeout: 90_000 });
   const choice = result.choices[0];

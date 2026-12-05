@@ -14,4 +14,8 @@ export interface CapturedPage {
   text: string;
   /** @nullable */
   warning: string | null;
+  /** @nullable */
+  pageFrom?: number | null;
+  /** @nullable */
+  pageTo?: number | null;
 }

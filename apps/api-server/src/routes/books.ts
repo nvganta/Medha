@@ -5,10 +5,12 @@ import {
   ListBooksResponse, GetBookParams, GetBookResponse,
   GetChapterParams, GetChapterResponse, StartReadingBody,
   StartReadingResponse, FinishReadingParams, FinishReadingResponse,
-  CreatePersonalBookBody, CreatePersonalBookResponse, SetBookCoverParams, SetBookCoverBody, RateBookParams, RateBookBody,
+  CreatePersonalBookBody, CreatePersonalBookResponse, SetBookCoverParams, SetBookCoverBody, RateBookParams, RateBookBody, SetBookPagesBody,
 } from "@workspace/api-zod";
 import { validatePagePhoto } from "../lib/extract-pages";
+import { sessionNumber } from "../lib/reading-session";
 import { SessionError } from "../lib/elevenlabs";
+import { progressSteps, daysReading, type ReadRow } from "../lib/progress";
 
 const router: IRouter = Router();
 
@@ -20,32 +22,59 @@ function counts(analysis: unknown) {
   return { lockedCount: a?.concepts_locked_in?.length ?? 0, missedCount: a?.concepts_missed?.length ?? 0 };
 }
 
-// Calendar span from the first reading begun to the last one finished, counting both ends.
-function daysReading(read: Array<{ startedAt: Date; endedAt: Date | null }>) {
-  if (!read.length) return 0;
-  const first = Math.min(...read.map((s) => s.startedAt.getTime()));
-  const last = Math.max(...read.map((s) => (s.endedAt ?? s.startedAt).getTime()));
-  return Math.max(1, Math.ceil((last - first) / 86_400_000));
+const readColumns = {
+  id: readingSessionsTable.id, chapterId: readingSessionsTable.chapterId,
+  pageFrom: readingSessionsTable.pageFrom, pageTo: readingSessionsTable.pageTo, pageCount: readingSessionsTable.pageCount,
+  startedAt: readingSessionsTable.startedAt, endedAt: readingSessionsTable.endedAt,
+};
+
+/** Progress through one book, with the reach after each finished session. */
+export async function bookProgress(bookId: number) {
+  const [[book], chapters, read] = await Promise.all([
+    db.select({ source: booksTable.source, totalPages: booksTable.totalPages }).from(booksTable).where(eq(booksTable.id, bookId)),
+    db.select({ id: chaptersTable.id }).from(chaptersTable).where(eq(chaptersTable.bookId, bookId)),
+    db.select(readColumns).from(readingSessionsTable)
+      .where(and(eq(readingSessionsTable.bookId, bookId), eq(readingSessionsTable.status, "read"))),
+  ]);
+  const rows: ReadRow[] = read;
+  return { ...progressSteps(book?.source ?? "example", book?.totalPages ?? null, chapters.length, rows), days: daysReading(rows) };
+}
+
+// Open Library knows the usual length of most published books. A guess the reader can correct.
+async function lookUpPages(title: string, author: string): Promise<number | null> {
+  try {
+    const query = new URLSearchParams({ title, limit: "1", fields: "number_of_pages_median" });
+    if (author) query.set("author", author);
+    const response = await fetch(`https://openlibrary.org/search.json?${query}`, { signal: AbortSignal.timeout(3500) });
+    if (!response.ok) return null;
+    const pages = ((await response.json()) as { docs?: Array<{ number_of_pages_median?: number }> }).docs?.[0]?.number_of_pages_median;
+    return typeof pages === "number" && pages >= 10 && pages <= 20000 ? Math.round(pages) : null;
+  } catch { return null; }
 }
 
 async function bookshelf() {
   const [books, chapters, sessions] = await Promise.all([
     db.select({ ...bookColumns, hasCover: sql<boolean>`${booksTable.cover} is not null` }).from(booksTable).orderBy(booksTable.id),
     db.select({ id: chaptersTable.id, bookId: chaptersTable.bookId }).from(chaptersTable),
-    db.select({ bookId: readingSessionsTable.bookId, chapterId: readingSessionsTable.chapterId,
-      durationSeconds: readingSessionsTable.durationSeconds, analysis: readingSessionsTable.analysis,
-      startedAt: readingSessionsTable.startedAt, endedAt: readingSessionsTable.endedAt })
+    db.select({ ...readColumns, bookId: readingSessionsTable.bookId,
+      durationSeconds: readingSessionsTable.durationSeconds, analysis: readingSessionsTable.analysis })
       .from(readingSessionsTable).where(eq(readingSessionsTable.status, "read")),
   ]);
-  return books.map((book) => ({
+  return books.map((book) => {
+    const count = chapters.filter((c) => c.bookId === book.id).length;
+    const steps = progressSteps(book.source, book.totalPages, count, sessions.filter((s) => s.bookId === book.id));
+    return {
     ...book,
+    totalPages: steps.unit === "pages" ? steps.total : null,
+    progress: { unit: steps.unit, total: steps.total, reached: steps.steps.at(-1)?.reach ?? 0 },
     chapterCount: chapters.filter((c) => c.bookId === book.id).length,
     completedChapters: new Set(sessions.filter((s) => s.bookId === book.id).map((s) => s.chapterId)).size,
     totalSeconds: sessions.filter((s) => s.bookId === book.id).reduce((total, s) => total + s.durationSeconds, 0),
     readingCount: sessions.filter((s) => s.bookId === book.id).length,
     daysReading: daysReading(sessions.filter((s) => s.bookId === book.id)),
     lockedCount: sessions.filter((s) => s.bookId === book.id).reduce((total, s) => total + counts(s.analysis).lockedCount, 0),
-  }));
+    };
+  });
 }
 
 async function sessionResult(id: number) {
@@ -56,10 +85,10 @@ async function sessionResult(id: number) {
     durationSeconds: readingSessionsTable.durationSeconds, status: readingSessionsTable.status,
     explanationStatus: readingSessionsTable.explanationStatus,
     source: readingSessionsTable.source, captureId: readingSessionsTable.captureId,
-    analysis: readingSessionsTable.analysis,
+    analysis: readingSessionsTable.analysis, pageFrom: readingSessionsTable.pageFrom, pageTo: readingSessionsTable.pageTo,
   }).from(readingSessionsTable).innerJoin(chaptersTable, eq(chaptersTable.id, readingSessionsTable.chapterId))
     .where(eq(readingSessionsTable.id, id));
-  return session ? { ...session, ...counts(session.analysis), startedAt: session.startedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null } : null;
+  return session ? { ...session, ...counts(session.analysis), number: await sessionNumber(session.bookId, session.id), startedAt: session.startedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null } : null;
 }
 
 router.get("/books", async (_req, res): Promise<void> => {
@@ -71,13 +100,15 @@ router.post("/books", async (req, res): Promise<void> => {
   if (!parsed.success || !parsed.data.title.trim()) {
     res.status(400).json({ error: "Enter the title of your book." }); return;
   }
+  const totalPages = parsed.data.totalPages ?? await lookUpPages(parsed.data.title.trim(), parsed.data.author.trim());
   const [book] = await db.insert(booksTable).values({
-    title: parsed.data.title.trim(), author: parsed.data.author.trim(),
+    title: parsed.data.title.trim(), author: parsed.data.author.trim(), totalPages,
     description: "Your pages and the ideas you take from them.",
     category: "Your book", source: "personal", gutenbergId: null,
   }).returning();
   res.status(201).json(CreatePersonalBookResponse.parse({
     ...book, chapterCount: 0, completedChapters: 0, totalSeconds: 0, readingCount: 0, lockedCount: 0, hasCover: false, daysReading: 0,
+    progress: { unit: "pages", total: book!.totalPages, reached: 0 },
   }));
 });
 
@@ -96,7 +127,7 @@ router.get("/books/:id", async (req, res): Promise<void> => {
   const completed = new Set(sessions.filter((s) => s.status === "read").map((s) => s.chapterId));
   res.json(GetBookResponse.parse({
     book, chapters: chapters.map((c) => ({ ...c, completed: completed.has(c.id) })),
-    sessions: sessions.map((s) => ({ ...s, ...counts(s.analysis),
+    sessions: sessions.map((s) => ({ ...s, ...counts(s.analysis), number: sessions.filter((other) => other.id <= s.id).length,
       chapterTitle: chapters.find((c) => c.id === s.chapterId)!.title,
       startedAt: s.startedAt.toISOString(), endedAt: s.endedAt?.toISOString() ?? null,
     })),
@@ -122,6 +153,16 @@ router.post("/books/:id/rating", async (req, res): Promise<void> => {
   const body = RateBookBody.safeParse(req.body);
   if (!params.success || !body.success) { res.status(400).json({ error: "Choose a rating from one to five." }); return; }
   const [saved] = await db.update(booksTable).set({ rating: body.data.rating })
+    .where(eq(booksTable.id, params.data.id)).returning({ id: booksTable.id });
+  if (!saved) { res.status(404).json({ error: "Book not found" }); return; }
+  res.json((await bookshelf()).find((b) => b.id === saved.id));
+});
+
+router.post("/books/:id/pages", async (req, res): Promise<void> => {
+  const params = RateBookParams.safeParse(req.params);
+  const body = SetBookPagesBody.safeParse(req.body);
+  if (!params.success || !body.success) { res.status(400).json({ error: "Enter the number of pages in your copy." }); return; }
+  const [saved] = await db.update(booksTable).set({ totalPages: body.data.totalPages })
     .where(eq(booksTable.id, params.data.id)).returning({ id: booksTable.id });
   if (!saved) { res.status(404).json({ error: "Book not found" }); return; }
   res.json((await bookshelf()).find((b) => b.id === saved.id));

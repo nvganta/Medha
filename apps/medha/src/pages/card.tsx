@@ -26,7 +26,7 @@ export default function CardPage() {
 
       {data.lockedIn.length > 0 && (
         <section className="rise mt-10">
-          <h2 className="font-display text-xl">Locked in</h2>
+          <h2 className="font-display text-xl">What stuck</h2>
           <ul className="mt-4 space-y-2">
             {data.lockedIn.map((name, i) => (
               <li key={i} className="rounded-xl border-l-2 border-primary bg-card/60 px-4 py-3 text-[15px]">{name}</li>

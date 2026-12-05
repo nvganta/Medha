@@ -14,4 +14,10 @@ export interface PersonalBookInput {
   title: string;
   /** @maxLength 200 */
   author: string;
+  /**
+     * @minimum 1
+     * @maximum 20000
+     * @nullable
+     */
+  totalPages?: number | null;
 }

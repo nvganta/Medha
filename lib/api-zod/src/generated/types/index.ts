@@ -8,10 +8,15 @@
 
 export * from './book';
 export * from './bookDetail';
+export * from './bookPagesInput';
+export * from './bookProgress';
+export * from './bookProgressUnit';
 export * from './bookSource';
 export * from './capturedPage';
 export * from './captureInput';
 export * from './captureUpdate';
+export * from './cardProgress';
+export * from './cardProgressUnit';
 export * from './chapter';
 export * from './chapterText';
 export * from './conversationInput';

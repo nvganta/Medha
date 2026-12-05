@@ -10,6 +10,11 @@ import type { ReadingSessionSource } from './readingSessionSource';
 import type { ReadingSessionStatus } from './readingSessionStatus';
 
 export interface ReadingSession {
+  number: number;
+  /** @nullable */
+  pageFrom: number | null;
+  /** @nullable */
+  pageTo: number | null;
   lockedCount: number;
   missedCount: number;
   id: number;

@@ -4,7 +4,7 @@ import { useGetBook, getGetBookQueryKey } from "@workspace/api-client-react";
 import { Shell, ErrorPanel } from "@/components/shell";
 import { BookCard } from "@/components/reading-card";
 import { Stars } from "@/components/stars";
-import { bookCardData } from "@/lib/book-stops";
+import { bookCardData, bookStops } from "@/lib/book-stops";
 
 /** Public, read-only view of a reader's route through one book. This is what a shared book link opens. */
 export default function BookCardPage() {
@@ -19,7 +19,7 @@ export default function BookCardPage() {
 
   const { book } = data;
   const card = bookCardData(data);
-  const done = card.stops.filter((s) => s.done);
+  const done = bookStops(data).filter((stop) => stop.done);
   return (
     <Shell>
       <header className="mt-8 text-center">

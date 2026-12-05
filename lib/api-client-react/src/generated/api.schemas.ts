@@ -13,6 +13,12 @@ export interface PersonalBookInput {
   title: string;
   /** @maxLength 200 */
   author: string;
+  /**
+     * @minimum 1
+     * @maximum 20000
+     * @nullable
+     */
+  totalPages?: number | null;
 }
 
 export interface CaptureInput {
@@ -28,6 +34,10 @@ export interface CapturedPage {
   text: string;
   /** @nullable */
   warning: string | null;
+  /** @nullable */
+  pageFrom?: number | null;
+  /** @nullable */
+  pageTo?: number | null;
 }
 
 export type PageCaptureStatus = typeof PageCaptureStatus[keyof typeof PageCaptureStatus];
@@ -86,6 +96,18 @@ export interface PageTextUpdate {
 export interface CaptureUpdate {
   /** @maxLength 200 */
   title: string;
+  /**
+     * @minimum 1
+     * @maximum 20000
+     * @nullable
+     */
+  pageFrom?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 20000
+     * @nullable
+     */
+  pageTo?: number | null;
   /** @maxItems 12 */
   pages: PageTextUpdate[];
 }
@@ -114,7 +136,25 @@ export const BookSource = {
   personal: 'personal',
 } as const;
 
+export type BookProgressUnit = typeof BookProgressUnit[keyof typeof BookProgressUnit];
+
+
+export const BookProgressUnit = {
+  pages: 'pages',
+  chapters: 'chapters',
+} as const;
+
+export interface BookProgress {
+  unit: BookProgressUnit;
+  /** @nullable */
+  total: number | null;
+  reached: number;
+}
+
 export interface Book {
+  /** @nullable */
+  totalPages: number | null;
+  progress: BookProgress;
   /**
      * @minimum 1
      * @maximum 5
@@ -182,6 +222,11 @@ export const ReadingSessionSource = {
 } as const;
 
 export interface ReadingSession {
+  number: number;
+  /** @nullable */
+  pageFrom: number | null;
+  /** @nullable */
+  pageTo: number | null;
   lockedCount: number;
   missedCount: number;
   id: number;
@@ -297,7 +342,32 @@ export interface SessionDetail {
   explanationError: string | null;
 }
 
+export type CardProgressUnit = typeof CardProgressUnit[keyof typeof CardProgressUnit];
+
+
+export const CardProgressUnit = {
+  pages: 'pages',
+  chapters: 'chapters',
+} as const;
+
+export interface CardProgress {
+  unit: CardProgressUnit;
+  /** @nullable */
+  total: number | null;
+  before: number;
+  after: number;
+  marks: number[];
+}
+
 export interface ShareCard {
+  sessionNumber: number;
+  /** @nullable */
+  pageFrom: number | null;
+  /** @nullable */
+  pageTo: number | null;
+  sessionCount: number;
+  daysReading: number;
+  progress: CardProgress;
   missedCount: number;
   wordCount: number;
   durationSeconds: number;
@@ -331,6 +401,15 @@ export interface RatingInput {
      * @nullable
      */
   rating: number | null;
+}
+
+export interface BookPagesInput {
+  /**
+     * @minimum 1
+     * @maximum 20000
+     * @nullable
+     */
+  totalPages: number | null;
 }
 
 export type ExplainVariablesMode = typeof ExplainVariablesMode[keyof typeof ExplainVariablesMode];

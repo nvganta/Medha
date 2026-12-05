@@ -20,6 +20,8 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
   const qc = useQueryClient();
   const [, navigate] = useLocation();
   const [title, setTitle] = useState(capture.title);
+  const [pageFrom, setPageFrom] = useState("");
+  const [pageTo, setPageTo] = useState("");
   const [stage, setStage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const running = useRef(false);
@@ -57,7 +59,8 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
       const readable = current.pages.filter((p) => p.text.trim().length > 0);
       if (readable.length === 0) throw new Error("No readable text was found in these photos. Retake them flat, close and well lit.");
       setStage("Putting your context together");
-      const done = await confirmCapture(id, { title: title.trim().slice(0, 200), pages: readable.map((p) => ({ id: p.id, text: p.text })) });
+      const done = await confirmCapture(id, { title: title.trim().slice(0, 200), pages: readable.map((p) => ({ id: p.id, text: p.text })),
+        pageFrom: Number(pageFrom) >= 1 ? Number(pageFrom) : null, pageTo: Number(pageTo) >= 1 ? Number(pageTo) : null });
       qc.setQueryData(getGetCaptureQueryKey(id), done);
       qc.invalidateQueries({ queryKey: getListCapturesQueryKey() });
       qc.invalidateQueries({ queryKey: getGetBookQueryKey(done.bookId) });
@@ -91,10 +94,24 @@ export function QuickCapture({ capture }: { capture: PageCapture }) {
         <PhotoTray photos={photos} startNumber={capture.pages.length + 1} disabled={busy} onMove={queue.move} onRemove={queue.remove} />
       </section>
 
-      <label className="rise mt-8 block" style={{ animationDelay: "100ms" }}>
-        <span className="text-xs text-muted-foreground">Name it <span className="">(optional)</span></span>
+      <fieldset className="mt-8" disabled={busy}>
+        <legend className="text-sm font-semibold">Which pages are these? <span className="font-normal text-muted-foreground">(optional)</span></legend>
+        <div className="mt-2 flex items-center gap-2">
+          <label className="block"><span className="sr-only">From page</span>
+            <input value={pageFrom} inputMode="numeric" placeholder="From" onChange={(e) => setPageFrom(e.target.value.replace(/\D/g, "").slice(0, 5))} data-testid="input-page-from"
+              className="w-24 rounded-xl border border-border bg-background/60 px-4 py-3 tabular-nums outline-none focus:border-primary/60" /></label>
+          <span className="text-muted-foreground">to</span>
+          <label className="block"><span className="sr-only">To page</span>
+            <input value={pageTo} inputMode="numeric" placeholder="To" onChange={(e) => setPageTo(e.target.value.replace(/\D/g, "").slice(0, 5))} data-testid="input-page-to"
+              className="w-24 rounded-xl border border-border bg-background/60 px-4 py-3 tabular-nums outline-none focus:border-primary/60" /></label>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">Leave these empty and Medha reads the page numbers printed on your photos. This is how it tracks how far you are.</p>
+      </fieldset>
+
+      <label className="mt-6 block">
+        <span className="text-sm font-semibold">Name this session <span className="font-normal text-muted-foreground">(optional)</span></span>
         <input value={title} disabled={busy} maxLength={200} onChange={(e) => setTitle(e.target.value)} data-testid="input-capture-title"
-          placeholder="e.g. Chapter 3" className="mt-1.5 w-full rounded-xl border border-border bg-background/60 px-4 py-3 outline-none focus:border-primary/60" />
+          placeholder="e.g. Chapter 3" className="mt-2 w-full rounded-xl border border-border bg-background/60 px-4 py-3 outline-none focus:border-primary/60" />
       </label>
 
       {error && (
