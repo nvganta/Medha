@@ -24,7 +24,7 @@ export function usePrimerRequest(data: SessionDetail | undefined, id: number) {
   };
   const requestRef = useRef(request); requestRef.current = request;
 
-  const needs = !!data && data.session.source === "pages" && data.session.status !== "read" && data.primerStatus === "idle" && !data.primer;
+  const needs = !!data && data.session.status !== "read" && data.primerStatus === "idle" && !data.primer;
   useEffect(() => {
     if (needs && !requested.current) { requested.current = true; void requestRef.current(); }
   }, [needs]);

@@ -11,4 +11,5 @@ export type ExplainVariablesMode = typeof ExplainVariablesMode[keyof typeof Expl
 
 export const ExplainVariablesMode = {
   explain: 'explain',
+  recall: 'recall',
 } as const;

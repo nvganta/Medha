@@ -49,6 +49,7 @@ export const readingSessionsTable = pgTable("reading_sessions", {
   primerStatus: text("primer_status").notNull().default("idle"),
   primerError: text("primer_error"),
   primerProcessingAt: timestamp("primer_processing_at", { withTimezone: true }),
+  recalledAt: timestamp("recalled_at", { withTimezone: true }),
   cardStatus: text("card_status").notNull().default("idle"),
   cardError: text("card_error"),
   cardProcessingAt: timestamp("card_processing_at", { withTimezone: true }),

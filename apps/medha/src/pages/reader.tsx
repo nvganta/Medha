@@ -3,9 +3,10 @@ import { Link, useLocation, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetChapter, getGetChapterQueryKey, useStartReading, useFinishReading,
-  getGetBookQueryKey, getListBooksQueryKey, type ReadingSession,
+  getGetBookQueryKey, getListBooksQueryKey, useGetSession, getGetSessionQueryKey, type ReadingSession,
 } from "@workspace/api-client-react";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown } from "lucide-react";
+import { usePrimerRequest, PrimerBody } from "@/components/primer";
 import { ErrorPanel } from "@/components/shell";
 import { formatClock } from "@/lib/format";
 
@@ -123,6 +124,7 @@ export default function Reader() {
             <p className="mt-14 text-[11px] uppercase tracking-[0.25em] text-primary">{chapter.author} · Chapter {chapter.number}</p>
             <h1 className="font-display mt-3 text-3xl leading-tight sm:text-4xl" data-testid="text-chapter-title">{chapter.title}</h1>
             <div className="my-8 h-px w-12 bg-primary/60" />
+            {session && <BeforeYouRead sessionId={session.id} />}
             <div className="prose-reader font-serif text-[1.15rem] leading-[1.8] text-foreground/90" data-testid="text-chapter-body">
               {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
             </div>
@@ -145,5 +147,27 @@ export default function Reader() {
         </button>
       )}
     </div>
+  );
+}
+
+/** Context for the chapter, shown before the text. Open by default; folds away once read. */
+function BeforeYouRead({ sessionId }: { sessionId: number }) {
+  const { data } = useGetSession(sessionId, {
+    query: { queryKey: getGetSessionQueryKey(sessionId), refetchOnWindowFocus: false,
+      refetchInterval: (q) => (q.state.data?.primerStatus === "processing" ? 2000 : false) },
+  });
+  const primer = usePrimerRequest(data, sessionId);
+  const [open, setOpen] = useState(true);
+  if (!data) return null;
+  return (
+    <section className="mb-10 rounded-2xl border border-border bg-card/50" data-testid="section-before-you-read">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="button-toggle-context"
+        className="flex min-h-12 w-full items-center justify-between px-5 py-3 text-left">
+        <span><span className="block text-[11px] uppercase tracking-[0.25em] text-primary">Before you read</span>
+          <span className="font-display text-lg">What helps this chapter land</span></span>
+        <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <div className="fade-in px-5 pb-6 pt-2"><PrimerBody data={data} onRetry={primer.retry} pending={primer.pending} requestError={primer.error} /></div>}
+    </section>
   );
 }

@@ -311,6 +311,48 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ShareCard" }
+  /books/{id}/recall:
+    get:
+      operationId: getBookRecall
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: The last understood reading of this book, if it has not been recalled yet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecallStatus" }
+  /sessions/{id}/recall:
+    post:
+      operationId: startRecall
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Short-lived ElevenLabs connection for recalling a past reading
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VoiceConnection" }
+  /sessions/{id}/recall/done:
+    post:
+      operationId: finishRecall
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Recall recorded or skipped; the reader can move on
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecallStatus" }
   /healthz:
     get:
       operationId: healthCheck
@@ -510,9 +552,10 @@ components:
         explanationError: { type: ["string", "null"] }
     ShareCard:
       type: object
-      required: [sessionId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage]
+      required: [sessionId, bookId, bookTitle, author, chapterTitle, date, takeaway, challengeQuestion, lockedIn, hasImage]
       properties:
         sessionId: { type: integer }
+        bookId: { type: integer }
         bookTitle: { type: string }
         author: { type: string }
         chapterTitle: { type: string }
@@ -523,12 +566,21 @@ components:
           type: array
           items: { type: string }
         hasImage: { type: boolean }
+    RecallStatus:
+      type: object
+      required: [due, card]
+      properties:
+        due: { type: boolean }
+        card:
+          oneOf:
+            - $ref: "#/components/schemas/ShareCard"
+            - type: "null"
     ExplainVariables:
       type: object
       required: [opening_line, mode, book_title, chapter_title, chapter_text, missed_concepts]
       properties:
         opening_line: { type: string }
-        mode: { type: string, enum: [explain] }
+        mode: { type: string, enum: [explain, recall] }
         book_title: { type: string }
         chapter_title: { type: string }
         chapter_text: { type: string }

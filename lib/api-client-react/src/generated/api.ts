@@ -36,6 +36,7 @@ import type {
   PagePhotosInput,
   PersonalBookInput,
   ReadingSession,
+  RecallStatus,
   SessionDetail,
   SessionInput,
   ShareCard,
@@ -1787,6 +1788,237 @@ export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError =
 
 
 
+
+export const getGetBookRecallUrl = (id: number,) => {
+
+
+
+
+  return `/api/books/${id}/recall`
+}
+
+export const getBookRecall = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<RecallStatus> => {
+
+  return customFetch<RecallStatus>(getGetBookRecallUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBookRecallQueryKey = (id: number,) => {
+    return [
+    `/api/books/${id}/recall`
+    ] as const;
+    }
+
+
+export const getGetBookRecallQueryOptions = <TData = Awaited<ReturnType<typeof getBookRecall>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookRecall>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBookRecallQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBookRecall>>> = ({ signal }) => getBookRecall(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBookRecall>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBookRecallQueryResult = NonNullable<Awaited<ReturnType<typeof getBookRecall>>>
+export type GetBookRecallQueryError = ErrorType<unknown>
+
+
+export function useGetBookRecall<TData = Awaited<ReturnType<typeof getBookRecall>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookRecall>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookRecall>>,
+          TError,
+          Awaited<ReturnType<typeof getBookRecall>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookRecall<TData = Awaited<ReturnType<typeof getBookRecall>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookRecall>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookRecall>>,
+          TError,
+          Awaited<ReturnType<typeof getBookRecall>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBookRecall<TData = Awaited<ReturnType<typeof getBookRecall>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookRecall>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetBookRecall<TData = Awaited<ReturnType<typeof getBookRecall>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookRecall>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBookRecallQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStartRecallUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/recall`
+}
+
+export const startRecall = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<VoiceConnection> => {
+
+  return customFetch<VoiceConnection>(getStartRecallUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartRecallMutationKey = () => ['startRecall'] as const;
+
+export const getStartRecallMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startRecall>>, TError,StartRecallMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startRecall>>, TError,StartRecallMutationVariables, TContext> => {
+
+const mutationKey = getStartRecallMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startRecall>>, StartRecallMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  startRecall(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartRecallMutationResult = NonNullable<Awaited<ReturnType<typeof startRecall>>>
+
+    export type StartRecallMutationError = ErrorType<unknown>
+    export type StartRecallMutationVariables = {id: number}
+
+    export const useStartRecall = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startRecall>>, TError,StartRecallMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startRecall>>,
+        TError,
+        StartRecallMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartRecallMutationOptions(options), queryClient);
+    }
+
+export const getFinishRecallUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/recall/done`
+}
+
+export const finishRecall = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<RecallStatus> => {
+
+  return customFetch<RecallStatus>(getFinishRecallUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getFinishRecallMutationKey = () => ['finishRecall'] as const;
+
+export const getFinishRecallMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finishRecall>>, TError,FinishRecallMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof finishRecall>>, TError,FinishRecallMutationVariables, TContext> => {
+
+const mutationKey = getFinishRecallMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof finishRecall>>, FinishRecallMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  finishRecall(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FinishRecallMutationResult = NonNullable<Awaited<ReturnType<typeof finishRecall>>>
+
+    export type FinishRecallMutationError = ErrorType<unknown>
+    export type FinishRecallMutationVariables = {id: number}
+
+    export const useFinishRecall = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finishRecall>>, TError,FinishRecallMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof finishRecall>>,
+        TError,
+        FinishRecallMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFinishRecallMutationOptions(options), queryClient);
+    }
 
 export const getHealthCheckUrl = () => {
 

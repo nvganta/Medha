@@ -287,6 +287,7 @@ export interface SessionDetail {
 
 export interface ShareCard {
   sessionId: number;
+  bookId: number;
   bookTitle: string;
   author: string;
   chapterTitle: string;
@@ -297,11 +298,17 @@ export interface ShareCard {
   hasImage: boolean;
 }
 
+export interface RecallStatus {
+  due: boolean;
+  card: ShareCard | null;
+}
+
 export type ExplainVariablesMode = typeof ExplainVariablesMode[keyof typeof ExplainVariablesMode];
 
 
 export const ExplainVariablesMode = {
   explain: 'explain',
+  recall: 'recall',
 } as const;
 
 export interface ExplainVariables {

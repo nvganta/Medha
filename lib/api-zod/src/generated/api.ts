@@ -609,7 +609,7 @@ export const PrepareExplanationResponse = zod.object({
   "userId": zod.string(),
   "dynamicVariables": zod.object({
   "opening_line": zod.string(),
-  "mode": zod.enum(['explain']),
+  "mode": zod.enum(['explain', 'recall']),
   "book_title": zod.string(),
   "chapter_title": zod.string(),
   "chapter_text": zod.string(),
@@ -844,6 +844,7 @@ export const GetCardParams = zod.object({
 
 export const GetCardResponse = zod.object({
   "sessionId": zod.int(),
+  "bookId": zod.int(),
   "bookTitle": zod.string(),
   "author": zod.string(),
   "chapterTitle": zod.string(),
@@ -852,6 +853,76 @@ export const GetCardResponse = zod.object({
   "challengeQuestion": zod.string(),
   "lockedIn": zod.array(zod.string()),
   "hasImage": zod.boolean()
+})
+
+
+
+
+
+export const GetBookRecallParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetBookRecallResponse = zod.object({
+  "due": zod.boolean(),
+  "card": zod.union([zod.object({
+  "sessionId": zod.int(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "author": zod.string(),
+  "chapterTitle": zod.string(),
+  "date": zod.string(),
+  "takeaway": zod.string(),
+  "challengeQuestion": zod.string(),
+  "lockedIn": zod.array(zod.string()),
+  "hasImage": zod.boolean()
+}),zod.null()])
+})
+
+
+
+
+
+export const StartRecallParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const StartRecallResponse = zod.object({
+  "signedUrl": zod.string(),
+  "attemptId": zod.string(),
+  "userId": zod.string(),
+  "dynamicVariables": zod.object({
+  "opening_line": zod.string(),
+  "mode": zod.enum(['explain', 'recall']),
+  "book_title": zod.string(),
+  "chapter_title": zod.string(),
+  "chapter_text": zod.string(),
+  "missed_concepts": zod.string()
+})
+})
+
+
+
+
+
+export const FinishRecallParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const FinishRecallResponse = zod.object({
+  "due": zod.boolean(),
+  "card": zod.union([zod.object({
+  "sessionId": zod.int(),
+  "bookId": zod.int(),
+  "bookTitle": zod.string(),
+  "author": zod.string(),
+  "chapterTitle": zod.string(),
+  "date": zod.string(),
+  "takeaway": zod.string(),
+  "challengeQuestion": zod.string(),
+  "lockedIn": zod.array(zod.string()),
+  "hasImage": zod.boolean()
+}),zod.null()])
 })
 
 

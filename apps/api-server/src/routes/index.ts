@@ -5,6 +5,7 @@ import explanationsRouter from "./explanations";
 import capturesRouter from "./captures";
 import primersRouter from "./primers";
 import cardsRouter from "./cards";
+import recallRouter from "./recall";
 
 const router: IRouter = Router();
 
@@ -13,6 +14,7 @@ router.use(booksRouter);
 router.use(capturesRouter);
 router.use(primersRouter);
 router.use(cardsRouter);
+router.use(recallRouter);
 router.use(explanationsRouter);
 
 export default router;

@@ -86,7 +86,7 @@ export async function loadShareCard(id: number) {
   const [book] = await db.select({ author: booksTable.author }).from(booksTable).where(eq(booksTable.id, row.session.bookId));
   // Deliberately excludes the transcript and missed concepts: a card shows what was understood.
   return GetCardResponse.parse({
-    sessionId: row.session.id, bookTitle: row.book.title, author: book?.author ?? "",
+    sessionId: row.session.id, bookId: row.session.bookId, bookTitle: row.book.title, author: book?.author ?? "",
     chapterTitle: row.chapter.title, date: (row.session.endedAt ?? row.session.startedAt).toISOString(),
     takeaway: analysis.takeaway, challengeQuestion: analysis.challenge_question,
     lockedIn: analysis.concepts_locked_in.map((concept) => concept.name),

@@ -8,6 +8,7 @@
 
 export interface ShareCard {
   sessionId: number;
+  bookId: number;
   bookTitle: string;
   author: string;
   chapterTitle: string;

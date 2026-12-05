@@ -33,6 +33,7 @@ export * from './readingSession';
 export * from './readingSessionExplanationStatus';
 export * from './readingSessionSource';
 export * from './readingSessionStatus';
+export * from './recallStatus';
 export * from './sessionAnalysis';
 export * from './sessionDetail';
 export * from './sessionDetailCardStatus';

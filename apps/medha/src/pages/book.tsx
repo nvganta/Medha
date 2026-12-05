@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "wouter";
-import { useGetBook, getGetBookQueryKey, useListCaptures } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useGetBook, getGetBookQueryKey, useListCaptures, useGetBookRecall, getGetBookRecallQueryKey, useFinishRecall } from "@workspace/api-client-react";
 import { ArrowLeft, BookOpen, Camera, Check, Clock, Mic, Sparkle } from "lucide-react";
 import { CaptureList } from "@/components/capture/draft-list";
 import { Shell, ErrorPanel } from "@/components/shell";
@@ -14,6 +15,9 @@ export default function BookPage() {
     query: { enabled: Number.isFinite(id), queryKey: getGetBookQueryKey(id) },
   });
   const captures = useListCaptures();
+  const qc = useQueryClient();
+  const recall = useGetBookRecall(id, { query: { enabled: Number.isFinite(id), queryKey: getGetBookRecallQueryKey(id) } });
+  const skipRecall = useFinishRecall();
   useEffect(() => { document.title = data ? `${data.book.title} · Medha` : "Book · Medha"; }, [data]);
 
   const back = (
@@ -31,6 +35,7 @@ export default function BookPage() {
   if (isError || !data) return <Shell right={back}><ErrorPanel message="This book could not be opened." onRetry={() => refetch()} /></Shell>;
 
   const { book, chapters, sessions } = data;
+  const due = recall.data?.due ? recall.data.card : null;
   const nextChapter = chapters.find((c) => !c.completed) ?? chapters[0];
   const isPersonal = book.source === "personal";
   const bookCaptures = (captures.data ?? []).filter((c) => c.bookId === book.id)
@@ -54,16 +59,35 @@ export default function BookPage() {
       </section>
       <p className="rise mt-6 text-[15px] leading-relaxed text-muted-foreground" style={{ animationDelay: "80ms" }}>{book.description}</p>
 
+      {due && (
+        <section className="rise mt-6 rounded-2xl border border-primary/50 bg-primary/5 px-5 py-5" data-testid="section-recall-due">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-primary">Before you move on</p>
+          <p className="font-display mt-2 text-xl leading-snug">What do you remember from {due.chapterTitle}?</p>
+          <p className="mt-1 text-sm text-muted-foreground">A minute of recall now is what makes last time stick.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Link href={`/recall/${due.sessionId}`} data-testid="button-start-recall"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition hover:brightness-105 active:scale-95">
+              <Mic className="h-4 w-4" /> Recall it
+            </Link>
+            <button disabled={skipRecall.isPending} data-testid="button-skip-recall"
+              onClick={() => skipRecall.mutate({ id: due.sessionId }, { onSuccess: (d) => qc.setQueryData(getGetBookRecallQueryKey(id), d) })}
+              className="inline-flex min-h-11 items-center rounded-full px-4 text-sm text-muted-foreground transition hover:text-foreground disabled:opacity-50">
+              Skip this time
+            </button>
+          </div>
+        </section>
+      )}
+
       {isPersonal && (
         <>
-          <Link href={`/capture?book=${book.id}`} data-testid="button-upload-more"
+          {!due && <Link href={`/capture?book=${book.id}`} data-testid="button-upload-more"
             className="rise mt-6 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground transition hover:brightness-105 active:scale-[0.98]" style={{ animationDelay: "140ms" }}>
             <span>
               <span className="block text-[11px] uppercase tracking-[0.2em] opacity-70">Next reading</span>
               <span className="font-display text-lg">Upload more pages</span>
             </span>
             <Camera className="h-5 w-5" />
-          </Link>
+          </Link>}
           <section className="mt-12">
             <h2 className="font-display text-xl">Captured pages</h2>
             {captures.isLoading && <div className="mt-4 skeleton h-16" />}
@@ -79,7 +103,7 @@ export default function BookPage() {
         </>
       )}
 
-      {!isPersonal && nextChapter && (
+      {!isPersonal && nextChapter && !due && (
         <Link href={`/read/${nextChapter.id}`} data-testid="button-continue"
           className="rise mt-6 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-primary-foreground transition hover:brightness-105 active:scale-[0.98]" style={{ animationDelay: "140ms" }}>
           <span>
