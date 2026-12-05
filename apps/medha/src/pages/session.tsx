@@ -164,8 +164,8 @@ export default function SessionPage() {
     stageKey = "prepared";
     body = (
       <div className="mt-10" data-testid="section-prepared">
-        <p className="rise mb-6 text-sm text-muted-foreground">Before you open the book, here is what helps these pages land.</p>
-        <PrimerBody data={data} {...primerProps} />
+        <p className="rise mb-6 text-sm text-muted-foreground">Before you open the book: the background for everything you are about to read, as one piece.</p>
+        <PrimerBody data={data} {...primerProps} lead />
         <div className="rise mt-12 rounded-2xl border border-border bg-card/60 px-6 py-6">
           <p className="font-display text-xl">Ready for the book?</p>
           <p className="mt-1 text-sm text-muted-foreground">Read the pages in your physical copy. This context stays here whenever you want it.</p>

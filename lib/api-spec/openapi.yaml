@@ -353,6 +353,20 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RecallStatus" }
+  /sessions/{id}/context-talk:
+    post:
+      operationId: startContextTalk
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Short-lived ElevenLabs connection for talking through the background before reading
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VoiceConnection" }
   /healthz:
     get:
       operationId: healthCheck
@@ -526,7 +540,7 @@ components:
               term: { type: string, minLength: 1, maxLength: 100 }
               meaning: { type: string, minLength: 1, maxLength: 400 }
         reading_lens: { type: string, minLength: 1, maxLength: 600 }
-        spoken_script: { type: string, minLength: 1, maxLength: 1800 }
+        spoken_script: { type: string, minLength: 1, maxLength: 2400 }
     SessionDetail:
       type: object
       required: [session, bookTitle, conversationId, transcript, analysis, explanationError, primer, primerStatus, primerError, cardStatus, cardError]
@@ -580,7 +594,7 @@ components:
       required: [opening_line, mode, book_title, chapter_title, chapter_text, missed_concepts]
       properties:
         opening_line: { type: string }
-        mode: { type: string, enum: [explain, recall] }
+        mode: { type: string, enum: [explain, recall, context] }
         book_title: { type: string }
         chapter_title: { type: string }
         chapter_text: { type: string }

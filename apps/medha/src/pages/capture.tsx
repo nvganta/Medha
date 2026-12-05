@@ -3,8 +3,7 @@ import { Link, useParams } from "wouter";
 import { useGetCapture, getGetCaptureQueryKey } from "@workspace/api-client-react";
 import { ArrowLeft } from "lucide-react";
 import { Shell, ErrorPanel } from "@/components/shell";
-import { DraftEditor } from "@/components/capture/draft-editor";
-import { clearRecovery } from "@/lib/draft-recovery";
+import { QuickCapture } from "@/components/capture/quick-capture";
 import { ConfirmedCapture } from "@/components/capture/confirmed";
 
 export default function CapturePage() {
@@ -13,13 +12,10 @@ export default function CapturePage() {
     query: {
       queryKey: getGetCaptureQueryKey(id),
       refetchOnWindowFocus: false,
-      refetchInterval: (query) => (query.state.data?.extractionStatus === "processing" ? 2500 : false),
     },
   });
   const data = q.data;
   useEffect(() => { document.title = data ? `${data.title || data.bookTitle} · Medha` : "Pages · Medha"; }, [data]);
-
-  useEffect(() => { if (data?.status === "confirmed") clearRecovery(data.id); }, [data?.status, data?.id]);
 
   const back = (
     <Link href={data ? `/books/${data.bookId}` : "/"} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground" data-testid="link-back-book">
@@ -38,7 +34,7 @@ export default function CapturePage() {
   return (
     <Shell right={back}>
       <div key={data.status} className="fade-in">
-        {data.status === "confirmed" ? <ConfirmedCapture capture={data} /> : <DraftEditor capture={data} />}
+        {data.status === "confirmed" ? <ConfirmedCapture capture={data} /> : <QuickCapture capture={data} />}
       </div>
     </Shell>
   );

@@ -167,7 +167,7 @@ function BeforeYouRead({ sessionId }: { sessionId: number }) {
           <span className="font-display text-lg">What helps this chapter land</span></span>
         <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && <div className="fade-in px-5 pb-6 pt-2"><PrimerBody data={data} onRetry={primer.retry} pending={primer.pending} requestError={primer.error} /></div>}
+      {open && <div className="fade-in px-5 pb-6 pt-2"><PrimerBody data={data} onRetry={primer.retry} pending={primer.pending} requestError={primer.error} lead /></div>}
     </section>
   );
 }

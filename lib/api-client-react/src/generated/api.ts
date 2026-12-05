@@ -2020,6 +2020,74 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getFinishRecallMutationOptions(options), queryClient);
     }
 
+export const getStartContextTalkUrl = (id: number,) => {
+
+
+
+
+  return `/api/sessions/${id}/context-talk`
+}
+
+export const startContextTalk = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<VoiceConnection> => {
+
+  return customFetch<VoiceConnection>(getStartContextTalkUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartContextTalkMutationKey = () => ['startContextTalk'] as const;
+
+export const getStartContextTalkMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startContextTalk>>, TError,StartContextTalkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startContextTalk>>, TError,StartContextTalkMutationVariables, TContext> => {
+
+const mutationKey = getStartContextTalkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startContextTalk>>, StartContextTalkMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  startContextTalk(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartContextTalkMutationResult = NonNullable<Awaited<ReturnType<typeof startContextTalk>>>
+
+    export type StartContextTalkMutationError = ErrorType<unknown>
+    export type StartContextTalkMutationVariables = {id: number}
+
+    export const useStartContextTalk = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startContextTalk>>, TError,StartContextTalkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startContextTalk>>,
+        TError,
+        StartContextTalkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartContextTalkMutationOptions(options), queryClient);
+    }
+
 export const getHealthCheckUrl = () => {
 
 

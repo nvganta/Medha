@@ -3,7 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   usePreparePrimer, useNarratePrimer, getGetSessionQueryKey, type SessionDetail, type ReadingPrimer,
 } from "@workspace/api-client-react";
-import { ChevronDown, Headphones, RotateCcw } from "lucide-react";
+import { ConversationProvider } from "@elevenlabs/react";
+import { ChevronDown, MessageCircle, Pause, Play, RotateCcw, X } from "lucide-react";
+import { VoiceRoom } from "@/components/voice-room";
 
 /** Requests the primer once when idle; parent polls while processing. */
 export function usePrimerRequest(data: SessionDetail | undefined, id: number) {
@@ -32,11 +34,13 @@ export function usePrimerRequest(data: SessionDetail | undefined, id: number) {
   return { retry: () => void request(), pending: prepare.isPending, error };
 }
 
-export function PrimerBody({ data, onRetry, pending, requestError }: {
+export function PrimerBody({ data, onRetry, pending, requestError, lead = false }: {
   data: SessionDetail; onRetry: () => void; pending: boolean; requestError: string | null;
+  /** Before reading: prepare the voice note straight away and offer the conversation. */
+  lead?: boolean;
 }) {
   const p = data.primer;
-  if (p) return <PrimerText primer={p} sessionId={data.session.id} />;
+  if (p) return <PrimerText primer={p} sessionId={data.session.id} chapterTitle={data.session.chapterTitle} lead={lead && data.session.status !== "read"} />;
   if (data.primerStatus === "failed" || requestError) {
     return (
       <div className="rise rounded-2xl border border-destructive/40 bg-card/60 px-6 py-8 text-center" data-testid="status-primer-error">
@@ -59,15 +63,41 @@ export function PrimerBody({ data, onRetry, pending, requestError }: {
   );
 }
 
-function PrimerText({ primer, sessionId }: { primer: ReadingPrimer; sessionId: number }) {
+function PrimerText({ primer, sessionId, chapterTitle, lead }: { primer: ReadingPrimer; sessionId: number; chapterTitle: string; lead: boolean }) {
+  const [talking, setTalking] = useState(false);
+  const [talked, setTalked] = useState(false);
   return (
     <article className="space-y-8" data-testid="section-primer">
-      <section className="rise">
+      <VoiceNote sessionId={sessionId} autoLoad={lead} silenced={talking} />
+
+      {lead && (talking ? (
+        <section className="fade-in relative rounded-2xl border border-primary/30 bg-card/60 px-4 pb-6" data-testid="section-context-talk">
+          <button onClick={() => { setTalking(false); }} aria-label="Close conversation" data-testid="button-close-context-talk"
+            className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground">
+            <X className="h-4 w-4" />
+          </button>
+          <ConversationProvider>
+            <VoiceRoom mode="context" sessionId={sessionId} chapterTitle={chapterTitle} autoStart
+              onAutoStartConsumed={() => undefined} onFinished={() => { setTalking(false); setTalked(true); }} />
+          </ConversationProvider>
+        </section>
+      ) : (
+        <button onClick={() => setTalking(true)} data-testid="button-context-talk"
+          className="rise flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border bg-card/60 px-5 py-4 text-left transition hover:border-primary/50 active:scale-[0.98]" style={{ animationDelay: "60ms" }}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><MessageCircle className="h-4 w-4" /></span>
+          <span className="min-w-0">
+            <span className="block text-[15px]">{talked ? "Talk it through again" : "Or talk it through with Medha"}</span>
+            <span className="block text-xs text-muted-foreground">Ask about the background out loud before you read.</span>
+          </span>
+        </button>
+      ))}
+
+      <section className="rise" style={{ animationDelay: "100ms" }}>
         <p className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground">Background</p>
         <p className="mt-3 whitespace-pre-wrap font-serif text-[17px] leading-relaxed text-foreground/90" data-testid="text-primer-background">{primer.background}</p>
       </section>
       {primer.terms.length > 0 && (
-        <section className="rise" style={{ animationDelay: "80ms" }}>
+        <section className="rise" style={{ animationDelay: "140ms" }}>
           <h2 className="font-display text-xl">Words to know</h2>
           <dl className="mt-4 space-y-2">
             {primer.terms.map((t, i) => (
@@ -79,45 +109,91 @@ function PrimerText({ primer, sessionId }: { primer: ReadingPrimer; sessionId: n
           </dl>
         </section>
       )}
-      <section className="rise rounded-2xl border border-primary/30 bg-primary/5 px-5 py-5" style={{ animationDelay: "140ms" }}>
-        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">Read with this in mind</p>
+      <section className="rise rounded-2xl border border-primary/30 bg-primary/5 px-5 py-5" style={{ animationDelay: "180ms" }}>
+        <p className="text-[11px] uppercase tracking-[0.25em] text-primary">Watch for this</p>
         <p className="font-display mt-2 text-lg leading-snug" data-testid="text-primer-lens">{primer.reading_lens}</p>
       </section>
-      <Listen sessionId={sessionId} />
     </article>
   );
 }
 
-function Listen({ sessionId }: { sessionId: number }) {
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/** The context as a voice note: one big play button, prepared ahead when it leads the page. */
+function VoiceNote({ sessionId, autoLoad, silenced }: { sessionId: number; autoLoad: boolean; silenced: boolean }) {
   const narrate = useNarratePrimer();
+  const narrateRef = useRef(narrate.mutateAsync); narrateRef.current = narrate.mutateAsync;
+  const audio = useRef<HTMLAudioElement>(null);
+  const urlRef = useRef<string | null>(null);
+  const loading = useRef<Promise<boolean> | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const urlRef = useRef<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [length, setLength] = useState(0);
   useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
 
-  const load = async () => {
-    setError(null);
-    try {
-      const blob = await narrate.mutateAsync({ id: sessionId });
-      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-      const u = URL.createObjectURL(blob);
-      urlRef.current = u; setUrl(u);
-    } catch {
-      setError("The audio could not be prepared. The text above is complete on its own.");
-    }
+  const load = () => {
+    if (urlRef.current) return Promise.resolve(true);
+    loading.current ??= (async () => {
+      setError(null);
+      try {
+        const blob = await narrateRef.current({ id: sessionId });
+        const u = URL.createObjectURL(blob);
+        urlRef.current = u; setUrl(u);
+        return true;
+      } catch {
+        setError("The voice note could not be prepared. The written context below is complete on its own.");
+        loading.current = null;
+        return false;
+      }
+    })();
+    return loading.current;
   };
+  const loadRef = useRef(load); loadRef.current = load;
+  useEffect(() => { if (autoLoad) void loadRef.current(); }, [autoLoad]);
+  useEffect(() => { if (silenced) audio.current?.pause(); }, [silenced]);
+
+  const [wantPlay, setWantPlay] = useState(false);
+  useEffect(() => {
+    if (!url || !wantPlay) return;
+    setWantPlay(false);
+    audio.current?.play().catch(() => undefined); // if the browser refuses, the button is ready for a second tap
+  }, [url, wantPlay]);
+
+  const toggle = () => {
+    const el = audio.current;
+    if (url && el) { if (el.paused) void el.play().catch(() => undefined); else el.pause(); return; }
+    setWantPlay(true); void load();
+  };
+  const preparing = !url && (narrate.isPending || wantPlay);
 
   return (
-    <section className="rise" style={{ animationDelay: "200ms" }} data-testid="section-listen">
-      {url ? (
-        <audio controls autoPlay src={url} className="w-full" data-testid="audio-primer" />
-      ) : (
-        <button onClick={() => void load()} disabled={narrate.isPending} data-testid="button-listen-primer"
-          className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm transition hover:border-primary/50 hover:text-primary active:scale-95 disabled:opacity-60">
-          <Headphones className="h-4 w-4" /> {narrate.isPending ? "Preparing audio..." : "Listen instead"}
+    <section className="rise rounded-2xl bg-primary px-5 py-5 text-primary-foreground" data-testid="section-listen">
+      <div className="flex items-center gap-4">
+        <button onClick={toggle} disabled={preparing && wantPlay} aria-label={playing ? "Pause voice note" : "Play voice note"} data-testid="button-listen-primer"
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-foreground text-primary shadow-lg transition hover:scale-105 active:scale-95 disabled:opacity-70">
+          {preparing ? <span className="flex h-5 items-end gap-0.5">{[0, 1, 2].map((i) => <span key={i} className="bar-listen w-1 rounded-full bg-primary" style={{ height: 18, animationDelay: `${i * 140}ms` }} />)}</span>
+            : playing ? <Pause className="h-6 w-6 fill-current" /> : <Play className="ml-1 h-6 w-6 fill-current" />}
         </button>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] uppercase tracking-[0.25em] opacity-70">Voice note</p>
+          <p className="font-display text-xl leading-snug">{playing ? "Setting the scene" : "Hear it before you read"}</p>
+          <p className="mt-0.5 text-xs opacity-80" role="status" aria-live="polite" data-testid="status-voice-note">
+            {error ? "Unavailable right now" : preparing ? "Preparing your voice note..." : url ? (length ? `${clock(time)} / ${clock(length)}` : "Ready") : "About a minute"}
+          </p>
+        </div>
+      </div>
+      {url && (
+        <input type="range" min={0} max={length || 1} step={0.1} value={time} aria-label="Voice note position" data-testid="input-voice-note-seek"
+          onChange={(e) => { if (audio.current) audio.current.currentTime = Number(e.target.value); }}
+          className="mt-4 h-1 w-full cursor-pointer accent-[hsl(var(--primary-foreground))]" />
       )}
-      {error && <p className="mt-2 text-sm text-destructive" data-testid="status-listen-error">{error}</p>}
+      <audio ref={audio} src={url ?? undefined} preload="auto" data-testid="audio-primer"
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setLength(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)} />
+      {error && <p className="mt-3 text-sm opacity-90" data-testid="status-listen-error">{error} <button onClick={() => { setWantPlay(true); void load(); }} className="underline underline-offset-4">Try again</button></p>}
     </section>
   );
 }

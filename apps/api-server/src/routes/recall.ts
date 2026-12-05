@@ -4,7 +4,7 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod/v4";
 import { db, readingSessionsTable } from "@workspace/db";
 import {
-  GetBookRecallParams, GetBookRecallResponse, StartRecallParams, StartRecallResponse,
+  GetBookRecallParams, GetBookRecallResponse, StartRecallParams, StartRecallResponse, StartContextTalkParams, StartContextTalkResponse,
   FinishRecallParams, GetSessionResponse,
 } from "@workspace/api-zod";
 import { loadReadingSession } from "../lib/reading-session";
@@ -58,6 +58,37 @@ router.post("/sessions/:id/recall", async (req, res): Promise<void> => {
       mode: "recall",
       book_title: row.book.title, chapter_title: row.chapter.title, chapter_text: row.chapter.text,
       missed_concepts: analysis.concepts_missed.length ? analysis.concepts_missed.join("; ") : "none",
+    },
+  }));
+});
+
+// A spoken back-and-forth about the background, before the reader has read anything.
+router.post("/sessions/:id/context-talk", async (req, res): Promise<void> => {
+  const params = StartContextTalkParams.safeParse(req.params);
+  if (!params.success) throw new SessionError(400, "Invalid session ID.");
+  const row = await loadReadingSession(params.data.id);
+  if (!row) throw new SessionError(404, "Reading session not found.");
+  if (row.session.status === "read") throw new SessionError(409, "You have already read this. Explain it back instead.");
+  if (Date.now() - (signRequests.get(-row.session.id) ?? 0) < 2000) {
+    throw new SessionError(429, "Please wait a moment before reconnecting.");
+  }
+  if (signRequests.size > 2000) signRequests.clear();
+  signRequests.set(-row.session.id, Date.now());
+  const agentId = process.env.ELEVENLABS_AGENT_ID;
+  if (!agentId) throw new SessionError(503, "The Medha voice agent has not been configured.");
+  const signed = z.object({ signed_url: z.string().url() }).parse(
+    await elevenlabsRequest(`/v1/convai/conversation/get_signed_url?agent_id=${encodeURIComponent(agentId)}`),
+  );
+  const attemptId = randomUUID();
+  res.setHeader("Cache-Control", "no-store");
+  res.json(StartContextTalkResponse.parse({
+    signedUrl: signed.signed_url, attemptId,
+    userId: `medha:context:${row.session.id}:${attemptId}`,
+    dynamicVariables: {
+      opening_line: `You're about to read ${/^Reading \d+$/.test(row.chapter.title) ? "your pages" : row.chapter.title} from ${row.book.title}. Want me to set the scene, or is there something you're wondering about first?`,
+      mode: "context",
+      book_title: row.book.title, chapter_title: row.chapter.title, chapter_text: row.chapter.text,
+      missed_concepts: "none",
     },
   }));
 });

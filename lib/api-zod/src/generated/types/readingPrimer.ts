@@ -22,7 +22,7 @@ export interface ReadingPrimer {
   reading_lens: string;
   /**
      * @minLength 1
-     * @maxLength 1800
+     * @maxLength 2400
      */
   spoken_script: string;
 }

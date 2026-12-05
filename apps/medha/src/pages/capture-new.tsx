@@ -95,7 +95,7 @@ export default function CaptureNew() {
 
       <button onClick={() => void go()} disabled={!canGo} data-testid="button-create-capture"
         className="mt-8 flex w-full items-center justify-between rounded-2xl bg-primary px-5 py-4 text-left text-primary-foreground transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
-        <span className="font-display text-lg">{busy ? "Opening a fresh page..." : "Continue to photos"}</span>
+        <span className="font-display text-lg">{busy ? "Opening a fresh page..." : "Add the pages"}</span>
         <ArrowRight className="h-5 w-5" />
       </button>
       <CaptureDisclosure className="mt-6" />

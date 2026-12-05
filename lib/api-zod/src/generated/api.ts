@@ -377,7 +377,7 @@ export const beginUploadedReadingResponsePrimerOneTermsMax = 4;
 
 export const beginUploadedReadingResponsePrimerOneReadingLensMax = 600;
 
-export const beginUploadedReadingResponsePrimerOneSpokenScriptMax = 1800;
+export const beginUploadedReadingResponsePrimerOneSpokenScriptMax = 2400;
 
 
 
@@ -446,7 +446,7 @@ export const preparePrimerResponsePrimerOneTermsMax = 4;
 
 export const preparePrimerResponsePrimerOneReadingLensMax = 600;
 
-export const preparePrimerResponsePrimerOneSpokenScriptMax = 1800;
+export const preparePrimerResponsePrimerOneSpokenScriptMax = 2400;
 
 
 
@@ -544,7 +544,7 @@ export const getSessionResponsePrimerOneTermsMax = 4;
 
 export const getSessionResponsePrimerOneReadingLensMax = 600;
 
-export const getSessionResponsePrimerOneSpokenScriptMax = 1800;
+export const getSessionResponsePrimerOneSpokenScriptMax = 2400;
 
 
 
@@ -609,7 +609,7 @@ export const PrepareExplanationResponse = zod.object({
   "userId": zod.string(),
   "dynamicVariables": zod.object({
   "opening_line": zod.string(),
-  "mode": zod.enum(['explain', 'recall']),
+  "mode": zod.enum(['explain', 'recall', 'context']),
   "book_title": zod.string(),
   "chapter_title": zod.string(),
   "chapter_text": zod.string(),
@@ -645,7 +645,7 @@ export const attachConversationResponsePrimerOneTermsMax = 4;
 
 export const attachConversationResponsePrimerOneReadingLensMax = 600;
 
-export const attachConversationResponsePrimerOneSpokenScriptMax = 1800;
+export const attachConversationResponsePrimerOneSpokenScriptMax = 2400;
 
 
 
@@ -714,7 +714,7 @@ export const analyzeSessionResponsePrimerOneTermsMax = 4;
 
 export const analyzeSessionResponsePrimerOneReadingLensMax = 600;
 
-export const analyzeSessionResponsePrimerOneSpokenScriptMax = 1800;
+export const analyzeSessionResponsePrimerOneSpokenScriptMax = 2400;
 
 
 
@@ -783,7 +783,7 @@ export const generateCardResponsePrimerOneTermsMax = 4;
 
 export const generateCardResponsePrimerOneReadingLensMax = 600;
 
-export const generateCardResponsePrimerOneSpokenScriptMax = 1800;
+export const generateCardResponsePrimerOneSpokenScriptMax = 2400;
 
 
 
@@ -893,7 +893,7 @@ export const StartRecallResponse = zod.object({
   "userId": zod.string(),
   "dynamicVariables": zod.object({
   "opening_line": zod.string(),
-  "mode": zod.enum(['explain', 'recall']),
+  "mode": zod.enum(['explain', 'recall', 'context']),
   "book_title": zod.string(),
   "chapter_title": zod.string(),
   "chapter_text": zod.string(),
@@ -923,6 +923,28 @@ export const FinishRecallResponse = zod.object({
   "lockedIn": zod.array(zod.string()),
   "hasImage": zod.boolean()
 }),zod.null()])
+})
+
+
+
+
+
+export const StartContextTalkParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const StartContextTalkResponse = zod.object({
+  "signedUrl": zod.string(),
+  "attemptId": zod.string(),
+  "userId": zod.string(),
+  "dynamicVariables": zod.object({
+  "opening_line": zod.string(),
+  "mode": zod.enum(['explain', 'recall', 'context']),
+  "book_title": zod.string(),
+  "chapter_title": zod.string(),
+  "chapter_text": zod.string(),
+  "missed_concepts": zod.string()
+})
 })
 
 

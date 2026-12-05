@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useConversation } from "@elevenlabs/react";
-import { usePrepareExplanation, useAttachConversation, useStartRecall } from "@workspace/api-client-react";
+import { usePrepareExplanation, useAttachConversation, useStartRecall, useStartContextTalk } from "@workspace/api-client-react";
 import { Mic, Square } from "lucide-react";
 
 export type Pending = { attemptId: string; conversationId: string };
@@ -26,17 +26,36 @@ type Props = {
   autoStart: boolean;
   onAutoStartConsumed: () => void;
   onFinished: (p: Pending) => void;
-  /** "recall" revisits a past reading; nothing is attached or analysed. */
-  mode?: "explain" | "recall";
+  /** "recall" revisits a past reading and "context" sets the scene before one; neither is saved or analysed. */
+  mode?: "explain" | "recall" | "context";
 };
 
 type Phase = "ready" | "asking" | "connecting" | "live" | "mic-denied" | "failed";
 
 export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsumed, onFinished, mode = "explain" }: Props) {
-  const recall = mode === "recall";
+  const recall = mode !== "explain"; // unsaved conversation
   const prepareExplain = usePrepareExplanation();
   const prepareRecall = useStartRecall();
-  const prepareRef = useRef(prepareExplain.mutateAsync); prepareRef.current = recall ? prepareRecall.mutateAsync : prepareExplain.mutateAsync;
+  const prepareContext = useStartContextTalk();
+  const prepareRef = useRef(prepareExplain.mutateAsync);
+  prepareRef.current = mode === "recall" ? prepareRecall.mutateAsync : mode === "context" ? prepareContext.mutateAsync : prepareExplain.mutateAsync;
+  const copy = {
+    explain: { idle: `Tell it back: ${chapterTitle}`, listening: "Explain it in your own words.", status: "Listening to you", start: "Start explaining",
+      hint: "Speak the chapter as if to a friend who has not read it. No score, just what stuck.",
+      live: "Take your time. End the session whenever you have said what you know.",
+      fail: "Could not open the conversation. Your reading is safe.",
+      note: "Your voice is processed by ElevenLabs. The transcript and chapter are analyzed by OpenAI and saved with this session." },
+    recall: { idle: `What do you remember of ${chapterTitle}?`, listening: "Say what you remember.", status: "Listening to you", start: "Start recalling",
+      hint: "No peeking. Say whatever comes back, even if it is rough. You will see what you said last time afterwards.",
+      live: "Take your time. End the session whenever you have said what you know.",
+      fail: "Could not open the conversation. You can skip recall and keep reading.",
+      note: "Your voice is processed by ElevenLabs. This recall conversation is not saved or scored." },
+    context: { idle: "Talk it through before you read", listening: "Ask anything you are wondering.", status: "Your turn", start: "Start talking",
+      hint: "Medha sets the scene out loud and answers your questions. Nothing here is a test.",
+      live: "Ask about the background, the people, or a word. End whenever you are ready to read.",
+      fail: "Could not open the conversation. The voice note and written context are still here.",
+      note: "Your voice is processed by ElevenLabs. This conversation is not saved or scored." },
+  }[mode];
   const attach = useAttachConversation();
   const attachRef = useRef(attach.mutateAsync); attachRef.current = attach.mutateAsync;
   const mountedRef = useRef(true);
@@ -140,7 +159,7 @@ export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsu
       startingRef.current = false;
       if (!mountedRef.current) return;
       setPhase("failed");
-      setError(recall ? "Could not open the conversation. You can skip recall and keep reading." : "Could not open the conversation. Your reading is safe.");
+      setError(copy.fail);
     }
   };
   const startRef = useRef(start); startRef.current = start;
@@ -187,19 +206,17 @@ export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsu
         {phase === "ready" && "Ready when you are"}
         {phase === "asking" && "Asking for the microphone"}
         {phase === "connecting" && "Opening the room"}
-        {live && (speaking ? "Medha is speaking" : "Listening to you")}
+        {live && (speaking ? "Medha is speaking" : copy.status)}
         {phase === "mic-denied" && "Microphone blocked"}
         {phase === "failed" && "Connection lost"}
       </p>
       <h2 className="font-display mt-3 max-w-xs text-2xl leading-snug">
-        {live ? (speaking ? "Hear the question out." : recall ? "Say what you remember." : "Explain it in your own words.") : recall ? `What do you remember of ${chapterTitle}?` : `Tell it back: ${chapterTitle}`}
+        {live ? (speaking ? (mode === "context" ? "Listen in." : "Hear the question out.") : copy.listening) : copy.idle}
       </h2>
       <p className="mt-3 max-w-xs text-sm text-muted-foreground">
         {phase === "mic-denied"
           ? "Allow microphone access in your browser settings, then try again."
-          : live ? "Take your time. End the session whenever you have said what you know."
-          : recall ? "No peeking. Say whatever comes back, even if it is rough. You will see what you said last time afterwards."
-          : "Speak the chapter as if to a friend who has not read it. No score, just what stuck."}
+          : live ? copy.live : copy.hint}
       </p>
 
       {error && (
@@ -209,18 +226,17 @@ export function VoiceRoom({ sessionId, chapterTitle, autoStart, onAutoStartConsu
       {live ? (
         <button onClick={end} data-testid="button-end-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full border border-primary/60 px-7 py-3 text-sm text-primary transition hover:bg-primary hover:text-primary-foreground active:scale-95">
-          <Square className="h-3.5 w-3.5 fill-current" /> End session
+          <Square className="h-3.5 w-3.5 fill-current" /> {mode === "context" ? "End and go read" : "End session"}
         </button>
       ) : (
         <button onClick={() => void start()} disabled={phase === "asking" || phase === "connecting"} data-testid="button-start-explaining"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 font-medium text-primary-foreground transition hover:brightness-105 active:scale-95 disabled:opacity-50">
           <Mic className="h-4 w-4" />
-          {phase === "asking" || phase === "connecting" ? "Connecting" : phase === "ready" ? (recall ? "Start recalling" : "Start explaining") : "Try again"}
+          {phase === "asking" || phase === "connecting" ? "Connecting" : phase === "ready" ? copy.start : "Try again"}
         </button>
       )}
       <p className="mt-8 max-w-xs text-[11px] leading-relaxed text-muted-foreground/80" data-testid="text-voice-disclosure">
-        {recall ? "Your voice is processed by ElevenLabs. This recall conversation is not saved or scored."
-          : "Your voice is processed by ElevenLabs. The transcript and chapter are analyzed by OpenAI and saved with this session."}
+        {copy.note}
       </p>
     </section>
   );
